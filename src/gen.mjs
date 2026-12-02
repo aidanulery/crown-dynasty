@@ -5,13 +5,14 @@ import {Delaunay} from 'd3-delaunay';
 import * as topo from 'topojson-client';
 import pc from 'polygon-clipping';
 const W=1000,H=800, SP=+(process.env.SP||12), NOM=SP*SP;
-const REG=[20,14,980,786];                      // tiled region; outside it the map fades to sea
+const MAPH=1010;                                // map height: the projection is fitted to the old 1000x800 frame, the map runs on south to the Strait of Gibraltar
+const REG=[20,14,980,996];                      // tiled region; outside it the map fades to sea
 const t = JSON.parse(fs.readFileSync('node_modules/world-atlas/land-10m.json'));
 const l0 = topo.feature(t, t.objects.land), g0 = l0.geometry || l0.features[0].geometry;
 const land = {type:'Feature',geometry:{type:'MultiPolygon',coordinates:(g0.type==='MultiPolygon'?g0.coordinates:[g0.coordinates]).filter(p=>d3.geoArea({type:'Polygon',coordinates:p})<2*Math.PI)}};
 const bbox={type:'Feature',geometry:{type:'MultiPoint',coordinates:[[-11,41.6],[10.5,41.6],[-11,57.5],[10.5,57.5]]}};
 const proj=d3.geoConicConformal().rotate([-0.5,0]).parallels([44,54]).fitExtent([[80,70],[W-80,H-70]],bbox);
-proj.clipExtent([[-170,-170],[W+170,H+170]]);
+proj.clipExtent([[-170,-170],[W+170,MAPH+170]]);
 const LANDRAW=d3.geoPath(proj).digits(2)(land);
 const GRAT=d3.geoPath(proj).digits(1)(d3.geoGraticule().step([5,5])());
 // ---------- geometry helpers
@@ -36,10 +37,13 @@ for(const h of hiRings.filter(r=>Math.sign(sarea(r))!==sgnExt)){ const [x,y]=h[0
 const close=r=>{const q=r.slice(); if(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]) q.push(q[0]); return q;};
 const rect=(x0,y0,x1,y1)=>[[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]]];
 // clip each landmass to the tiled region
+// North Africa is joined to Europe in the land data; cut it out so the map ends at the Strait of Gibraltar
+const AFRICA = (()=>{ const ring=[], edge=(a,b,n=80)=>{ for(let k=0;k<n;k++) ring.push(proj([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n])); };
+ const P=[[-25,35.95],[-0.5,35.95],[-0.5,37.6],[25,37.6],[25,20],[-25,20]]; for(let i=0;i<P.length;i++) edge(P[i],P[(i+1)%P.length]); ring.push(ring[0]); return [[ring]]; })();
 const masses=[]; 
 for(const e of exts){ const P=e.map(close); let bb=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of P[0]){bb[0]=Math.min(bb[0],x);bb[1]=Math.min(bb[1],y);bb[2]=Math.max(bb[2],x);bb[3]=Math.max(bb[3],y);}
  if(bb[2]<REG[0]||bb[0]>REG[2]||bb[3]<REG[1]||bb[1]>REG[3]) continue;
- const mp=pc.intersection([P],rect(...REG)); if(!mp.length) continue;
+ const mp=pc.difference(pc.intersection([P],rect(...REG)), AFRICA); if(!mp.length) continue;
  for(const poly of mp){ const a=polyArea(poly); if(a<0.02) continue; let b=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of poly[0]){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);} masses.push({id:masses.length,poly,area:a,bb}); } }
 const LAND_TOTAL=masses.reduce((s,m)=>s+m.area,0);
 console.log('landmasses',masses.length,'area',LAND_TOTAL.toFixed(0));
@@ -53,8 +57,8 @@ for(const m of masses){
 console.log('blocks',blocks.length);
 // ---------- voronoi tiles
 let seed=20260;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let q=Math.imul(seed^seed>>>15,1|seed);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296;};
-const pts=[]; for(let y=-110;y<=910;y+=SP)for(let x=-110;x<=1110;x+=SP)pts.push([x+(rnd()-.5)*SP*.9,y+(rnd()-.5)*SP*.9]);
-const del=Delaunay.from(pts), vor=del.voronoi([-120,-120,1120,920]);
+const pts=[]; for(let y=-110;y<=MAPH+130;y+=SP)for(let x=-110;x<=1110;x+=SP)pts.push([x+(rnd()-.5)*SP*.9,y+(rnd()-.5)*SP*.9]);
+const del=Delaunay.from(pts), vor=del.voronoi([-120,-120,1120,MAPH+140]);
 const SMALL_ISLAND = 0.35*NOM;
 let units=[];   // {cell, m, mp, area}
 for(let i=0;i<pts.length;i++){
@@ -161,7 +165,7 @@ function startBorders(){
  prune();
  const strand=[];
  for(let pass=0;pass<6;pass++){ let ch=0; strand.length=0;
-  G.forEach((g,k)=>{ if(g.start || g.area>=0.7*NOM) return; const nb=[...g.adj].filter(o=>G[o].start && G[o].area>=0.7*NOM); if(!nb.length) return;
+  G.forEach((g,k)=>{ if(g.start || g.area>=0.7*NOM) return; const nb=[...g.adj].filter(o=>G[o].start); if(!nb.length) return;
    const land=nb.filter(o=>g.touch.has(o) || NOLAND(g) || NOLAND(G[o]));
    if(!land.length){ strand.push(k); return; }
    const best=land.reduce((a,b)=>G[a].area>=G[b].area?a:b); g.start=1; g.home=G[best].home; ch++; });
@@ -185,13 +189,22 @@ const CELLS=G.map(g=>{ const parts=g.mem.map(i=>units[i].mp); const mp=parts.len
 console.log('coastal tiles',CELLS.filter(c=>c[5]).length);
 const NEI=G.map(g=>[...g.adj]);
 const area=p=>Math.abs(sarea(p));
-function lod(eps,minA){ return rawRings.map(r=>{ if(area(r)<minA) return ''; const q=rdp(r,eps); if(q.length<3) return ''; return 'M'+q.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join('L')+'Z'; }).join(''); }
+// drawn coastlines: Europe's land, with North Africa split off into its own outline (shown, but never tiled)
+const AFBB=(()=>{ let b=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of AFRICA[0][0]){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);} return b; })();
+const EU_RINGS=[], AF_RINGS=[];
+for(const r of rawRings){ let b=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of r){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);}
+ if(b[2]<AFBB[0]||b[0]>AFBB[2]||b[3]<AFBB[1]||b[1]>AFBB[3]){ EU_RINGS.push(r); continue; }
+ const sg=Math.sign(sarea(r)), fix=q=>{ q=q.slice(0,-1); return Math.sign(sarea(q))===sg?q:q.reverse(); };
+ for(const poly of pc.difference([[close(r)]],AFRICA)) EU_RINGS.push(fix(poly[0]));
+ for(const poly of pc.intersection([[close(r)]],AFRICA)) AF_RINGS.push(fix(poly[0])); }
+function lod(eps,minA,RR=EU_RINGS){ return RR.map(r=>{ if(area(r)<minA) return ''; const q=rdp(r,eps); if(q.length<3) return ''; return 'M'+q.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join('L')+'Z'; }).join(''); }
 // town markers: a town whose coordinate lies on the coastline/in the sea (outside every land unit) was given the nearest
 // tile by centroid; move its marker to the closest point that lies inside that tile with a small margin from its edge
 { const segD=(px,py,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1];let t=((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy||1);t=Math.max(0,Math.min(1,t));return Math.hypot(a[0]+t*dx-px,a[1]+t*dy-py);};
   let moved=0;
-  places.forEach((p,t)=>{ const mps=G[townG[t]].mem.map(i=>units[i].mp); if(mps.some(mp=>inMP(p.x,p.y,mp))) return;
+  places.forEach((p,t)=>{ const mps=G[townG[t]].mem.map(i=>units[i].mp);
    const rs=mps.flat(2); const edge=(x,y)=>{let d=1e9; for(const r of rs) for(let a=0,b=r.length-1;a<r.length;b=a++) d=Math.min(d,segD(x,y,r[a],r[b])); return d;};
+   if(mps.some(mp=>inMP(p.x,p.y,mp)) && edge(p.x,p.y)>=0.6) return;
    let best=null,bd=1e9;
    for(let rad=0.25;rad<=12&&!best;rad+=0.25) for(let k=0;k<48;k++){ const x=p.x+rad*Math.cos(k*Math.PI/24), y=p.y+rad*Math.sin(k*Math.PI/24);
     if(mps.some(mp=>inMP(x,y,mp)) && edge(x,y)>=1.5 && rad<bd){ bd=rad; best=[x,y]; } }
@@ -199,5 +212,5 @@ function lod(eps,minA){ return rawRings.map(r=>{ if(area(r)<minA) return ''; con
    else console.log('WARNING: town marker could not be placed on its tile',p.name); });
   console.log('town markers moved',moved); }
 const out=places.map(({m,...p})=>p);
-fs.writeFileSync('mapdata.js',`const LAND_PATH=${JSON.stringify(lod(0.08,0.05))};\nconst LAND_MID=${JSON.stringify(lod(0.25,0.6))};\nconst LAND_LO=${JSON.stringify(lod(0.7,4))};\nconst GRAT_PATH=${JSON.stringify(GRAT)};\nconst PLACES_RAW=${JSON.stringify(out)};\nconst CELLS=${JSON.stringify(CELLS)};\nconst TOWNCELL=${JSON.stringify(townG)};\nconst NEI=${JSON.stringify(NEI)};\nconst MAPMETA=${JSON.stringify({SP,NOM,REG,LAND_TOTAL:+LAND_TOTAL.toFixed(1)})};\n`);
+fs.writeFileSync('mapdata.js',`const LAND_PATH=${JSON.stringify(lod(0.08,0.05))};\nconst LAND_MID=${JSON.stringify(lod(0.25,0.6))};\nconst LAND_LO=${JSON.stringify(lod(0.7,4))};\nconst GRAT_PATH=${JSON.stringify(GRAT)};\nconst PLACES_RAW=${JSON.stringify(out)};\nconst CELLS=${JSON.stringify(CELLS)};\nconst TOWNCELL=${JSON.stringify(townG)};\nconst NEI=${JSON.stringify(NEI)};\nconst MAPMETA=${JSON.stringify({SP,NOM,REG,MAPH,LAND_TOTAL:+LAND_TOTAL.toFixed(1)})};\nconst AFRICA_PATH=${JSON.stringify(lod(0.5,2,AF_RINGS))};\n`);
 console.log('tiles',CELLS.length,'owned',CELLS.filter(c=>c[1]>=0).length,'bytes',fs.statSync('mapdata.js').size);

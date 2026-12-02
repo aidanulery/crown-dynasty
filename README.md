@@ -2,7 +2,7 @@
 
 A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage war, marry, raise heirs, colonise the New World, and grow your realm into an empire.
 
-- `index.html` — latest build (currently **pre-alpha v0.5.2**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.3**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -73,3 +73,16 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
 - v0.4.10 — an assassin joins the royal court. Once appointed, the assassin can be sent against any known foreign monarch for 10,000 gold and a deed; the blow falls by season's end. The chance (shown before sending) rises with the assassin's skill and with a secret held over that kingdom, and falls behind strong walls and castles. A killed monarch's crown passes to an heir, or to one of our blood if we hold a claim. A murder traced to us, or a failed attempt that is uncovered, enrages that kingdom (it will likely declare war), breaks any alliance with it, and lowers every court's opinion of us; a failed assassin may be caught and executed.
 - v0.5.1 (renamed from v0.4.11) — the dead are shown on black cards in every family tree, and every person has a drawn family tree: the Family page opens on the monarch's own tree, and clicking anyone redraws it as theirs — father's line on the left and mother's on the right, up through grandparents, great-grandparents and great-great-grandparents, with their brothers and sisters alongside and their spouse and children below. Missing ancestors are filled in as you explore. The ancestry strip and the house list at the top are gone; a button switches to the whole house of the dynasty and back.
 - v0.5.2 — the dead are shown with a soft dark tint over their card rather than solid black, and the family tree's lines now run unbroken from card to card: each couple's line drops straight from between the two cards to their children, and the line to a married person's children starts from the couple.
+- v0.5.3 — a big update:
+  - **The map reaches Gibraltar.** The map runs south to the Strait of Gibraltar (2,534 tiles, up from 2,178), completing the Iberian peninsula with Sardinia and western Sicily. Eleven new kingdoms: Galicea, Lusitania, Toletana, Emeritania, Aragona, Catalonne, Valentia, Hispalis, Granadine, Sardoria and Trinacria, with 31 new towns. North Africa is drawn as hatched, unplayable coast. Old saves from before this version cannot be continued (the map changed).
+  - **New game setup.** Keep the realm's name or give it your own; choose the sovereign's age on taking the throne (14–60; an older sovereign may start married with children); and choose between the game's own names or historical names for every kingdom and city (England, London, Castile, Lisbon…).
+  - **The death of a sovereign** now has its own screen: the late monarch beside the heir, their reign and cause of death, and a button to continue as the new sovereign.
+  - **Animated court.** Every seat at court has an animated figure: the monarch (crown), the heir, the consort, the spymaster (eyes darting, spyglass), chancellor (chain of office, writing), jester (swinging bells, juggling), assassin (hood, glinting dagger) and every duke and duchess.
+  - **Treaties can be broken**: pacts of non-aggression, alliances, right of passage and trade agreements, at a cost to that kingdom's regard and to our name with every court.
+  - **Thirteen new city buildings**: granary, hospital, watchtower, guildhall, counting house, library, university, plus buildings unlocked by inventions (printing house, cannon foundry, observatory, factory, railway station, power station).
+  - **Great inventions** (new Inventions tab): the printing press, artillery, telescope, pendulum clock, steam engine, inoculation, the factory, railway, telegraph, germ theory, the light bulb, motor car and aeroplane. Each needs learning gathered over the seasons (more with libraries and universities) and can come decades early. The chronicle now runs to 1950.
+  - **The capital can be moved** to any city with a finished royal palace (400 gold, 1 deed).
+  - **Every tile is reachable**: coastal land on another shore can be settled by sea from a port, and every tile belongs to the countryside of its nearest town.
+  - **The eye** now cycles: everything shown → icons hidden → icons and all writing hidden.
+  - **More names**: about 120 more men's names, 80 women's names and 80 noble houses, many Iberian and Italian.
+  - **Disease is stronger**: outbreaks start in crowded towns, last several seasons, spread to nearby towns and along sea lanes, and can kill royals when the capital is struck. Quarantine stops the spread; chapels, hospitals, inoculation and germ theory blunt it. More royal children die young.
