@@ -52,7 +52,7 @@ function palaceCast(){
   if(has(p,"pious")&&h<55){ put("chapel",p); continue; } if(has(p,"greedy")&&h<35){ put("treasury",p); continue; } if(has(p,"brave")&&h<40){ put("tilt",p); continue; }
   put(S.season===3?(h<55?"hall":h<80?"throne":"chapel"):(S.season===0||S.season===1)&&h<30?"gardens":h<60?"hall":h<88?"throne":"council",p); }
  // no room is packed to the walls
- for(const k in C){ const max=(SLOTS[k]||SLOTS._).length; C[k].sort((a,b)=>power(b)-power(a)); while(C[k].length>max&&k!=="dungeon") C[k==="hall"?"throne":"hall"].push(C[k].pop()); C[k].length=Math.min(C[k].length,max); }
+ for(const k in C){ const max=(SLOTS[k]||SLOTS._).length; C[k].sort((a,b)=>power(b)-power(a)); while(C[k].length>max&&k!=="dungeon"&&k!=="hall") C.hall.push(C[k].pop()); }   // whoever does not fit is still in the hall, and named under the picture
  return {C,away}; }
 
 /* what people say when you come within hearing */
@@ -80,7 +80,7 @@ function sceneSVG(k, cast, full){
  const l=palaceLvl(k), P=cast.C[k], Q=(SLOTS[k]||SLOTS._), r=ruler(), me=YOU[k], sel=person(PWHO); let F=[];
  // those who came together stand together; everyone else fills the room from both sides
  const mix=k==="dungeon"?[0,3,1,4,2,5,6,7,8,9]:[3,1,4,2,5,0,7,6,9,8,10,11], free=mix.filter(i=>i<Q.length), pals=P.filter(p=>p._why), rest=P.filter(p=>!p._why);
- const place=(p,i)=>{ const [x,y]=Q[i]; free.splice(free.indexOf(i),1); F.push({p,x,y}); }; pals.forEach((p,i)=>place(p,free.includes(i)?i:free[0])); rest.forEach(p=>place(p,free[0]));
+ const place=(p,i)=>{ if(i==null) return; const [x,y]=Q[i]; free.splice(free.indexOf(i),1); F.push({p,x,y}); }; pals.forEach((p,i)=>place(p,free.includes(i)?i:free[0])); rest.forEach(p=>place(p,free[0]));
  if(full) F.push({p:r,x:me[0],y:me[1],you:true,sit:me[2]});
  F.sort((a,b)=>a.y-b.y); const table=ART[k+"F"], tY={hall:372,council:360,war:372,chapel:356,treasury:374,spies:372,dungeon:350}[k];
  const draw=f=>fullFig(f.p,f.x,f.y,!full&&k==="hall"?120:f.you?178:158+(f.y-340)*0.22,{sit:f.sit,sel:full&&sel===f.p,pose:f.you?(k==="hall"?"up":"hip"):null});
