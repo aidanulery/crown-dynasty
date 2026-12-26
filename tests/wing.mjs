@@ -1,0 +1,14 @@
+// The castle wing: two more rooms with every castle level in the capital, each with real effects
+import {launch,ok,finish} from './lib.mjs';
+const g=await launch(); await g.start('albion','Edmund','m',{age:34}); await g.close('Continue|Not');
+await g.ev(()=>{ S.offerT=9e9; S.gold=9000; for(const k in S.goods) S.goods[k]=2000; cityInit(owned(S.player).find(p=>p.capital)); render(); }); await g.page('palace');
+for(let l=1;l<=4;l++) ok(await g.ev(l=>{ S.ap=3; const b=[...document.querySelectorAll('#panel .btn')].find(b=>/(Upgrade to|Build) a /.test(b.textContent)); b.click(); render(); return castleLvl()===l&&openRooms().length===12+2*l&&document.querySelectorAll('.prm').length===12+2*l; },l),`castle level ${l} opens two more rooms`);
+await g.ev(()=>{ S.portraits=[S.rulerId,...atCourt().filter(p=>p.id!==S.rulerId).slice(0,3).map(p=>p.id)]; ROOM=null; render(); document.querySelectorAll('.palwrap')[1].scrollIntoView(); }); await g.wait(700); await g.shot('wing');
+const W=await g.ev(()=>Object.keys(ROOMS).filter(k=>ROOMS[k].lvl)); ok(W.length===8,'eight new rooms',W.join());
+for(const k of W){ const r=await g.ev(k=>{ ROOM=k; PWHO=null; render(); const s=document.querySelector('.scene svg'); return [!!s,[...document.querySelectorAll('.acts .btn')].length,/undefined|NaN/.test(s.outerHTML+document.querySelector('.acts').innerText)]; },k); ok(r[0]&&r[1]>=4&&!r[2],`${k}: drawn, with its own business`,r.join()); await g.wait(120); await g.shot('wing-'+k); }
+// effects
+const e=await g.ev(()=>{ const m=()=>({food:economy(S.player).royalFood,might:palaceMight(),march:maxMarches(),learn:learnRate(),dis:diseaseMod(S.player),tr:treatyChance(Object.keys(S.realms).find(r=>S.realms[r].alive&&r!==S.player&&!atWar(S.player,r)),'routes',0)}); const a=m(); S.palace={kitchens:3,stables:3,library:3,physic:3,envoys:3,gallery:3,ballroom:3}; const b=m(); const c=owned(S.player).find(p=>p.capital); c.bld.castle=1; const d=m(), n=openRooms().length; c.bld.castle=4; return {a,b,d,n}; });
+ok(e.b.food===e.a.food+12&&e.b.might>e.a.might+0.05&&e.b.march===e.a.march+1&&e.b.learn===e.a.learn+3&&e.b.dis<e.a.dis&&e.b.tr===e.a.tr+12,'improvements do what they say',JSON.stringify(e)); ok(e.n===14&&e.d.learn===e.a.learn&&e.d.food===e.b.food,'a lesser castle closes the higher rooms, and keeps what was spent');
+ok(await g.ev(()=>{ const c=owned(S.player).find(p=>p.capital), f=()=>economy(S.player).royalFood, a=f(); c.bld.granary=1; return f()===a+3; }),'a granary now truly fills the royal granary');
+ok(await g.ev(()=>{ let n=0; for(let t=0;t<12;t++){ S.year++; const C=palaceCast().C; for(const k in C) if(ROOMS[k].lvl) n+=C[k].length; } S.year-=12; return n>10; }),'people are found there'); 
+await g.ev(()=>{ ROOM=null; page=null; render(); }); await g.season(6); ok(true,'seasons pass'); await finish(g);

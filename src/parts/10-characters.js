@@ -207,7 +207,7 @@ function told2(p, txt, kind){ TALK[p.id]={t:turn(), txt:`${txt}${kind?` ${say(p,
 let CHAR = null, CFILT = "court", CQ = "";
 function openChar(id){ if(!person(id)) return; ensureCast(); CHAR=id; if(mq.length) return; closeCityQuiet(); page="people"; selected=null; render(); $("panel").scrollTop=0; }
 function closeCityQuiet(){ if(cityId) closeCity(); }
-const palaceLvl = k => S?.palace?.[k]||0;
+const palaceLvl = k => ROOMS[k]?.lvl>castleLvl() ? 0 : S?.palace?.[k]||0;
 const kinWith = rid => Object.values(S.people).some(p=>living(p) && p.realm===rid && p.spouses.some(x=>person(x)?.house===S.dynasty));
 /* suitors from foreign houses become the real sons and daughters of their rulers wherever one is free */
 function fixSuitors(list, want, born=null, also=[]){ const used=[...list,...also].map(s=>s.pid).filter(Boolean); for(const s of list){ if(!s.realm||s.pid||!S.realms[s.realm]?.alive) continue; const p=foreignRuler(s.realm); const c=p?.children.map(person).find(x=>living(x)&&x.gender===want&&single(x)&&!x.ruledRealm&&!used.includes(x.id)&&(born==null?age(x)>=18&&age(x)<=34:Math.abs(x.born-born)<=6)); if(!c) continue; used.push(c.id); Object.assign(s,{pid:c.id,name:c.name,born:c.born,house:c.house,rel:c.gender==="f"?"daughter":"son"}); } }

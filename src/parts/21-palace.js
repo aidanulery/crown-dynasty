@@ -1,5 +1,5 @@
 /* =====================================================================
-   THE PALACE. Twelve rooms, each with its own business. Who stands where follows from who they are, the season,
+   THE PALACE. Twelve rooms (and the castle wing, 22-wing.js), each with its own business. Who stands where follows from who they are, the season,
    the war, and what they are up to: conspirators stand together, lovers find quiet corners, those who hate you stay away.
    ===================================================================== */
 let ROOM = null, PWHO = null;
@@ -47,10 +47,10 @@ function palaceCast(){
   if((p.hurt||0)>turn()){ away.push([p,"is recovering from a wound"]); continue; }
   if(p.id===S.spouseId){ put(S.spouseAff<25?(has(p,"pious")?"chapel":"gardens"):h<45?"bed":h<65?"hall":h<80?"nursery":has(p,"pious")?"chapel":"throne",p); continue; }
   if(o==="spymaster"){ put(h<80?"spies":"hall",p); continue; } if(o==="assassin"){ put(h<70?"spies":"gardens",p); continue; } if(o==="chancellor"){ put(h<60?"council":"throne",p); continue; } if(o==="jester"){ put(h<70?"hall":"throne",p); continue; }
-  if(knightOf(p)){ put(wars?(h<60?"war":"tilt"):S.season===3?(h<70?"hall":"tilt"):h<65?"tilt":"hall",p); continue; }
+  if(knightOf(p)){ put(wars?(h<60?"war":"tilt"):wingRoom(p,S.season===3?(h<70?"hall":"tilt"):h<65?"tilt":"hall"),p); continue; }
   if(dukeOf(p)){ put(wars&&h<40?"war":h<55?"council":h<80?"throne":"hall",p); continue; }
   if(has(p,"pious")&&h<55){ put("chapel",p); continue; } if(has(p,"greedy")&&h<35){ put("treasury",p); continue; } if(has(p,"brave")&&h<40){ put("tilt",p); continue; }
-  put(S.season===3?(h<55?"hall":h<80?"throne":"chapel"):(S.season===0||S.season===1)&&h<30?"gardens":h<60?"hall":h<88?"throne":"council",p); }
+  put(wingRoom(p,S.season===3?(h<55?"hall":h<80?"throne":"chapel"):(S.season===0||S.season===1)&&h<30?"gardens":h<60?"hall":h<88?"throne":"council"),p); }
  // no room is packed to the walls
  for(const k in C){ const max=(SLOTS[k]||SLOTS._).length; C[k].sort((a,b)=>power(b)-power(a)); while(C[k].length>max&&k!=="dungeon"&&k!=="hall") C.hall.push(C[k].pop()); }   // whoever does not fit is still in the hall, and named under the picture
  return {C,away}; }
@@ -82,7 +82,7 @@ function sceneSVG(k, cast, full){
  const mix=k==="dungeon"?[0,3,1,4,2,5,6,7,8,9]:[3,1,4,2,5,0,7,6,9,8,10,11], free=mix.filter(i=>i<Q.length), pals=P.filter(p=>p._why), rest=P.filter(p=>!p._why);
  const place=(p,i)=>{ if(i==null) return; const [x,y]=Q[i]; free.splice(free.indexOf(i),1); F.push({p,x,y}); }; pals.forEach((p,i)=>place(p,free.includes(i)?i:free[0])); rest.forEach(p=>place(p,free[0]));
  if(full) F.push({p:r,x:me[0],y:me[1],you:true,sit:me[2]});
- F.sort((a,b)=>a.y-b.y); const table=ART[k+"F"], tY={hall:372,council:360,war:372,chapel:356,treasury:374,spies:372,dungeon:350}[k];
+ F.sort((a,b)=>a.y-b.y); const table=ART[k+"F"], tY={hall:372,council:360,war:372,chapel:356,treasury:374,spies:372,dungeon:350,kitchens:374,stables:420,library:376,physic:374,envoys:384,theatre:380}[k];
  const draw=f=>fullFig(f.p,f.x,f.y,!full&&k==="hall"?120:f.you?178:158+(f.y-340)*0.22,{sit:f.sit,sel:full&&sel===f.p,pose:f.you?(k==="hall"?"up":"hip"):null});
  const back=F.filter(f=>!table||f.y<tY), front=F.filter(f=>table&&f.y>=tY);
  let s=ART[k](l)+back.map(draw).join("")+(table?table(l):"")+front.map(draw).join("");
@@ -98,7 +98,7 @@ function palaceSVG(cast){
  if(S.season===3) s+=`<g transform="scale(1.4 1.2)">${SNOWFALL()}</g>`;
  s+=tower(226,44,150)+tower(1130,44,150)+`<path d="M262 120H1138V700H262Z" fill="#b8a47c" stroke="${INK}" stroke-width="4"/><path d="M244 124L330 44H1070L1156 124Z" fill="${roof}" stroke="${INK}" stroke-width="4"/>${[0,1,2,3,4].map(i=>`<path d="M${270+i*12} ${106-i*13}H${1130-i*12}" stroke="${INK}" stroke-width="1.500" opacity=".4"/>`).join("")}<path d="M640 60L700 6L760 60V124H640Z" fill="#c9b48c" stroke="${INK}" stroke-width="3"/><circle cx="700" cy="76" r="25" fill="${col}" stroke="#e2b93b" stroke-width="4"/><path d="M684 86l-3 -20 10 8 9 -14 9 14 10 -8 -3 20Z" fill="#e2b93b"/><path d="M262 540H1138V558H262Z" fill="#8a7350" stroke="${INK}" stroke-width="2"/>${[...Array(16)].map((_,i)=>`<path d="M${300+i*52} 124h22v-11h-22Z" fill="#8a7350"/>`).join("")}`;
  const news=palaceNews();
- for(const r in ROOMS){ const R=ROOMS[r], [x,y,w,h]=R.cell, n=cast.C[r].length, l=palaceLvl(r); s+=`<g class="prm" data-room="${r}" tabindex="0" role="button" aria-label="${R.n}, ${n} people"><title>${R.n}: ${R.d}</title><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${R.crop||"0 0 1000 440"}" preserveAspectRatio="xMidYMax slice">${sceneSVG(r,cast,false)}</svg><rect class="fr" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="3"/><rect x="${x+w/2-R.n.length*4.300-12}" y="${y+h-9}" width="${R.n.length*8.600+24}" height="21" rx="4" fill="#efe3c2" stroke="${INK}" stroke-width="1.500"/><text x="${x+w/2}" y="${y+h+6}" text-anchor="middle">${R.n}</text>${l?`<text class="st" x="${x+w-8}" y="${y+18}" text-anchor="end">${"★".repeat(l)}</text>`:""}${news[r]?`<g class="alert"><circle cx="${x+16}" cy="${y+16}" r="12" fill="#a3302a" stroke="#fff4d6" stroke-width="2"/><text x="${x+16}" y="${y+21}" text-anchor="middle" fill="#fff">!</text><title>${news[r]}</title></g>`:""}</g>`; }
+ for(const r in ROOMS){ if(ROOMS[r].lvl) continue; const R=ROOMS[r], [x,y,w,h]=R.cell, n=cast.C[r].length, l=palaceLvl(r); s+=`<g class="prm" data-room="${r}" tabindex="0" role="button" aria-label="${R.n}, ${n} people"><title>${R.n}: ${R.d}</title><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${R.crop||"0 0 1000 440"}" preserveAspectRatio="xMidYMax slice">${sceneSVG(r,cast,false)}</svg><rect class="fr" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="3"/><rect x="${x+w/2-R.n.length*4.300-12}" y="${y+h-9}" width="${R.n.length*8.600+24}" height="21" rx="4" fill="#efe3c2" stroke="${INK}" stroke-width="1.500"/><text x="${x+w/2}" y="${y+h+6}" text-anchor="middle">${R.n}</text>${l?`<text class="st" x="${x+w-8}" y="${y+18}" text-anchor="end">${"★".repeat(l)}</text>`:""}${news[r]?`<g class="alert"><circle cx="${x+16}" cy="${y+16}" r="12" fill="#a3302a" stroke="#fff4d6" stroke-width="2"/><text x="${x+16}" y="${y+21}" text-anchor="middle" fill="#fff">!</text><title>${news[r]}</title></g>`:""}</g>`; }
  return `<svg class="pal palace" viewBox="0 0 1400 720" role="img" aria-label="The palace, cut open to show its rooms">${s}</svg>`; }
 /* what wants the sovereign's attention, room by room */
 function palaceNews(){ const N={}, sp=spouse(); if(pal().court!==turn()) N.throne="Petitioners are waiting"; if((S.prison||[]).length) N.dungeon=`${S.prison.length} in the cells`; const kids=pupils().filter(c=>age(c)>=4&&!c.tutor); if(kids.length) N.nursery=`${kids.map(c=>c.name).join(", ")} without a tutor`; if((S.schemes||[]).some(x=>x.kn&&x.k!=="rival")) N.spies="A known plot is still at work"; if(sp&&S.spouseAff<25) N.bed=`${sp.name} is unhappy`; if(pr().atWar.length&&!(S.warplan&&S.warplan.until>turn())) N.war="We are at war without a plan"; if(S.loan&&S.loan.due-turn()<=1) N.treasury="The bankers want their gold"; return N; }
@@ -156,7 +156,7 @@ const PLANS = {
  march:{n:"Plan forced marches", g:50, d:"one more march every season", t:"Boots, bread, mules. No one ever sings about mules."}
 };
 const planOn = k => S.warplan&&S.warplan.k===k&&S.warplan.until>turn();
-const palaceMight = mode => 1+modSum("str")+0.03*palaceLvl("war")+(mode==="attack"&&planOn("attack")?0.12:0)+(mode==="defend"&&planOn("defend")?0.15:0);
+const palaceMight = mode => 1+modSum("str")+0.03*palaceLvl("war")+0.02*palaceLvl("stables")+(mode==="attack"&&planOn("attack")?0.12:0)+(mode==="defend"&&planOn("defend")?0.15:0);
 function forgePairs(K){ const O=[]; for(const a of K){ for(const id of neighbours(a.id)){ const c=S.realms[id]; if(!c||id===S.player||a.id>=id||!known(id)||atWar(a.id,id)||truce(a.id,id)) continue; O.push([a,c]); } } return O.sort((x,y)=>strength(y[0].id)+strength(y[1].id)-strength(x[0].id)-strength(x[1].id)).slice(0,5); }
 function choosePerson(title,L,sub,fn){ modal({title, body:L.length?"":"<p>No one suits.</p>", choices:[...L.map(p=>({label:p.name, sub:sub(p), fn:()=>{ fn(p); after(); }})),{label:"No one"}]}); }
 /* something true, overheard */
@@ -220,11 +220,11 @@ function tournament(you){ const r=ruler(), L=adultsAtCourt().filter(p=>age(p)>=1
 /* ---------- the page ---------- */
 function improveBtn(k){ const l=palaceLvl(k); if(l>=3) return `<p class="note">★★★ This room can be made no finer.</p>`; const C=ROOM_COST[l], G=goodsOf(S), miss=Object.keys(C).filter(x=>x==="gold"?S.gold<C.gold:(G[x]||0)<C[x]); const cost=Object.keys(C).map(x=>`${C[x]} ${x}`).join(", ");
  return btn(`Improve the room ${"★".repeat(l+1)}`, `${miss.length?`<b class="whynot">Not enough ${miss.join(" or ")}</b> · `:S.ap<1?`<b class="whynot">No deeds left this season</b> · `:""}1 deed, ${cost} · ${ROOMS[k].lv[l]}`, ()=>{ if(miss.length||!useAP()) return; for(const x in C) if(x==="gold") S.gold-=C.gold; else G[x]-=C[x]; (S.palace ||= {})[k]=l+1; bump(1); log(`The ${ROOMS[k].n.toLowerCase()} is made finer.`); pnote(`The carpenters leave at last. ${cap1(ROOMS[k].lv[l])}.`); after(); }, S.over||miss.length>0||S.ap<1); }
-function renderPalace(){ ensureCast(); S.palace ||= {}; const cast=palaceCast();
- if(!ROOM){ let h=`<h2>The Palace</h2><div class="palwrap">${palaceSVG(cast)}</div>`;
+function renderPalace(){ ensureCast(); S.palace ||= {}; const cast=palaceCast(); if(ROOM&&!roomOpen(ROOM)) ROOM=null;
+ if(!ROOM){ let h=`<h2>The Palace</h2><div class="palwrap">${palaceSVG(cast)}</div>`+wingHTML(cast);
   h+=noticeHTML("palace");
   if(cast.away.length) h+=sec("Not at court")+`<div class="tiles">${cast.away.map(([p,w])=>`<div class="tile">${figureSVG(flesh(p),figRole(p))}<div><b>${nm(p)}</b><span class="meta">${w}</span></div></div>`).join("")}</div>`; return h; }
- const R0=ROOMS[ROOM], sel=person(PWHO), P=cast.C[ROOM], ks=Object.keys(ROOMS), i=ks.indexOf(ROOM); let h=`<div class="roomnav">${btn("← The whole palace","",()=>{ ROOM=null; PWHO=null; render(); })}<div class="chips">${ks.map(k=>btn(R0===ROOMS[k]?`<b>${ROOMS[k].n}</b>`:ROOMS[k].n,"",()=>{ ROOM=k; PWHO=null; render(); }).replace('class="btn"',`class="btn chip${k===ROOM?" on":""}"`)).join("")}</div></div>
+ const R0=ROOMS[ROOM], sel=person(PWHO), P=cast.C[ROOM], ks=openRooms(), i=ks.indexOf(ROOM); let h=`<div class="roomnav">${btn("← The whole palace","",()=>{ ROOM=null; PWHO=null; render(); })}<div class="chips">${ks.map(k=>btn(R0===ROOMS[k]?`<b>${ROOMS[k].n}</b>`:ROOMS[k].n,"",()=>{ ROOM=k; PWHO=null; render(); }).replace('class="btn"',`class="btn chip${k===ROOM?" on":""}"`)).join("")}</div></div>
  <h2>${R0.n} <span class="stars">${"★".repeat(palaceLvl(ROOM))}</span></h2><p class="note">${R0.d}</p><div class="${["nursery","dungeon"].includes(ROOM)?"":"roomgrid"}"><div><div class="scene"><svg class="pal" viewBox="0 0 1000 440" role="img" aria-label="${R0.n}">${sceneSVG(ROOM,cast,true)}</svg></div>`;
  if(ROOMSAY?.t===turn()&&ROOMSAY.r===ROOM) h+=`<div class="said">${ROOMSAY.x}</div>`;
  if(P.length) h+=`<p class="note">In the room: ${P.map(nm).join(", ")}. Click a figure to speak with them, or a name for their page.</p>`; else h+=`<p class="note">You are alone here.</p>`;
@@ -235,5 +235,5 @@ function personHere(p){ const G=Object.keys(GROUPS), v=opinion(p); let h=`<div c
  for(const g of G){ const L=Object.keys(INTER).filter(k=>INTER[k].g===g&&INTER[k].when(p)); if(L.length) h+=`<details${g==="talk"||g==="love"&&["bed","gardens"].includes(ROOM)||g==="justice"&&ROOM==="dungeon"||g==="shadow"&&ROOM==="spies"?" open":""}><summary>${GROUPS[g]} (${L.length})</summary><div class="btnrow">${L.map(k=>interBtn(k,p)).join("")}</div></details>`; }
  return h+btn("Leave them be","",()=>{ PWHO=null; render(); })+`</div>`; }
 /* what the palace does by itself each season */
-function palaceSeason(summary){ S.palace ||= {}; const r=ruler(); if(palaceLvl("throne")>=3) S.renown=clamp(S.renown+0.6,-100,100); if(palaceLvl("gardens")>=3&&S.season===0) bump(3); S.tyr=clamp((S.tyr||0)-0.3*palaceLvl("chapel"),0,100); if(palaceLvl("bed")>=1&&S.spouseId) S.spouseAff=clamp(S.spouseAff+0.6,0,100); if(palaceLvl("bed")>=2&&(r.hurt||0)>turn()) r.hurt--;
+function palaceSeason(summary){ S.palace ||= {}; const r=ruler(); if(palaceLvl("throne")>=3) S.renown=clamp(S.renown+0.6,-100,100); if(palaceLvl("gardens")>=3&&S.season===0) bump(3); S.tyr=clamp((S.tyr||0)-0.3*palaceLvl("chapel"),0,100); if(palaceLvl("bed")>=1&&S.spouseId) S.spouseAff=clamp(S.spouseAff+0.6,0,100); if(palaceLvl("ballroom")&&S.spouseId) S.spouseAff=clamp(S.spouseAff+0.5*Math.min(2,palaceLvl("ballroom")),0,100); if(S.season===0) bump(palaceLvl("gallery")+(palaceLvl("ballroom")>=3?3:0)); if(palaceLvl("bed")>=2&&(r.hurt||0)>turn()) r.hurt--;
  if(S.loan&&turn()>S.loan.due){ const L=S.loan; if(S.gold>=L.owe){ S.gold-=L.owe; S.loan=null; summary.push(`The bankers have taken their ${L.owe} gold.`); } else { L.owe=Math.round(L.owe*1.15); L.due=turn()+2; bump(-8); summary.push(`<b>We could not repay the bankers.</b> The debt grows to ${L.owe} gold and all Europe hears of it (−8 renown).`); } } }

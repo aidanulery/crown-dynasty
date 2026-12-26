@@ -4,6 +4,8 @@ const g=await launch(); await g.start('albion','Edmund','m',{age:34});
 await g.ev(()=>{ const s=cdState(); s.gold=9000; for(const k in s.goods) s.goods[k]=900; for(const o in OFFICES) actAppointOfficer(o,courtCandidates(o)[0].id); render(); });
 await g.page('palace'); await g.wait(900); await g.shot('palace'); 
 ok(await g.p.$$eval('.prm',e=>e.length)===12,'twelve rooms in the cutaway');
+ok(await g.ev(()=>openRooms().length===12&&/opens with a motte and bailey/.test(document.body.textContent)),'the castle wing is only marked out');
+await g.ev(()=>{ owned(S.player).find(p=>p.capital).bld.castle=4; render(); }); ok(await g.p.$$eval('.prm',e=>e.length)===20,'a royal palace opens all twenty'); await g.shot('palace-wing');
 const ks=await g.ev(()=>Object.keys(ROOMS)); 
 // put two in the dungeon, start a plot
 await g.ev(()=>{ const A=atCourt().filter(p=>age(p)>17&&!officeOf(p)&&p.id!==S.spouseId); imprison(A[0],'for treason'); imprison(A[1],'for debt'); S.schemes.push({id:99901,k:'murder',by:A[2].id,tgt:S.rulerId,mem:[A[3].id],p:20,kn:false}); render(); });
@@ -19,7 +21,7 @@ console.log('   ',Object.keys(acted.out).length,'actions used:',Object.keys(acte
 // a very crowded court still fits
 ok(await g.ev(()=>{ const n0=S.courtiers.length; for(let i=0;i<60;i++) joins(newcomer(i%2?'m':'f',20+i%30)); for(let i=0;i<14;i++) imprison(person(S.courtiers.at(-1-i)),'x'); let n=0; for(const k of [null,...Object.keys(ROOMS)]) for(let t=0;t<4;t++){ S.year++; ROOM=k; render(); n++; } const c=palaceCast(), all=Object.values(c.C).flat().length+c.away.length===atCourt().length; for(const id of S.courtiers.slice(n0)) person(id).gone=true; S.prison=[]; ensureCast(); return all; }),'a crowd of eighty fits in the palace');
 // improving
-ok(await g.ev(()=>{ S.palace={}; for(const k in ROOMS) for(let l=0;l<3;l++){ S.ap=3; S.gold=5000; for(const x in S.goods) S.goods[x]=500; ROOM=k; render(); const b=[...document.querySelectorAll('#panel .btn')].find(b=>/Improve the room/.test(b.textContent)); b.click(); } return Object.values(S.palace).every(v=>v===3)&&Object.keys(S.palace).length===12; }),'every room can be improved three times');
+ok(await g.ev(()=>{ S.palace={}; for(const k in ROOMS) for(let l=0;l<3;l++){ S.ap=3; S.gold=5000; for(const x in S.goods) S.goods[x]=500; ROOM=k; render(); const b=[...document.querySelectorAll('#panel .btn')].find(b=>/Improve the room/.test(b.textContent)); b.click(); } return Object.values(S.palace).every(v=>v===3)&&Object.keys(S.palace).length===20; }),'every room can be improved three times');
 ok(await g.ev(()=>attMax()===6&&palaceMight()>1.08),'improvements have their effects');
 await g.ev(()=>{ S.season=3; S.over=false; ROOM=null; render(); }); await g.wait(150); await g.shot('palace-winter'); for(const k of ['throne','gardens','bed']){ await g.ev(k=>{ ROOM=k; render(); },k); await g.wait(100); await g.shot('fine-'+k); }
 ok(await g.ev(()=>{ let bad=0; for(const p of Object.values(S.people)) if(living(p)&&age(p)<18&&p.tr&&atCourt().includes(p)&&p.tr.some(t=>GROWN.includes(t))) bad++; return bad===0; }),'no child is called lustful or chaste');

@@ -461,7 +461,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.24";
+const VERSION = "pre-alpha v0.5.25";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -743,7 +743,7 @@ function assignPowers(fresh){
  }
 }
 function neighboursByLand(rid){ const set=new Set(); for(let i=0;i<S.tiles.length;i++) if(S.tiles[i]===rid) for(const j of NEI[i]){ const o=S.tiles[j]; if(o && o!==rid) set.add(o); } return [...set]; }
-const maxMarches = () => (S.season===3 ? 2 : 3) + (hasInv("railway")?1:0) + (hasInv("automobile")?1:0) + (planOn("march")?1:0) + (S.empire?EMPIRE.marches:0);
+const maxMarches = () => (S.season===3 ? 2 : 3) + (hasInv("railway")?1:0) + (hasInv("automobile")?1:0) + (planOn("march")?1:0) + (palaceLvl("stables")>=3?1:0) + (S.empire?EMPIRE.marches:0);
 /* ---------- economy (per season) ----------
    Gold:      +3 for every tile held, +1 for every 50 people, plus gold mines.
    Food:      farms and fisheries grow it; every 100 people eat 1 (rounded up).
@@ -912,7 +912,7 @@ function tradeNets(rid=S.player){
  for(const st of sets){ const id=remap(comp.get(st.tile)); st.net=id;
   if(!nets.has(id)) nets.set(id,{id, members:[], food:0, eat:0, res:0, grain:0, goods:{timber:0,stone:0,iron:0,salt:0,peat:0}, people:0, royal:false});
   const N=nets.get(id); N.members.push(st); N.people+=st.people;
-  if(st.town){ if(st.town.capital) N.royal=true; const b=st.town.bld||{}; if(b.mill) N.food+=4; if(b.harbour) N.food+=3; } }
+  if(st.town){ if(st.town.capital) N.royal=true; const b=st.town.bld||{}; if(b.mill) N.food+=4; if(b.harbour) N.food+=3; if(b.granary) N.food+=3; if(b.station) N.food+=5; if(st.town.capital&&rid===S.player) N.food+=4*palaceLvl("kitchens"); } }
  if(!nets.size) return {nets:[], royal:null, tileNet:new Map()};
  const royal = [...nets.values()].find(n=>n.royal) || [...nets.values()].sort((a,b)=>b.people-a.people)[0]; royal.royal=true;
  const best = new Map();   // tile -> [steps, town first, network]
@@ -1875,7 +1875,7 @@ let NATOPEN = null, NATTREATY = "nap", NATGOLD = 0, NATSECRET = false;
 const treatyOf = rid => (S.treaties ||= {})[rid] ||= {};
 const napActive = rid => ((S.treaties||{})[rid]?.nap||0) > S.year;
 const routeRights = rid => !!(S.treaties||{})[rid]?.routes;
-function treatyChance(rid, k, gold){ const r=S.realms[rid]; if(atWar(S.player,rid)) return 0; return clamp(Math.round(TREATY[k].base(r) + gold/4 + chancellorBonus() + (hasInv("telegraph")?10:0) + (NATSECRET&&(S.secrets?.[rid]||[]).length?SECRET_BONUS:0)), 0, 97); }
+function treatyChance(rid, k, gold){ const r=S.realms[rid]; if(atWar(S.player,rid)) return 0; return clamp(Math.round(TREATY[k].base(r) + gold/4 + chancellorBonus() + 4*palaceLvl("envoys") + (hasInv("telegraph")?10:0) + (NATSECRET&&(S.secrets?.[rid]||[]).length?SECRET_BONUS:0)), 0, 97); }
 function actTreaty(rid, k, gold){ const r=S.realms[rid], T=treatyOf(rid); if(!r?.alive || S.over || atWar(S.player,rid) || S.gold<gold || !useAP()) return;
  if((k==="nap"&&napActive(rid)) || (k==="alliance"&&S.allies[rid]) || (k==="routes"&&T.routes) || (k==="puppet"&&isPuppet(rid))) return;
  const ch=treatyChance(rid,k,gold); useSecretIf(rid);
@@ -2322,11 +2322,11 @@ const FORT_NAME = ["", "No walls", "Wooden palisade", "Stone walls and towers", 
 const housing = p => (p.houses||0)*PEOPLE_PER_HOUSE;
 const housesNeeded = p => Math.ceil((p.pop ?? townPeople(p))/PEOPLE_PER_HOUSE);
 function cityInit(p){ if(p.seed==null) p.seed = Math.floor(Math.random()*2**31); if(p.houses==null) p.houses = Math.ceil((p.pop ?? townPeople(p))/PEOPLE_PER_HOUSE); if(!p.bld) p.bld = {}; }
-function learnRate(){ return 1 + Math.floor(sk(ruler(),"lea")/4) + (economy(S.player,false).learn||0); }
+function learnRate(){ return 1 + Math.floor(sk(ruler(),"lea")/4) + (economy(S.player,false).learn||0) + palaceLvl("library"); }
 /* Disease: outbreaks begin in crowded towns, rage for a few seasons and spread to nearby towns and along trade.
    Chapels and hospitals blunt them, quarantine stops them spreading, and later inventions tame them. Royals can catch it too. */
 const QUARANTINE_COST = 50;
-const diseaseMod = rid => rid===S.player ? (hasInv("inoculation")?0.6:1)*(hasInv("germs")?0.5:1) : 1;
+const diseaseMod = rid => rid===S.player ? (hasInv("inoculation")?0.6:1)*(hasInv("germs")?0.5:1)*(1-0.08*palaceLvl("physic")) : 1;
 function startOutbreak(p, summary, how){ if(p.sick) return; p.sick={left:RI(2,4), sev:R(0.04,0.09), q: p.owner!==S.player && Math.random()<0.5};
  if(p.owner===S.player){ summary.push(`<b>Pestilence breaks out in ${p.name}${how?` ${how}`:""}.</b> People are dying in the streets. Quarantine the city to stop it spreading.`); log(`Pestilence in ${p.name}.`, true); } }
 function diseaseSeason(summary){
@@ -2366,6 +2366,7 @@ function cityBonus(rid){   // realm-wide effects of city buildings
   if(b.factory){ B.gold+=30; B.goods.timber+=3; B.goods.iron+=3; } if(b.station){ B.gold+=15; B.food+=5; } if(b.power) B.gold+=40; if(metroLive(p)){ B.gold+=METRO.gold; B.learn+=METRO.learn; } }
  B.quality = 0.08*Math.min(3,smiths) + 0.1*Math.min(2,foundries) + (rid===S.player && hasInv("artillery") ? 0.05 : 0); B.rally = 0.06*Math.min(3,barracks);
  B.goldMul = 1 + 0.08*Math.min(3,banks) + (rid===S.player ? (hasInv("clock")?0.05:0) + (hasInv("automobile")?0.1:0) : 0);
+ if(rid===S.player) B.food+=4*palaceLvl("kitchens");
  return B;
 }
 const regrowRate = p => REGROW + (p.bld?.tavern?0.01:0) + (p.bld?.chapel?0.01:0) + (p.bld?.power?0.01:0);
@@ -2567,7 +2568,7 @@ function renderCity(){
  h += btn("Build 20 houses", `${20*HOUSE_COST} gold · 1 deed`, ()=>actHouses(p,20), S.over||!canAct()||free<20||S.gold<20*HOUSE_COST) + `</div>`;
  const lv=b.castle||0, nx=CASTLE[lv+1];
  h += `<h4>${p.capital?"The royal castle":"The castle"}</h4><div class="row"><span>${lv?CASTLE[lv].name:"None yet"}</span><span>${lv?`+${CASTLE[lv].def} defence`:""}</span></div>`;
- h += nx ? btn(lv?`Upgrade to a ${nx.name.toLowerCase()}`:`Build a ${nx.name.toLowerCase()}`, `${costText(nx.g,nx.r,"stone")} · 1 deed · +${nx.def} defence${p.capital?" · the royals live in comfort: the consort's affection fades more slowly":lv===CASTLE.length-2?" · a city with a royal palace can become the capital":""}`, ()=>actCastle(p), S.over||!canAct()||!canPay(nx.g,nx.r,"stone")) : `<p class="note">The finest seat in the kingdom.</p>`;
+ h += nx ? btn(lv?`Upgrade to a ${nx.name.toLowerCase()}`:`Build a ${nx.name.toLowerCase()}`, `${costText(nx.g,nx.r,"stone")} · 1 deed · +${nx.def} defence${p.capital?` · opens the ${Object.values(ROOMS).filter(r=>r.lvl===lv+1).map(r=>r.n.toLowerCase()).join(" and the ")} in the palace · the consort's affection fades more slowly`:lv===CASTLE.length-2?" · a city with a royal palace can become the capital":""}`, ()=>actCastle(p), S.over||!canAct()||!canPay(nx.g,nx.r,"stone")) : `<p class="note">The finest seat in the kingdom.</p>`;
  h += capitalBtn(p);
  h += `<h4>Buildings</h4>`;
  for(const k in BLD){ const B=BLD[k]; if(B.port && !p.port) continue; if(B.inv && !hasInv(B.inv) && !b[k]) continue;
