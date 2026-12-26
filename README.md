@@ -2,7 +2,9 @@
 
 A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage war, marry, raise heirs, colonise the New World, and grow your realm into an empire.
 
-- `index.html` — latest build (currently **pre-alpha v0.5.3**). Open it in a browser.
+- `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
+- `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
+- `index.html` — latest build (currently **pre-alpha v0.5.4**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -86,3 +88,11 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - **The eye** now cycles: everything shown → icons hidden → icons and all writing hidden.
   - **More names**: about 120 more men's names, 80 women's names and 80 noble houses, many Iberian and Italian.
   - **Disease is stronger**: outbreaks start in crowded towns, last several seasons, spread to nearby towns and along sea lanes, and can kill royals when the capital is struck. Quarantine stops the spread; chapels, hospitals, inoculation and germ theory blunt it. More royal children die young.
+- v0.5.4 — characters and relationships (phase 1 of the drama and war update; `AUDIT.md` holds the audit it starts from):
+  - **Everyone is a person.** Royals, kin, officers, dukes, knights, courtiers and foreign rulers have two to four traits, five skills, an ambition and sometimes a secret. Knights age, retire and die. Foreign crowns pass to real heirs who inherit half of the old ruler's grudges, and suitors from abroad are the rulers' actual children.
+  - **Opinions with reasons.** What anyone thinks of you, or of each other, is a list of reasons that fade with time. Loyalty, foreign relations and plots all follow from it.
+  - **New Characters tab** with search and filters, a page for every person, and 37 ways to deal with them: friendship, wards, affairs, matches, offices, bribes, blackmail, slander, arrest, torture, execution, exile, duels, legitimising a bastard and more. You have four audiences to give each season.
+  - **Friends, rivals, nemeses, lovers, mentors and confidants**, drawn on the Social Web with what each side feels.
+  - **A court that acts for itself**: people chase their ambitions, steal, marry, feud, form factions that send ultimatums, and plot to poison or overthrow you. A coup can put another of your house on the throne, and you play on as them.
+  - Renown and tyranny; allies now call on you when attacked; dukes who hate you lead the revolt.
+  - Every greyed-out button says why. Children are now born only to parents of 18 or more. Saves from v0.5.3 still load.

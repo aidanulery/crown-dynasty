@@ -253,6 +253,17 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 @keyframes fwrite{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg) translateX(-1px)}}
 @keyframes fglass{0%,60%,100%{transform:rotate(0)}75%{transform:rotate(-25deg)}}
 @media (prefers-reduced-motion:reduce){.fig *{animation:none!important}}
+.who{color:inherit;text-decoration:underline;text-decoration-color:#8a1f1f88;text-underline-offset:2px;cursor:pointer}.who:hover{color:var(--accent)}
+.whynot{color:#7a1414;font-weight:600}.btn:disabled{opacity:.62}.odds{font-style:normal;float:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.trait{display:inline-block;margin:0 4px 3px 0;padding:0 8px;border:1px solid #6b4a1e77;border-radius:10px;background:rgba(255,245,215,.5);font-size:12.5px;line-height:19px;cursor:help}
+.opbar{position:relative;height:6px;border-radius:3px;background:#0002;margin:3px 0}.opbar i{position:absolute;top:0;bottom:0;border-radius:3px}.opbar::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:#2a1808}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px;align-items:center}.btn.chip{display:inline-block;width:auto;margin:0;min-height:0;padding:5px 11px;border-radius:14px;font-size:14px}.btn.chip.on{background:#8a1f1f;color:#f6e7b8;border-color:#5a1010}.chips input{flex:1;min-width:180px;font:inherit;padding:6px 10px;border:1px solid #6b4a1e;border-radius:6px;background:rgba(255,240,205,.6);color:var(--ink)}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:8px}.ptile{display:flex;gap:10px;text-align:left;padding:8px;border:1px solid #6b4a1e88;border-radius:8px;background:rgba(255,240,205,.28);color:var(--ink)}.ptile:hover{background:rgba(255,245,220,.55);box-shadow:0 0 0 2px #b8892d}.ptile .fig{width:58px;height:70px}.ptile .pt{flex:1;display:flex;flex-direction:column;min-width:0}.ptile .pt b{font-weight:600}.ptile .meta{font-size:12.5px;color:var(--muted);line-height:1.3}.ptile.jail .fig{background:repeating-linear-gradient(90deg,#0000 0 9px,#2a1808aa 9px 11px),rgba(60,40,20,.35)}
+.crowns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0}.selfcard{display:flex;gap:12px}.selfcard .btn.mini{margin:6px 0 0}
+.charhead{display:flex;gap:18px;margin:12px 0}.charhead .fig.big{width:140px;height:166px}.charhead .ci{flex:1}.charhead h2{margin-right:0}.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 22px;margin:6px 0}
+.said{margin:10px 0;padding:10px 14px;border-left:4px solid #8a1f1f;background:rgba(255,245,215,.45);font:400 18px/1.35 "IM Fell English",serif}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.igrp{font:400 15px "IM Fell English",serif;color:var(--muted);margin:10px 0 3px}
+@media(max-width:820px){.cols,.crowns{grid-template-columns:1fr}.charhead{flex-direction:column}}
 .person{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;background:rgba(255,235,190,.12)}
 .person b{font-weight:600}
 .person .meta{font-size:13px;color:var(--muted)}
@@ -369,10 +380,11 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies. Look for "HOOK:" comments.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.3";
+const VERSION = "pre-alpha v0.5.4";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
+/*TESTHOOK*/
 const R = (a,b) => a + Math.random()*(b-a);
 const RI = (a,b) => Math.floor(R(a,b+1));
 const pick = a => a[Math.floor(Math.random()*a.length)];
@@ -492,7 +504,7 @@ function newGame(realmId, name, gender, dyn, opts={}){
   const sp=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born: g==="f" ? me.born+RI(0,7) : me.born-RI(0,7), house:pick(NOBLE_HOUSES), origin:"noble", wed});
   if(wed-sp.born<16) sp.born=wed-16-RI(0,3);
   me.spouses.push(sp.id); sp.spouses.push(me.id); S.spouseId=sp.id; S.spouseAff=60;
-  const mo = gender==="f" ? me : sp; let y=Math.max(wed+1, mo.born+17); const last=Math.min(1499, mo.born+42);
+  const mo = gender==="f" ? me : sp; let y=Math.max(wed+1, mo.born+18); const last=Math.min(1499, mo.born+42);
   for(let n=RI(1,5); n>0 && y<=last; n--){ const cg=Math.random()<0.5?"m":"f";
    const c=newPerson({name:pick(cg==="m"?MALE:FEMALE), gender:cg, born:y, house:dyn, origin:realmId, father:(gender==="m"?me:sp).id, mother:mo.id});
    me.children.push(c.id); sp.children.push(c.id); if(Math.random()<0.1) c.died=Math.min(1500, y+RI(0,5)); y+=RI(1,4); } }
@@ -506,7 +518,7 @@ function newGame(realmId, name, gender, dyn, opts={}){
  }
  S.knights = Array.from({length:KNIGHT_SLOTS},()=>newKnight());
  assignPowers(true); syncTowns(); seedFarms(); fixHomes();
- S.marches = maxMarches(); updateSight();
+ S.marches = maxMarches(); updateSight(); ensureCast();
  log(`${rulerTitle()} ${name} of House ${dyn} is crowned sovereign of ${pr().name}.`);
  save(); render(); goHome(false);
 }
@@ -533,7 +545,6 @@ function neighbours(rid){
  for(const o of Object.keys(S.realms)) if(o!==rid && S.realms[o].alive && !set.has(o) && owned(o).some(p=>reachable(rid,p))) set.add(o);
  return [...set].filter(o=>S.realms[o].alive);
 }
-// HOOK: placeholder military strength, derived from land held (no army system yet).
 /* Armies: up to a third of a kingdom's people can be called to war. Knights rally them — popular knights
    bring more militants (disloyal ones only half) — and intelligent, strong knights make them better fighters. */
 const KNIGHT_SLOTS = 3, LEVY_SHARE = 1/3;
@@ -597,7 +608,6 @@ function assignPowers(fresh){
  }
 }
 function neighboursByLand(rid){ const set=new Set(); for(let i=0;i<S.tiles.length;i++) if(S.tiles[i]===rid) for(const j of NEI[i]){ const o=S.tiles[j]; if(o && o!==rid) set.add(o); } return [...set]; }
-// HOOK: marches per season are flat until an army system exists.
 const maxMarches = () => (S.season===3 ? 2 : 3) + (hasInv("railway")?1:0) + (hasInv("automobile")?1:0);
 /* ---------- economy (per season) ----------
    Gold:      +3 for every tile held, +1 for every 50 people, plus gold mines.
@@ -712,7 +722,7 @@ function economy(rid, withNets=true){
   if(d.fish){ E.food += workYield(d.fish); E.fish++; }
   if(d.village){ E.villagePeople += VILLAGE[d.village.lvl].people; E.villages++; } }
  E.people = E.townPeople + E.villagePeople;
- const TM = rid===S.player ? taxOf().mult : 1;
+ const TM = rid===S.player ? taxOf().mult*(1+sk(ruler(),"stw")/100) : 1;
  if(rid===S.player){ E.unint=0; E.dukeTiles=0; const U=S.unint||{}; for(let i=0;i<S.tiles.length;i++) if(S.tiles[i]===rid && U[i]){ E.unint++; if(!TOWNAT.has(i) && !hasDevs(i)) E.wild--; }
   for(const d of S.districts||[]) if(living(person(d.duke))) E.dukeTiles += d.tiles.filter(t=>S.tiles[t]===rid && !U[t]).length; }
  E.goldTiles = Math.round((GOLD_PER_TILE*(E.tiles-(E.unint||0)/2) + (E.dukeTiles||0)*DUKE_GOLD)*TM); E.goldPeople = Math.floor(E.people/PEOPLE_PER_GOLD*TM);
@@ -1127,10 +1137,10 @@ const LAW_COST = 120;
 const kinOrder = law => (a,b) => (law==="male" ? (a.gender==="m"?0:1)-(b.gender==="m"?0:1) : 0) || a.born-b.born;
 const bloodParent = x => { const f=person(x.father), m=person(x.mother); return f && (f.house===S.dynasty || f.ruled && !f.ruledRealm) ? f : m && (m.house===S.dynasty || m.ruled && !m.ruledRealm) ? m : f || m; };
 function naturalLine(){ const r=ruler(); if(!r) return []; const law=S.law||"primo", ord=kinOrder(law), out=[], seen=new Set([r.id]), dis=S.disinherited||{};
- const down=p=>{ for(const c of p.children.map(person).filter(Boolean).sort(ord)){ if(seen.has(c.id)) continue; seen.add(c.id); if(living(c) && !dis[c.id] && !c.inlaw) out.push(c); down(c); } };
+ const down=p=>{ for(const c of p.children.map(person).filter(Boolean).sort(ord)){ if(seen.has(c.id) || c.bastard&&!c.legit) continue; seen.add(c.id); if(living(c) && !dis[c.id] && !c.inlaw) out.push(c); down(c); } };
  down(r);
  for(let x=r, n=0; n<6; n++){ const par=bloodParent(x); if(!par || seen.has(par.id)) break; seen.add(par.id); if(living(par) && !dis[par.id] && !par.inlaw && par.house===S.dynasty) out.push(par);
-  for(const c of par.children.map(person).filter(Boolean).sort(ord)){ if(seen.has(c.id)) continue; seen.add(c.id); if(living(c) && !dis[c.id] && !c.inlaw) out.push(c); down(c); }
+  for(const c of par.children.map(person).filter(Boolean).sort(ord)){ if(seen.has(c.id) || c.bastard&&!c.legit) continue; seen.add(c.id); if(living(c) && !dis[c.id] && !c.inlaw) out.push(c); down(c); }
   x=par; }
  if(law==="seniority") out.sort((a,b)=>a.born-b.born);
  return out; }
@@ -1171,8 +1181,8 @@ function actKnight(id, kind){ const k=S.knights.find(x=>x&&x.id===id), A=KACT[ki
  if(kind==="study"){ k.int=Math.min(10,k.int+1); toast(`${k.name} studies strategy under the masters.`); }
  if(kind==="lands"){ k.loy=Math.min(10,k.loy+2); toast(`${k.name} swears fealty for new lands.`); }
  after(); }
-function actDismiss(id){ const i=S.knights.findIndex(x=>x&&x.id===id); if(i<0||S.over) return; log(`${S.knights[i].name} is released from royal service.`); S.knights[i]=null; after(); }
-function actDub(slot){ if(S.knights[slot] || S.gold<100 || S.over) return; S.gold-=100; S.knights[slot]=newKnight(); log(`${S.knights[slot].name} is dubbed a knight of the realm.`); after(); }
+function actDismiss(id){ const i=S.knights.findIndex(x=>x&&x.id===id); if(i<0||S.over) return; log(`${S.knights[i].name} is released from royal service.`); { const p=person(S.knights[i].pid); if(living(p)){ addOp(p,S.rulerId,-30,"you dismissed me from your service",48); if(!S.courtiers.includes(p.id)) S.courtiers.push(p.id); } } S.knights[i]=null; after(); }
+function actDub(slot){ if(S.knights[slot] || S.gold<100 || S.over) return; S.gold-=100; S.knights[slot]=newKnight(); ensureCast(); log(`${S.knights[slot].name} is dubbed a knight of the realm.`); after(); }
 function knightsSeason(summary){
  S.knights.forEach((k,i)=>{ if(!k) return;
   if(S.starving) k.loy=Math.max(1,k.loy-1);
@@ -1268,7 +1278,7 @@ function aiDevelop(r){
 /* ---------- alliances ---------- */
 function callAllies(enemy, summary){
  for(const a in S.allies){ const r=S.realms[a]; if(!r?.alive || atWar(a,enemy) || a===enemy) continue;
-  if(Math.random()<0.5){ setWar(a,enemy); summary.push(`Our ally ${r.name} takes up arms against ${S.realms[enemy].name}.`); log(`${r.name} honours our marriage alliance and joins the war.`); } }
+  if(Math.random()<0.5){ setWar(a,enemy); summary.push(`Our ally ${r.name} takes up arms against ${S.realms[enemy].name}.`); log(`${r.name} honours our alliance and joins the war.`); addOp(ruler(),foreignRuler(a),10,"stood by us in war",60); } }
 }
 
 /* ---------- suitors & romance ---------- */
@@ -1294,7 +1304,7 @@ function genSuitors(keep=[]){
  for(const r of knownFirst){ S.explored[r.id] = true;   // envoys bring word of the match
   list.push({id:"s"+(S.nextId++), name:pick(want==="m"?MALE:FEMALE), gender:want, born:S.year-RI(16,27), house:r.ruler.house, realm:r.id, rel:pick(rel), aff:RI(5,25), trait:pick(LOVE_TRAITS), dowry:RI(80,220), acted:-1}); }
  for(let k=nobles;k<2;k++) list.push({id:"s"+(S.nextId++), name:pick(want==="m"?MALE:FEMALE), gender:want, born:S.year-RI(16,27), house:pick(NOBLE_HOUSES), realm:null, rel:"noble", aff:RI(15,35), trait:pick(LOVE_TRAITS), dowry:RI(20,80), acted:-1});
- S.suitors=list; S.suitorsT=turn();
+ fixSuitors(list, want); S.suitors=list; S.suitorsT=turn();
 }
 function actWoo(id, kind){ const s=S.suitors.find(x=>x.id===id), L=LOVE[kind]; if(!s || S.over || s.acted===turn() || S.gold<L.g || spouse()) return; meet(s,"ruler");
  S.gold-=L.g; s.acted=turn(); let g=RI(...L.gain); if(s.trait===L.likes) g*=2; if(s.trait===L.dislikes) g=Math.round(g/3);
@@ -1306,7 +1316,7 @@ function actPropose(id){ const s=S.suitors.find(x=>x.id===id); if(!s || S.over |
  const was=s.aff; s.aff=Math.max(0,s.aff-20); log(`${s.name} declines a royal proposal.`);
  modal({title:"A Proposal Refused", body:`<p>${s.name} ${was>=60?"wept, but":"politely"} refused. "${was>=60?"Not yet, my heart is not certain.":"I cannot, Your Majesty."}" The court will talk of nothing else for weeks.</p>`}); after(); }
 function marry(s){
- const r=ruler(), p=newPerson({name:s.name, gender:s.gender, born:s.born, house:s.house, origin:s.realm||"noble", realm:s.realm, rel:s.rel, wed:S.year});
+ const r=ruler(), p=spouseFrom(s);
  r.spouses.push(p.id); p.spouses.push(r.id); S.spouseId=p.id; ensureInLaws(p); S.spouseAff=Math.max(40,s.aff); S.suitors=[];
  S.gold+=s.dowry;
  let extra="";
@@ -1321,10 +1331,10 @@ function marry(s){
 const SPOUSE_ACT = { evening:{label:"Spend an evening together", g:0, gain:[5,10]}, gift:{label:"Give a gift", g:40, gain:[8,14]}, ride:{label:"Ride out together", g:20, gain:[6,12]} };
 function actSpouse(kind){ const sp=spouse(), A=SPOUSE_ACT[kind]; if(!sp || S.over || S.acts[kind]===turn() || S.gold<A.g) return;
  S.gold-=A.g; S.acts[kind]=turn(); if(kind==="evening") S.togetherT=turn(); const g=RI(...A.gain); S.spouseAff=clamp(S.spouseAff+g,0,100); toast(`${sp.name} smiles (+${g} affection).`); after(); }
-function actNameHeir(id){ const c=person(id); if(!living(c) || !naturalLine().includes(c) || S.over) return; S.heirId=id; log(`${c.name}, the sovereign's ${relLabel(c)}, is proclaimed heir to the throne.`, true); after(); }
+function actNameHeir(id){ const c=person(id); if(!living(c) || !naturalLine().includes(c) || S.over) return; S.heirId=id; addOp(c,ruler(),28,"you named me heir",80); for(const x of ruler().children.map(person)) if(living(x)&&x!==c&&!x.bastard&&x.born<c.born) addOp(x,ruler(),-28,`you passed over me for ${c.name}`,80); log(`${c.name}, the sovereign's ${relLabel(c)}, is proclaimed heir to the throne.`, true); after(); }
 function actClearHeir(){ if(S.over) return; S.heirId=null; const h=heir(); log(`The named heir is set aside; ${h?`${h.name} is heir by law`:"the line follows the law"}.`, true); after(); }
 function actDisinherit(id, back){ const c=person(id); if(!c || S.over) return; S.disinherited ||= {};
- if(back){ delete S.disinherited[id]; log(`${c.name} is restored to the line of succession.`, true); }
+ if(back){ addOp(c,ruler(),18,"you restored me to the line",40); delete S.disinherited[id]; log(`${c.name} is restored to the line of succession.`, true); }
  else { S.disinherited[id]=S.year; if(S.heirId===id) S.heirId=null; log(`${c.name} is disinherited and struck from the line of succession.`, true); S.knights.forEach(k=>{ if(k && Math.random()<0.3) k.loy=Math.max(1,k.loy-1); }); }
  after(); }
 function actSetLaw(law){ if(S.over || (S.law||"primo")===law || S.gold<LAW_COST || turn()-(S.lawT??-99)<16 || !useAP()) return; S.gold-=LAW_COST; S.law=law; S.lawT=turn();
@@ -1335,7 +1345,7 @@ function actArrangeMatch(id){
  const opts=Object.values(S.realms).filter(r=>r.alive && r.id!==S.player && !atWar(S.player,r.id) && known(r.id)); S.gold-=60;
  if(!opts.length || Math.random()>0.65){ log(`No court would accept a match for ${c.name} this season.`); toast(`No match could be agreed for ${c.name}.`); after(); return; }
  const r2=pick(opts), g=c.gender==="m"?"f":"m";
- const sp=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:S.year-RI(15,22), house:r2.ruler.house, origin:r2.id, realm:r2.id, rel:pick(g==="f"?["daughter","niece"]:["son","nephew"]), wed:S.year});
+ const s0={name:pick(g==="m"?MALE:FEMALE), gender:g, born:S.year-RI(16,22), house:r2.ruler.house, realm:r2.id, rel:pick(g==="f"?["daughter","niece"]:["son","nephew"])}; fixSuitors([s0],g,c.born); const sp=spouseFrom(s0);
  c.spouses.push(sp.id); sp.spouses.push(c.id); S.allies[r2.id]=true; if(atWar(S.player,r2.id)) setPeace(S.player,r2.id);
  log(`${c.name} is wed to ${sp.name} of House ${sp.house} of ${r2.name}. Another alliance is sealed.`, true);
  modal({title:"A Match Is Made", body:`<p>${c.name} is wed to ${sp.name} of ${r2.name}. Their children, should ${c.name} one day wear the crown, will carry a claim to ${r2.name}.</p>`}); after();
@@ -1343,7 +1353,7 @@ function actArrangeMatch(id){
 function bear(summary){
  const r=ruler(), sp=spouse(); const mother = r.gender==="f" ? r : sp, father = r.gender==="f" ? sp : r;
  const g=Math.random()<0.5?"m":"f";
- const c=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:S.year, house:S.dynasty, origin:S.player, father:father.id, mother:mother.id});
+ const c=newPerson({name:freshName(g), gender:g, born:S.year, house:S.dynasty, origin:S.player, father:father.id, mother:mother.id});
  c.claims=[...new Set([...(r.claims||[]), ...(sp.claims||[]), ...(sp.realm && S.realms[sp.realm]?.alive ? [sp.realm] : [])])];
  r.children.push(c.id); sp.children.push(c.id);
  summary.push(`<b>A ${g==="m"?"son":"daughter"} is born to ${r.name} and ${sp.name}!</b>${c.claims.length?` Through ${sp.name}'s blood the child holds a claim to ${c.claims.map(x=>S.realms[x].name).join(" and ")}.`:""}`);
@@ -1355,7 +1365,7 @@ function createElders(me, rid){
  const f=newPerson({name:pick(MALE), gender:"m", born:fb, house:me.house, origin:rid, ruled:[1500-RI(12,30),1500], died:1500, elder:true});
  const m=newPerson({name:pick(FEMALE), gender:"f", born:mb, house:mh, origin:"noble", elder:true, died: Math.random()<0.5 ? null : 1500-RI(1,12)});
  f.spouses.push(m.id); m.spouses.push(f.id); me.father=f.id; me.mother=m.id;
- const kids=[me]; for(let k=RI(1,3);k>0;k--){ const g=Math.random()<0.5?"m":"f", b=clamp(me.born+RI(-6,9), mb+17, 1499);
+ const kids=[me]; for(let k=RI(1,3);k>0;k--){ const g=Math.random()<0.5?"m":"f", b=clamp(me.born+RI(-6,9), mb+18, 1499);
   const sib=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:b, house:me.house, origin:rid, father:f.id, mother:m.id, elder:true, died: Math.random()<0.25 ? b+RI(1,12) : null});
   if(sib.died!=null && sib.died>1500) sib.died=null; kids.push(sib); }
  kids.sort((a,b)=>a.born-b.born); f.children=kids.map(x=>x.id); m.children=[...f.children]; S.elderId=f.id; S.eldersDone=true;
@@ -1375,7 +1385,7 @@ function fillFamily(p, depth){   // give someone of the past generation a spouse
  if(!p || p.filled) return; p.filled=true; const end=p.died ?? S.year; if(end-p.born<18) return;
  if(!p.spouses.length){ if(Math.random()>0.85) return; const wy=p.born+RI(17,26); if(wy>=end || wy>=S.year) return; kinMarry(p, wy); }
  const sp=person(p.spouses[0]); if(!sp) return;
- if(!p.children.length){ const mo=p.gender==="f"?p:sp, first=Math.max((sp.wed||p.born+20)+1, mo.born+17), last=Math.min(mo.born+40, end, S.year-1);
+ if(!p.children.length){ const mo=p.gender==="f"?p:sp, first=Math.max((sp.wed||p.born+20)+1, mo.born+18), last=Math.min(mo.born+40, end, S.year-1);
   let y=first; for(let n=RI(0,4); n>0 && y<=last; n--){ kinChild(p, sp, y); y+=RI(1,4); } }
  oldAge(p); oldAge(sp);
  if(depth>0) for(const c of p.children.map(person)) if(c && c.house===p.house || depth>1) fillFamily(c, depth-1);
@@ -1388,7 +1398,7 @@ function growKin(){
   const gf=newPerson({name:pick(MALE), gender:"m", born:f.born-RI(22,32), house:f.house, origin:f.origin, ruled:[(f.ruled?.[0]??S.year)-RI(14,30), f.ruled?.[0]??S.year], filled:true});
   gf.died=gf.ruled[1]; const gm=newPerson({name:pick(FEMALE), gender:"f", born:gf.born+RI(-2,8), house:pick(NOBLE_HOUSES), origin:"noble", filled:true}); oldAge(gm);
   gf.spouses.push(gm.id); gm.spouses.push(gf.id); f.father=gf.id; const mo=person(f.mother); if(!f.mother) f.mother=gm.id;
-  const kids=[f]; for(let n=RI(1,3); n>0; n--){ const g=Math.random()<0.5?"m":"f", b=clamp(f.born+RI(-8,10), gm.born+17, gm.born+40);
+  const kids=[f]; for(let n=RI(1,3); n>0; n--){ const g=Math.random()<0.5?"m":"f", b=clamp(f.born+RI(-8,10), gm.born+18, gm.born+40);
    const k=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:b, house:f.house, origin:f.origin, father:gf.id, mother:gm.id}); if(Math.random()<0.1) k.died=b+RI(0,10); oldAge(k); kids.push(k); }
   kids.sort((a,b)=>a.born-b.born); gf.children=kids.map(x=>x.id); gm.children=[...gf.children];
   for(const k of kids) if(k!==f) fillFamily(k, 2);
@@ -1405,7 +1415,7 @@ function kinSeason(summary){
   if(!close.includes(rel)) continue;
   const sp=p.spouses.map(person).find(living);
   if(!sp && !p.betrothed && age(p)>=18 && age(p)<=34 && Math.random()<0.035){ const s2=kinMarry(p, S.year); const t=`${p.name}, the sovereign's ${rel}, weds ${s2.name} of House ${s2.house}.`; log(t); if(near(p)) summary.push(t); continue; }
-  if(sp){ const mo=p.gender==="f"?p:sp; if(age(mo)>=17 && age(mo)<=42 && turn()-(p.lastBirthT??-99)>=4 && Math.random()<0.045){ const k=kinChild(p, sp, S.year); p.lastBirthT=turn(); const t=`A ${k.gender==="m"?"son":"daughter"}, ${k.name}, is born to ${p.name}, the sovereign's ${rel}.`; log(t); if(near(p)) summary.push(t); } } }
+  if(sp){ const mo=p.gender==="f"?p:sp; if(age(mo)>=18 && age(mo)<=42 && turn()-(p.lastBirthT??-99)>=4 && Math.random()<0.045){ const k=kinChild(p, sp, S.year); p.lastBirthT=turn(); const t=`A ${k.gender==="m"?"son":"daughter"}, ${k.name}, is born to ${p.name}, the sovereign's ${rel}.`; log(t); if(near(p)) summary.push(t); } } }
  for(const id of blood){ const p=person(id); if(!p || skip.has(id)) continue; for(const s2 of p.spouses.map(person)) if(living(s2) && !skip.has(s2.id) && !blood.has(s2.id) && Math.random()<deathChance(age(s2))){ s2.died=S.year; log(`${s2.name}, ${relLabel(s2)||"of the family"}, has died, aged ${age(s2)}.`); if(person(r.father)?.spouses.includes(s2.id)||person(r.mother)?.spouses.includes(s2.id)) summary.push(`${s2.name}, the sovereign's ${s2.gender==="f"?"mother":"father"}, has died, aged ${age(s2)}.`); } }
 }
 /* Courting on behalf of the royal children: each unwed child has suitors of their own who can be won over
@@ -1417,7 +1427,7 @@ function childSuitors(c, keep=[]){
  const realms=Object.values(S.realms).filter(r=>r.alive && r.id!==S.player && r.ruler && !atWar(S.player,r.id) && !have.has(r.id)).sort((a,b)=>(known(b.id)-known(a.id)) || (Math.random()-.5)).slice(0,Math.max(0,2-have.size));
  for(const r of realms){ S.explored[r.id]=true; list.push({id:"s"+(S.nextId++), name:pick(want==="m"?MALE:FEMALE), gender:want, born:c.born+RI(-3,3), house:r.ruler.house, realm:r.id, rel:pick(rel), aff:RI(5,25), trait:pick(LOVE_TRAITS), dowry:RI(60,180), acted:-1}); }
  if(!list.some(x=>!x.realm)) list.push({id:"s"+(S.nextId++), name:pick(want==="m"?MALE:FEMALE), gender:want, born:c.born+RI(-3,3), house:pick(NOBLE_HOUSES), realm:null, rel:"noble", aff:RI(15,35), trait:pick(LOVE_TRAITS), dowry:RI(20,60), acted:-1});
- c.suitors=list; c.suitorsT=turn();
+ fixSuitors(list, want, c.born); c.suitors=list; c.suitorsT=turn();
 }
 const childWed = c => c.spouses.some(x=>living(person(x)));
 const promised = c => childWed(c) || !!c.betrothed;
@@ -1425,7 +1435,7 @@ const promised = c => childWed(c) || !!c.betrothed;
 function betroth(c, s){ c.betrothed={...s, since:turn()}; c.suitors=[]; if(s.realm){ const r=S.realms[s.realm]; r.rel=clamp((r.rel||0)+10,-100,100); }
  log(`${c.name}, aged ${age(c)}, is betrothed to ${s.name} of House ${s.house}${s.realm&&S.realms[s.realm]?` of ${S.realms[s.realm].name}`:""}.`, true);
  modal({title:"A Betrothal", body:`<p>${c.name} is promised to ${s.name} of House ${s.house}${s.realm&&S.realms[s.realm]?`, ${s.rel} of ${rulerOf(s.realm)}`:""}. They will wed when ${c.name} turns sixteen, in ${S.year+16-age(c)}${s.realm?`, and the alliance will be sealed then`:""}.</p>`}); }
-function wedChild(c, s){ const sp=newPerson({name:s.name, gender:s.gender, born:s.born, house:s.house, origin:s.realm||"noble", realm:s.realm, rel:s.rel, wed:S.year});
+function wedChild(c, s){ const sp=spouseFrom(s);
  c.spouses.push(sp.id); sp.spouses.push(c.id); c.suitors=[]; c.betrothed=null; S.gold+=s.dowry||0;
  if(s.realm && S.realms[s.realm]?.alive){ S.allies[s.realm]=true; const r=S.realms[s.realm]; r.rel=Math.max(r.rel||0,50); if(atWar(S.player,s.realm)) setPeace(S.player,s.realm); log(`${c.name} weds ${s.name} of House ${s.house} of ${r.name}. An alliance is sealed.`, true); }
  else { S.knights.forEach(k=>{ if(k) k.loy=Math.min(10,k.loy+1); }); log(`${c.name} weds ${s.name} of House ${s.house}.`, true); }
@@ -1455,7 +1465,7 @@ function renderChildCourt(c){
   h += `<div class="person"><b>${s.name}</b> <span class="meta">· aged ${S.year-s.born} · ${s.trait}</span><div class="meta">${suitorLine(s)}${R2?` <b style="color:${R2.color}">●</b>`:""} · dowry ${s.dowry} gold</div>
    <div class="meta">Affection for ${c.name}: ${s.aff}</div><div class="aff"><i style="width:${s.aff}%"></i></div><div class="btnrow">`;
   for(const kind in LOVE){ const L=LOVE[kind]; h += btn(L.label, done?"Courted this season":(L.g?`${L.g} gold`:"Free"), ()=>actChildWoo(c.id,s.id,kind), S.over||done||S.gold<L.g); }
-  h += btn(age(c)<16?"Propose a betrothal":"Propose a match", done?"Wait until next season":`${clamp(s.aff,5,95)}% chance${age(c)<16?` · wedding when ${c.name} is 16`:""}`, ()=>actChildPropose(c.id,s.id), S.over||done) + btn("Send away", "", ()=>actSendAway(c.id,s.id), S.over, true) + `</div></div>`; }
+  h += btn(age(c)<16?"Propose a betrothal":"Propose a match", done?"Wait until next season":`${clamp(s.aff,5,95)}% chance${age(c)<16?` · wedding when ${c.name} is 16`:""}`, ()=>actChildPropose(c.id,s.id), S.over||done) + btn("Send away", "frees a place at court for another suitor", ()=>actSendAway(c.id,s.id), S.over, true) + `</div></div>`; }
  return h;
 }
 /* grandchildren: married royal children have children of their own */
@@ -1482,7 +1492,7 @@ function catalogFor(key){
  const t=browseTarget(key), want=t.gender==="m"?"f":"m", born = () => key==="ruler" ? S.year-RI(16,30) : t.born+RI(-3,3);
  const list = Object.values(S.realms).filter(r=>r.alive && r.id!==S.player && r.ruler && known(r.id) && !atWar(S.player,r.id)).map(r=>mkSuitor(r,want,born()));
  for(let k=0;k<4;k++) list.push(mkSuitor(null,want,born()));
- S.catalog[key]={t:turn(), list}; return list;
+ fixSuitors(list, want, key==="ruler"?null:t.born, browseSuitors(key)); S.catalog[key]={t:turn(), list}; return list;
 }
 function actInvite(key, sid){ const L=catalogFor(key), s=L.find(x=>x.id===sid), cur=browseSuitors(key); if(!s || S.over || S.gold<INVITE_COST || cur.length>=SUITOR_CAP) return;
  S.gold-=INVITE_COST; cur.push(s); meet(s, key); S.catalog[key].list=L.filter(x=>x!==s); if(s.realm) S.explored[s.realm]=true;
@@ -1502,7 +1512,7 @@ function courtSeason(summary){
   { const cap=S.places.find(x=>x.owner===S.player && x.capital), lv=cap?.bld?.castle||0; S.spouseAff=clamp(S.spouseAff-Math.max(0,2-0.5*lv),0,100); }
   const mother = r.gender==="f" ? r : sp, ma=age(mother);
   // roughly one child every two to three years for a loving couple, never two within a year
-  if(ma>=16 && ma<=42 && S.spouseAff>=20 && turn()-(S.lastBirthT??-99)>=4 && Math.random() < 0.025 + S.spouseAff/1600 + (S.togetherT===turn()?0.045:0)){ bear(summary); S.lastBirthT=turn(); }
+  if(ma>=18 && ma<=42 && S.spouseAff>=20 && turn()-(S.lastBirthT??-99)>=4 && Math.random() < 0.025 + S.spouseAff/1600 + (S.togetherT===turn()?0.045:0)){ bear(summary); S.lastBirthT=turn(); }
   if(S.spouseAff<12 && Math.random()<0.12){ sp.left=S.year; S.spouseId=null; if(sp.realm) delete S.allies[sp.realm];
    summary.push(`<b>Heartbreak.</b> ${sp.name} has left the court and returned to ${sp.realm?S.realms[sp.realm].name:"House "+sp.house}.${sp.realm?" The alliance is broken.":""}`); log(`${sp.name} leaves ${r.name}. The marriage is over.`, true); }
   else if(Math.random()<deathChance(age(sp))){ sp.died=S.year; S.spouseId=null; summary.push(`<b>${sp.name} has died.</b> The court is draped in black.`); log(`${sp.name}, royal consort, has died.`, true); }
@@ -1511,7 +1521,7 @@ function courtSeason(summary){
  for(const d of S.districts||[]){ const p=person(d.duke); if(p && p.noble && living(p) && Math.random()<deathChance(age(p))) p.died=S.year; if(p && d.duke && !living(p)){ summary.push(`${p.name}, ${dukeTitle(p)} of ${d.name}, has died. The district has no ${p.gender==="f"?"duchess":"duke"}.`); log(`${p.name}, ${dukeTitle(p)} of ${d.name}, dies.`); d.duke=null; } }
  betrothalSeason(summary);
  for(const c of r.children.map(person)){ if(!living(c) || !childWed(c)) continue; const sp=c.spouses.map(person).find(living), mo=c.gender==="f"?c:sp;
-  if(age(mo)>=16 && age(mo)<=42 && turn()-(c.lastBirthT??-99)>=4 && Math.random()<0.06) bearGrandchild(c, summary); }
+  if(age(mo)>=18 && age(mo)<=42 && turn()-(c.lastBirthT??-99)>=4 && Math.random()<0.06) bearGrandchild(c, summary); }
  for(const c of r.children.map(person)) if(living(c) && c.suitors?.length && !childWed(c) && turn()-(c.suitorsT??0)>=8) childSuitors(c, c.suitors.filter(x=>x.aff>=30 && (!x.realm || S.realms[x.realm]?.alive && !atWar(S.player,x.realm))));
  for(const c of r.children.map(person)) if(living(c) && Math.random() < (age(c)<5?0.012:0.003)*diseaseMod(S.player)){ c.died=S.year; summary.push(`<b>Grief: ${c.name} has died, aged ${age(c)}.</b>`); log(`${c.name} has died, aged ${age(c)}.`, true); }
  // suitors you have warmed to stay at court; cold ones drift away and new ones arrive
@@ -1554,7 +1564,7 @@ function aiRulerDies(r, summary, how="has died"){   // returns the claimant who 
  const dead=r.ruler, cl=claimants(r.id);
  for(const p of Object.values(S.people)) if(p.ruledRealm===r.id && living(p) && p.ruled && p.ruled[1]==null){ p.died=S.year; p.ruled[1]=S.year; }
  if(cl.length && Math.random()<0.5){ const c=cl.sort((a,b)=>a.born-b.born)[0]; unite(r.id, c, dead, summary); return c; }
- r.ruler = randomRuler(Math.random()<0.75 ? dead.house : null); r.ruler.age = RI(18,45);
+ crownForeign(r.id, dead);
  if(known(r.id)) log(`${dead.gender==="m"?"King":"Queen"} ${dead.name} of ${r.name} ${how}; ${r.ruler.name} of House ${r.ruler.house} takes the throne.`);
  return null;
 }
@@ -1617,11 +1627,12 @@ function actDistrictTile(i){
 function actRenameDistrict(id){ const D=S.districts.find(x=>x.id===id), v=($("dn_"+id)?.value||"").trim(); if(!D || !v) return; D.name=v.slice(0,24); after(); }
 const dukeCandidates = () => Object.values(S.people).filter(p=>living(p) && age(p)>=16 && p.id!==S.rulerId && !S.districts.some(d=>d.duke===p.id) && (p.house===S.dynasty || p.noble || p.spouses.some(x=>person(x)?.house===S.dynasty)));
 function actAppoint(did, pid){ const D=S.districts.find(x=>x.id===did), p=person(pid); if(!D || !living(p) || S.over) return; for(const o of S.districts) if(o.duke===pid) o.duke=null;
+ { const old=person(D.duke); if(living(old)&&old!==p) addOp(old,S.rulerId,-35,"you took my duchy",60); addOp(p,S.rulerId,28,"you gave me a duchy",80); for(const q of adultsAtCourt()) if(q!==p&&q.amb==="land"&&has(q,"proud")) addOp(q,S.rulerId,-8,"you passed over me for land",30); }
  D.duke=pid; DUKEPICK=null; log(`${p.name} is made ${dukeTitle(p)} of ${D.name}.`, true); after(); }
 function actRaiseNoble(did){ const D=S.districts.find(x=>x.id===did); if(!D || S.over || S.gold<NOBLE_COST) return; S.gold-=NOBLE_COST;
  const g=Math.random()<0.7?"m":"f", p=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:S.year-RI(24,48), house:pick(NOBLE_HOUSES), origin:"noble", noble:true});
  actAppoint(did, p.id); }
-function actDismissDuke(did){ const D=S.districts.find(x=>x.id===did), p=person(D?.duke); if(!D) return; D.duke=null; if(p) log(`${p.name} is stripped of the ${dukeTitle(p).toLowerCase()}dom of ${D.name}.`); after(); }
+function actDismissDuke(did){ const D=S.districts.find(x=>x.id===did), p=person(D?.duke); if(!D) return; D.duke=null; if(living(p)){ addOp(p,S.rulerId,-35,"you took my duchy",60); if(p.noble && !S.courtiers?.includes(p.id)) S.courtiers?.push(p.id); } if(p) log(`${p.name} is stripped of the ${dukeTitle(p).toLowerCase()}dom of ${D.name}.`); after(); }
 function renderDistricts(){
  const el=$("dists"), hg=$("hatchg"), lg=$("dlabels"); if(!el || !S.districts) return;
  const U=S.unint||{}, key=JSON.stringify([S.districts.map(d=>[d.name,d.tiles]), Object.keys(U).filter(k=>S.tiles[+k]===S.player), page==="districts"]);
@@ -1643,10 +1654,10 @@ function renderDistrictPage(){ const TN=tradeNets(S.player);
   const DN=districtNeeds(D, TN);
   h += `<div class="person"><b>${D.name}</b> <span class="meta">· ${districtMood(D)} · ${D.tiles.length} land${D.tiles.length===1?"":"s"}${towns.length?` · ${towns.join(", ")}`:""}${vil?` · ${vil} village${vil>1?"s":""}`:""}</span>
    <div class="meta" style="color:${DN.developed&&DN.supplied?"inherit":"#8a1f1f"}">Developed: ${DN.devs} of ${DN.need} needed${DN.developed?" ✓":" ✗"} · Supplied by the capital's trade: ${DN.sup} of ${DN.lands} lands${DN.supplied?" ✓":" ✗"}</div>
-   <div class="meta">${living(du)?`${dukeTitle(du)} ${du.name}, aged ${age(du)}${du.noble?` · House ${du.house}`:du.house===S.dynasty?" · of the royal house":""} · +${D.tiles.length*DUKE_GOLD} gold a season`:"No duke or duchess"}</div><div class="btnrow">`;
-  h += btn(DEDIT===D.id?"Editing on the map":"Redraw on the map", "", ()=>{ DEDIT=D.id; page=null; render(); }, S.over||DEDIT===D.id);
-  h += btn(living(du)?"Change the duke or duchess":"Appoint a duke or duchess", "", ()=>{ DUKEPICK = DUKEPICK===D.id ? null : D.id; render(); }, S.over);
-  if(living(du)) h += btn("Dismiss", "", ()=>actDismissDuke(D.id), S.over, true);
+   <div class="meta">${living(du)?`${dukeTitle(du)} ${nm(du)} (${opTag(opinion(du))}), aged ${age(du)}${du.noble?` · House ${du.house}`:du.house===S.dynasty?" · of the royal house":""} · +${D.tiles.length*DUKE_GOLD} gold a season`:"No duke or duchess"}</div><div class="btnrow">`;
+  h += btn(DEDIT===D.id?"Editing on the map":"Redraw on the map", "choose which lands belong to this district", ()=>{ DEDIT=D.id; page=null; render(); }, S.over||DEDIT===D.id);
+  h += btn(living(du)?"Change the duke or duchess":"Appoint a duke or duchess", living(du)?"the one you replace will resent it":"+1 gold a season for every land, and calmer people", ()=>{ DUKEPICK = DUKEPICK===D.id ? null : D.id; render(); }, S.over);
+  if(living(du)) h += btn("Dismiss", "strips them of the duchy · they will resent it", ()=>actDismissDuke(D.id), S.over, true);
   h += `</div>`;
   if(DUKEPICK===D.id){ const C=dukeCandidates();
    h += `<div class="meta" style="margin:4px 0">${C.length?"Choose from the royal family and the lords already raised:":"No one of the royal family is free and of age."}</div><div class="btnrow">`;
@@ -1707,7 +1718,7 @@ function webGraph(){
  for(const n of N.values()) if(n.person||n.kind==="you"){ const p=n.person||r; for(const x of p.spouses) if(N.has(x) && p.id<x) E.push([p.id,x,"spouse"]); }
  for(const n of [...N.values()]) if(n.kind==="family" && !E.some(e=>e[1]===n.id||e[0]===n.id)) E.push([r.id,n.id,"family"]);
  // the court: knights and the dukes and duchesses of our districts
- for(const k of S.knights.filter(Boolean)) { add(k.id,{name:k.name, kind:"court", ring:2, sub:`knight · strength ${k.str}, loyalty ${k.loy}`}); E.push([r.id,k.id,"court"]); }
+ for(const k of S.knights.filter(Boolean)) { const kid=k.pid||k.id; if(!N.has(kid)) add(kid,{name:k.name, kind:"court", ring:2, sub:`knight · strength ${k.str}, loyalty ${k.loy}`}); E.push([r.id,kid,"court"]); }
  for(const d of S.districts||[]){ const p=person(d.duke); if(!living(p)) continue; if(!N.has(p.id)){ add(p.id,{name:p.name, kind:"court", ring:2, sub:`${dukeTitle(p)} of ${d.name}`}); E.push([r.id,p.id,"court"]); } else N.get(p.id).sub += ` · ${dukeTitle(p)} of ${d.name}`; }
  // suitors we have courted or invited (for ourselves or for our children)
  const wedIds=new Set(Object.values(S.people).map(p=>p.name+"|"+p.house+"|"+p.born));
@@ -1718,6 +1729,10 @@ function webGraph(){
   add(id,{name:k.ruler.name, kind:"monarch", ring:3, rid:k.id, sub:`${rulerOf(k.id)} · ${k.name} · relations ${relName(k)}${S.allies[k.id]?" · ally":""}${atWar(S.player,k.id)?" · AT WAR":""}`, color:k.color});
   E.push([r.id,id, atWar(S.player,k.id)?"war":S.allies[k.id]?"ally":(k.rel||0)>=20?"warm":(k.rel||0)<=-20?"cold":"monarch"]);
   for(const p of [...N.values()].filter(n=>n.person && n.person.realm===k.id)) E.push([p.id,id,"kin"]); }
+ for(const k in OFFICES){ const p=officer(k); if(p && !N.has(p.id)){ add(p.id,{name:p.name, kind:"court", ring:2, sub:OFFICES[k].name.toLowerCase(), person:p}); E.push([r.id,p.id,"court"]); } }
+ for(const p of atCourt()) if(!N.has(p.id) && !knightOf(p)){ add(p.id,{name:p.name, kind:"court", ring:2, sub:rolesOf(p).join(", "), person:p}); E.push([r.id,p.id,"court"]); }
+ for(const n of N.values()){ const p=n.kind==="monarch"?foreignRuler(n.rid):person(n.id); if(p && p!==r && living(p)){ n.op=opinion(p); n.sub+=` · thinks ${opWord(n.op)} of you (${n.op>0?"+":""}${n.op})`; } }
+ webBonds(N,E);
  return {N:[...N.values()], E};
 }
 function renderSocialWeb(){
@@ -1728,23 +1743,24 @@ function renderSocialWeb(){
  const RAD=[0]; for(let k=1;k<4;k++) RAD[k]=Math.max(RAD[k-1]+(k===1?120:110), rings[k].length*72/(2*Math.PI));
  for(let k=0;k<4;k++){ const L=rings[k], off=k*0.37; L.forEach((n,i)=>{ const a=off+i/Math.max(1,L.length)*Math.PI*2 - Math.PI/2, rad=RAD[k]; n.x=Math.cos(a)*rad; n.y=Math.sin(a)*rad; }); }
  const P=new Map(N.map(n=>[n.id,n])), F=WEBFOCUS && P.get(WEBFOCUS);
- const EC={family:"#6b4a1e",spouse:"#a3302a",court:"#6a6a6a",suitor:"#c9416a",kin:"#7a5ab0",war:"#b01818",ally:"#2f7a2a",warm:"#5a9a4a",cold:"#b0603a",monarch:"#8a7a60"};
+ const EC={family:"#6b4a1e",spouse:"#a3302a",court:"#6a6a6a",suitor:"#c9416a",kin:"#7a5ab0",war:"#b01818",ally:"#2f7a2a",warm:"#5a9a4a",cold:"#b0603a",monarch:"#8a7a60",...WEBC};
  const NC={you:"#d9a83a",family:"#8a5a2a",court:"#5a6a7a",suitor:"#c9416a"};
  const near = F ? new Set([F.id, ...E.filter(e=>e[0]===F.id||e[1]===F.id).flatMap(e=>[e[0],e[1]])]) : null;
  const used=RAD.filter((r,k)=>k===0||rings[k].length), ext=Math.max(...used)+70;
  if(!WEBVB || WEBVB.ext!==ext) WEBVB={x:-ext, y:-ext, w:2*ext, h:2*ext, ext};
  let g=`<svg id="websvg" viewBox="${WEBVB.x} ${WEBVB.y} ${WEBVB.w} ${WEBVB.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Social web">`;
  for(const k of [1,2,3]) if(rings[k].length) g+=`<circle r="${RAD[k]}" fill="none" stroke="#6b4a1e" stroke-opacity=".18" stroke-dasharray="3 5"/>`;
- for(const [a,b,t] of E){ const A=P.get(a), B=P.get(b); if(!A||!B) continue; const dim = near && !(near.has(a)&&near.has(b));
-  g+=`<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="${EC[t]}" stroke-width="${t==="war"||t==="ally"?2.4:1.5}" ${t==="suitor"||t==="kin"?'stroke-dasharray="5 4"':""} opacity="${dim?.18:.8}"/>`; }
+ for(const [a,b,t,tt] of E){ const A=P.get(a), B=P.get(b); if(!A||!B) continue; const dim = near && !(near.has(a)&&near.has(b));
+  g+=`<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="${EC[t]}" stroke-width="${t[1]==="_"?4:t==="war"||t==="ally"?2.4:t==="court"?1:1.5}" ${t==="suitor"||t==="kin"?'stroke-dasharray="5 4"':t==="court"?'stroke-opacity=".45"':""} opacity="${dim?.12:.85}"/>${tt?`<line class="wh" x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="transparent" stroke-width="16"><title>${tt}</title></line>`:""}`; }
  for(const n of N){ const r0=n.kind==="you"?34:n.kind==="monarch"?21:22, dim = near && !near.has(n.id), ini=n.name.replace(/^(Sir|Dame) /,"").split(" ").map(w=>w[0]).slice(0,2).join("");
-  g+=`<g class="wn" data-id="${n.id}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" opacity="${dim?.4:1}"><title>${n.name} — ${n.sub}</title><circle r="${r0}" fill="${n.color||NC[n.kind]}" stroke="${F&&F.id===n.id?"#a3302a":"#2a1808"}" stroke-width="${F&&F.id===n.id?3:1.2}"/>${n.kind==="monarch"?`<path transform="translate(0 -8) scale(1.3)" d="M-7 -3 L-8 -10 -3.5 -6.5 0 -12 3.5 -6.5 8 -10 7 -3Z" fill="#f2d98d" stroke="#2a1808" stroke-width=".8"/>`:""}<text class="ini" y="${n.kind==="monarch"?9:5}">${ini}</text><text y="${r0+17}">${n.name}</text></g>`; }
+  g+=`<g class="wn" data-id="${n.id}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" opacity="${dim?.4:1}"><title>${n.name} — ${n.sub}</title>${n.op!=null?`<circle r="${r0+5}" fill="none" stroke="${opCol(n.op)}" stroke-width="4" stroke-opacity="${dim?.3:Math.min(1,.25+Math.abs(n.op)/70)}"/>`:""}<circle r="${r0}" fill="${n.color||NC[n.kind]}" stroke="${F&&F.id===n.id?"#a3302a":"#2a1808"}" stroke-width="${F&&F.id===n.id?3:1.2}"/>${n.kind==="monarch"?`<path transform="translate(0 -8) scale(1.3)" d="M-7 -3 L-8 -10 -3.5 -6.5 0 -12 3.5 -6.5 8 -10 7 -3Z" fill="#f2d98d" stroke="#2a1808" stroke-width=".8"/>`:""}<text class="ini" y="${n.kind==="monarch"?9:5}">${ini}</text><text y="${r0+17}">${n.name}</text></g>`; }
  g+=`</svg>`;
  const cnt=k=>N.filter(n=>n.kind===k).length;
  let h=`<h2>Social Web</h2><p class="note">Everyone connected to ${rulerTitle()} ${ruler().name}: family in the inner ring, the court and suitors in the middle, and the monarchs of every kingdom we have discovered on the outside. Discovering a kingdom adds its monarch; courting or inviting a suitor adds them. Click anyone to see their ties; drag to move around and scroll to zoom.</p>`;
- h+=`<div class="weblegend"><span><i style="background:${NC.family}"></i>Family (${cnt("family")})</span><span><i style="background:${NC.court}"></i>Court (${cnt("court")})</span><span><i style="background:${NC.suitor}"></i>Suitors (${cnt("suitor")})</span><span><i style="background:#888"></i>Monarchs (${cnt("monarch")}), in their kingdom's colour</span><span style="color:${EC.ally}">━ ally</span><span style="color:${EC.warm}">━ warm</span><span style="color:${EC.cold}">━ cool</span><span style="color:${EC.war}">━ at war</span><span style="color:${EC.kin}">┅ kin by marriage</span></div>`;
+ h+=`<div class="weblegend">${Object.values(BOND).map(b=>`<span style="color:${b.c}"><b>━</b> ${b.n.toLowerCase()}</span>`).join("")}<span>ring around a face: green likes you, red does not · hover a thick line to see what both feel</span></div><div class="weblegend"><span><i style="background:${NC.family}"></i>Family (${cnt("family")})</span><span><i style="background:${NC.court}"></i>Court (${cnt("court")})</span><span><i style="background:${NC.suitor}"></i>Suitors (${cnt("suitor")})</span><span><i style="background:#888"></i>Monarchs (${cnt("monarch")}), in their kingdom's colour</span><span style="color:${EC.ally}">━ ally</span><span style="color:${EC.warm}">━ warm</span><span style="color:${EC.cold}">━ cool</span><span style="color:${EC.war}">━ at war</span><span style="color:${EC.kin}">┅ kin by marriage</span></div>`;
  if(F){ h+=`<div class="person" style="border:1px solid #b8892d"><b>${F.name}</b> <span class="meta">· ${F.sub}</span><div class="btnrow" style="margin-top:4px">`;
   if(F.kind==="monarch"){ const away=(S.diplomats||[]).some(d=>d.rid===F.rid); h+=btn(`Send a diplomat to ${S.realms[F.rid].name}`, away?"A diplomat is on the way":`${DIPLOMAT_COST} gold · 1 deed · reveals the kingdom, improves relations`, ()=>actDiplomat(F.rid), !canAct()||away||S.gold<DIPLOMAT_COST); }
+  { const p=F.kind==="monarch"?foreignRuler(F.rid):person(F.id); if(p) h+=btn(F.kind==="you"?"Your own page":`Speak with ${p.name}`, "their mind, their ties, and all you can do", ()=>openChar(p.id)); }
   if(F.kind==="suitor") h+=btn("Go to the Romance page", "", ()=>{ page="romance"; render(); });
   if(F.kind==="family") h+=btn("Show in the family tree", "", ()=>{ FTFOCUS=F.id; page="family"; render(); });
   h+=btn("Clear", "", ()=>{ WEBFOCUS=null; render(); }) + `</div></div>`; }
@@ -1797,7 +1813,7 @@ function actBreakTreaty(rid, k){ const r=S.realms[rid], T=treatyOf(rid); if(!r |
  else if(k==="alliance"){ if(!S.allies[rid]) return; delete S.allies[rid]; T.alliance=false; }
  else if(k==="routes"){ if(!T.routes) return; T.routes=false; }
  else if(k==="trade"){ if(!(S.trade||{})[rid]) return; delete S.trade[rid]; }
- r.rel=clamp((r.rel||0)-BREAK_HURT[k],-100,100);
+ r.rel=clamp((r.rel||0)-BREAK_HURT[k],-100,100); if(known(rid)) addOp(foreignRuler(rid),S.rulerId,-BREAK_HURT[k]*0.8,"you broke your word",60); bump(k==="trade"?0:-3);
  if(k!=="trade") for(const o of Object.values(S.realms)) if(o.alive && o.id!==S.player && o.id!==rid && known(o.id)) o.rel=clamp((o.rel||0)-(k==="alliance"?6:k==="nap"?4:2),-100,100);
  const nm={nap:"pact of non-aggression", alliance:"alliance", routes:"right of passage for our trade", trade:"trade agreement"}[k];
  log(`We break our ${nm} with ${r.name}.`, true); toast(`The ${nm} with ${r.name} is broken. ${r.name} is wronged${k!=="trade"?", and every court takes note":""}.`); after(); }
@@ -1807,7 +1823,7 @@ function actMatchWith(cid, rid){ const c=person(cid), r=S.realms[rid]; if(!livin
  if(Math.random()*100>=mc){ r.rel=clamp((r.rel||0)-3,-100,100); log(`${r.name} refuses a match for ${c.name}.`); toast(`${r.name} turns down a match for ${c.name}.`); after(); return; }
  const g=c.gender==="m"?"f":"m", rel=pick(g==="f"?["daughter","niece","granddaughter"]:["son","nephew","grandson"]);
  if(age(c)<16){ betroth(c,{name:pick(g==="m"?MALE:FEMALE), gender:g, born:c.born+RI(-3,3), house:r.ruler.house, realm:rid, rel, dowry:RI(60,180)}); after(); return; }
- const sp=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:c.born+RI(-3,3), house:r.ruler.house, origin:rid, realm:rid, rel, wed:S.year});
+ const s0={name:pick(g==="m"?MALE:FEMALE), gender:g, born:c.born+RI(-3,3), house:r.ruler.house, realm:rid, rel}; fixSuitors([s0],g,c.born); const sp=spouseFrom(s0);
  c.spouses.push(sp.id); sp.spouses.push(c.id); c.suitors=[]; S.allies[rid]=true; r.rel=Math.max(r.rel||0,50); S.explored[rid]=true;
  log(`${c.name} is wed to ${sp.name} of House ${sp.house} of ${r.name}. An alliance is sealed.`, true);
  modal({title:"A Match Is Made", body:`<p>${r.name} accepts. ${c.name} weds ${sp.name}, ${sp.rel} of ${rulerOf(rid)}. The two houses are allied, and their children will carry a claim to ${r.name}.</p>`}); after(); }
@@ -1831,7 +1847,7 @@ function renderNations(){
   if(k){ const t=(S.trade||{})[r.id];
    { const tr=tradeRoute(r.id); h += t ? btn("End trade", `+${tradeValue(r.id)} gold a season now`, ()=>actEndTrade(r.id), S.over, true) : btn("Propose trade", tr?`${tr} · 80 gold · 1 deed · +${tradeValue(r.id)} gold a season${NATSECRET&&(S.secrets?.[r.id]||[]).length?" · a secret makes them agree":""}`:"No way to reach them: needs a shared border, an alliance, or a harbour city of ours at development 2+ and a port of theirs", ()=>actOpenTrade(r.id), S.over||w||!tr||!canAct()||S.gold<80); }
    h += w ? btn("Offer terms of peace", "1 deed", ()=>actPeace(r.id), !canAct()) : btn("Declare war", truce(S.player,r.id)?"Truce in force":S.allies[r.id]?"They are our allies":!NB.has(r.id)?"Out of reach":napActive(r.id)?"Breaks our pact · 1 deed":"1 deed", ()=>actDeclare(r.id), !canAct()||truce(S.player,r.id)||!!S.allies[r.id]||!NB.has(r.id), true);
-   h += btn(open?"Close treaties and marriages":"Treaties and marriages…", "", ()=>{ NATOPEN = open?null:r.id; render(); }); }
+   h += btn(open?"Close treaties and marriages":"Treaties and marriages…", open?"":"pacts, alliances, rights of passage, matches and broken promises", ()=>{ NATOPEN = open?null:r.id; render(); }); }
   h += `</div>`;
   if(open && k){
    h += `<div style="margin:8px 0 2px;padding:8px 10px;border:1px solid #6b4a1e55;border-radius:6px;background:#0000000d"><b>Barter a treaty</b><div class="btnrow" style="margin-top:4px">`;
@@ -1866,14 +1882,14 @@ const OFFICES = {
    Success kills the monarch and their kingdom passes to an heir, or to one of our blood if we hold a claim. A botched attempt,
    or a murder traced back to us, enrages the victim's kingdom and may start a war. */
 const ASSASSIN_COST = 10000;
-const assassinChance = (p, rid) => { const cap=owned(rid).find(q=>q.capital); return clamp(25 + p.skill*5 + ((S.secrets?.[rid]||[]).length?10:0) - (cap?(cap.fort-1)*4 + (cap.bld?.castle||0)*3:0), 10, 80); };
+const assassinChance = (p, rid) => { const cap=owned(rid).find(q=>q.capital); return clamp(25 + skillFor(p,"assassin")*5 + ((S.secrets?.[rid]||[]).length?10:0) - (cap?(cap.fort-1)*4 + (cap.bld?.castle||0)*3:0), 10, 80); };
 function actAssassinate(rid){ const a=officer("assassin"), r=S.realms[rid]; if(!a || !r?.alive || rid===S.player || S.over || S.gold<ASSASSIN_COST || S.plot || !useAP()) return;
  S.gold-=ASSASSIN_COST; S.plot={rid, eta:turn()+1, target:r.ruler.name, chance:assassinChance(a,rid)};
  log(`${a.name} rides out in secret, bound for the court of ${r.name}.`); toast(`${a.name} slips away towards ${r.name}. The deed will be done, or botched, by season's end.`); after(); }
 function resolvePlot(summary){ const m=S.plot; if(!m || turn()<m.eta) return; S.plot=null; const r=S.realms[m.rid], a=officer("assassin");
  if(!r?.alive){ summary.push(`Our assassin returns: ${r?.name||"the kingdom"} has fallen, and there is no one left to kill.`); return; }
  if(r.ruler.name!==m.target){ summary.push(`Our assassin returns from ${r.name}: ${m.target} was already dead. The gold is spent.`); return; }
- const title=`${r.ruler.gender==="f"?"Queen":"King"} ${r.ruler.name} of ${r.name}`, sk=a?a.skill:3, ally=!!S.allies[m.rid];
+ const title=`${r.ruler.gender==="f"?"Queen":"King"} ${r.ruler.name} of ${r.name}`, sk=a?skillFor(a,"assassin"):3, ally=!!S.allies[m.rid];
  const outrage = (rel, why) => { r.rel=clamp((r.rel||0)-rel,-100,100); if(ally){ delete S.allies[m.rid]; why+=` Our alliance with ${r.name} is broken.`; }
   for(const o of Object.values(S.realms)) if(o.alive && o.id!==S.player && o.id!==m.rid && known(o.id)) o.rel=clamp((o.rel||0)-8,-100,100);
   let war=""; if(!atWar(S.player,m.rid) && Math.random()<0.6){ setWar(S.player, m.rid); war=` <b>${r.name} declares war on us.</b>`; callAllies(m.rid, summary); }
@@ -1882,7 +1898,7 @@ function resolvePlot(summary){ const m=S.plot; if(!m || turn()<m.eta) return; S.
   const heirOurs = aiRulerDies(r, summary, "has been murdered");
   log(`${title} is found dead. Our assassin's work.`, true);
   let txt=`<b>${title} is dead.</b> Our assassin struck in the night${heirOurs?"":`, and ${r.ruler.name} of House ${r.ruler.house} now takes the throne`}.`;
-  if(Math.random() < 0.45 - sk*0.035){ txt += " " + outrage(60, `But the trail leads back to us: ${r.name} knows who paid for the knife, and every court is appalled.`); log(`The murder of ${m.target} is traced to our court.`, true); }
+  if(Math.random() < 0.45 - sk*0.035){ txt += " " + outrage(60, `But the trail leads back to us: ${addOp(foreignRuler(m.rid),S.rulerId,-85,`you murdered ${m.target}`,0),r.name} knows who paid for the knife, and every court is appalled.`); log(`The murder of ${m.target} is traced to our court.`, true); }
   else txt += ` No one suspects our hand.`;
   summary.push(txt); return; }
  let txt=`<b>The assassination of ${title} has failed.</b>`;
@@ -1894,20 +1910,20 @@ const SECRET_BONUS = 35, SPY_COST = 40, HIRE_COST = 50;
 const SECRETS = ["letters proving the king's debts to Lombard bankers","word of a secret mistress kept at a hunting lodge","a plot among the barons to depose the crown","proof the treasury is all but empty","the heir's true father is not the king","bribes paid to a cardinal","a hidden Protestant chaplain at court","the queen's secret correspondence with a rival court","the army's pay is three seasons behind","forged charters for the royal forests","a murdered envoy buried in the castle grounds","plans to raise taxes on the guilds"];
 const JESTS = ["“Why did the bishop cross the moat? To tithe the other side.”","The jester juggles three turnips and a goblet, and drops only the goblet.","A song about the chancellor's beard sets the hall roaring.","The jester wears the crown for a moment, and nobody laughs harder than the sovereign.","“A knight, a monk and a tax collector walk into a tavern. Only two walk out richer.”","A mock tourney with brooms and buckets ends in applause."];
 const officer = k => { const p=person((S.court||{})[k]); return living(p) ? p : null; };
-const chancellorBonus = () => { const c=officer("chancellor"); return c ? c.skill*2 : 0; };
+const chancellorBonus = () => { const c=officer("chancellor"); return c ? skillFor(c,"chancellor")*2 : 0; };
 function useSecretIf(rid){ if(!NATSECRET) return false; const L=(S.secrets||{})[rid]; if(!L?.length) return false; const sec=L.shift(); const r=S.realms[rid]; r.rel=clamp((r.rel||0)-10,-100,100); log(`We hold ${sec} over ${r.name}.`); NATSECRET=false; return true; }
 function courtCandidates(k){ S.courtCands ||= {}; const C=S.courtCands[k]; if(C && turn()-C.t<4 && C.list.every(id=>person(id))) return C.list.map(person).filter(p=>living(p) && !Object.values(S.court||{}).includes(p.id));
- const list=[]; for(let n=0;n<3;n++){ const g=Math.random()<(k==="jester"?0.85:k==="assassin"?0.7:0.75)?"m":"f"; const p=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:S.year-RI(22,55), house:pick(NOBLE_HOUSES), origin:"noble", noble:true, courtier:true, skill:RI(2,9)}); list.push(p.id); }
+ const list=[]; for(let n=0;n<3;n++){ const g=Math.random()<(k==="jester"?0.85:k==="assassin"?0.7:0.75)?"m":"f"; const p=newPerson({name:freshName(g), gender:g, born:S.year-RI(22,55), house:pick(NOBLE_HOUSES), origin:"noble", noble:true, courtier:true, skill:RI(2,9)}); list.push(p.id); }
  S.courtCands[k]={t:turn(), list}; return list.map(person); }
-function actAppointOfficer(k, pid){ const p=person(pid); if(!living(p) || S.over || S.gold<HIRE_COST) return; S.gold-=HIRE_COST; p.skill ??= RI(3,8);
+function actAppointOfficer(k, pid){ const p=person(pid); if(!living(p) || S.over || S.gold<HIRE_COST) return; S.gold-=HIRE_COST; { const old=officer(k); if(old && old!==p){ addOp(old,S.rulerId,-25,"you dismissed me",48); if(!(S.courtiers||[]).includes(old.id)) S.courtiers?.push(old.id); } addOp(p,S.rulerId,25,"you raised me to office",60); }
  for(const o in (S.court||={})) if(S.court[o]===pid) S.court[o]=null; S.court[k]=pid; COURTPICK=null; if(S.courtCands?.[k]) S.courtCands[k].list=S.courtCands[k].list.filter(x=>x!==pid);
  log(`${p.name} is made ${OFFICES[k].name.toLowerCase()} of ${pr().name}.`, true); after(); }
-function actDismissOfficer(k){ const p=officer(k); if(!p) return; S.court[k]=null; log(`${p.name} is dismissed as ${OFFICES[k].name.toLowerCase()}.`); after(); }
+function actDismissOfficer(k){ const p=officer(k); if(!p) return; S.court[k]=null; addOp(p,S.rulerId,-30,"you dismissed me",48); if(!S.courtiers?.includes(p.id)) S.courtiers?.push(p.id); log(`${p.name} is dismissed as ${OFFICES[k].name.toLowerCase()}.`); after(); }
 function actSpy(pid){ const sp=officer("spymaster"), q=S.places.find(x=>x.id===pid), r=q&&S.realms[q.owner]; if(!sp || !q || q.owner===S.player || !r?.alive || S.over || S.gold<SPY_COST || (S.spies||[]).some(x=>x.pid===pid) || !useAP()) return;
  S.gold-=SPY_COST; (S.spies ||= []).push({pid, rid:q.owner, eta:turn()+1}); toast(`${sp.name}'s agents slip into ${q.name}. They report at season's end.`); after(); }
 function resolveSpies(summary){
  for(const m of [...(S.spies||[])]){ if(turn()<m.eta) continue; S.spies=S.spies.filter(x=>x!==m); const r=S.realms[m.rid], sp=officer("spymaster"); if(!r?.alive) continue;
-  const sk=sp?sp.skill:2;
+  const sk=sp?skillFor(sp,"spymaster"):2;
   const q=S.places.find(x=>x.id===m.pid), where=q?q.name:r.name; if(q && q.owner!==m.rid) { summary.push(`Our agents in ${where} came home: the city changed hands before they could work.`); continue; }
   if(Math.random()*100 < 35+sk*6 + (q?.fort?-(q.fort-1)*4:0)){ const sec=pick(SECRETS.filter(x=>!(S.secrets?.[m.rid]||[]).includes(x))) || pick(SECRETS); ((S.secrets ||= {})[m.rid] ||= []).push(sec);
    let n=0; if(q){ const k=S.places.indexOf(q); for(let i=0;i<S.tiles.length;i++) if((i===q.tile || (S.homes[i]===k && S.tiles[i]===m.rid)) && !S.seen[i]){ S.seen[i]=1; n++; }
@@ -1919,7 +1935,7 @@ function resolveSpies(summary){
   else summary.push(`Our spies in ${where} learned nothing of use.`); }
 }
 function courtSeasonOfficers(summary){
- const j=officer("jester"); if(j){ if(spouse() && Math.random()<j.skill/10) S.spouseAff=clamp(S.spouseAff+1,0,100); for(const k of S.knights) if(k && Math.random()<j.skill*0.02) k.loy=Math.min(10,k.loy+1); S.jest=pick(JESTS); }
+ const j=officer("jester"); if(j){ if(spouse() && Math.random()<skillFor(j,"jester")/10) S.spouseAff=clamp(S.spouseAff+1,0,100); for(const k of S.knights) if(k && Math.random()<skillFor(j,"jester")*0.02) k.loy=Math.min(10,k.loy+1); S.jest=pick(JESTS); }
  for(const k in OFFICES){ const p=person((S.court||{})[k]); if(p && living(p) && p.courtier && Math.random()<deathChance(age(p))){ p.died=S.year; S.court[k]=null; summary.push(`${p.name}, our ${OFFICES[k].name.toLowerCase()}, has died. The office is vacant.`); } }
 }
 let COURTPICK = null;
@@ -1946,6 +1962,7 @@ function figureSVG(p, role="duke", opts={}){
  if(role==="consort") body += `<path d="M18 52 Q30 60 42 52" fill="none" stroke="#e8d7a0" stroke-width="1.4"/><circle cx="30" cy="57" r="1.8" fill="#c43a5a"/>`;
  if(role==="spymaster") body += `<g class="fx-glass"><rect x="40" y="55" width="11" height="3.2" rx="1.2" fill="#8a6b3a"/><circle cx="51" cy="56.6" r="2" fill="#bfe0e8" stroke="#8a6b3a" stroke-width=".6"/></g>`;
  if(role==="assassin") body += `<g class="fx-dagger"><path d="M44 52 L47 66 L45.4 66.4Z" fill="#cfd6dc"/><rect x="42.6" y="50" width="5" height="1.6" fill="#5a4630"/><path class="glint" d="M45 56 l1 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></g>`;
+ if(role==="knight") body = `<path d="M8 72 Q9 52 30 47 Q51 52 52 72Z" fill="#8c949c"/><path d="M12 66 H48 M10 70 H50 M15 60 H45 M20 55 H40" stroke="#5d656d" stroke-width="1" stroke-dasharray="2 1.4"/><path d="M20 53 L30 58 L40 53 L38 72 H22Z" fill="${robeA[0]}"/><path d="M30 59 v11 M25.5 64 h9" stroke="#efe3c2" stroke-width="1.6"/>`;
  if(role==="duke") body += `<path d="M20 52 Q30 58 40 52" fill="none" stroke="#c9a84a" stroke-width="1.6"/>`;
  // neck and head
  const head = `<rect x="26.5" y="38" width="7" height="10" rx="2" fill="${skin}"/><ellipse cx="30" cy="28" rx="11" ry="13" fill="${skin}"/>`;
@@ -1974,7 +1991,7 @@ function figureSVG(p, role="duke", opts={}){
  return `<div class="${cls}" title="${p.name}"><svg viewBox="0 0 60 72" style="--d:${d}s">${extra}<g class="torso">${back}${body}</g><g class="headg">${head}${top}${face}${hat}</g></svg></div>`;
 }
 function courtCard(p, title, extra="", role){ if(!p) return `<div class="person withfig">${figureSVG(null)}<div class="pinfo"><b>${title}</b><div class="meta">Vacant</div>${extra}</div></div>`;
- return `<div class="person withfig">${figureSVG(p, role)}<div class="pinfo"><b>${title}: ${p.name}</b> <span class="meta">· aged ${age(p)}${p.house!==S.dynasty?` · House ${p.house}`:""}${p.skill!=null?` · skill ${p.skill}/10`:""}</span>${extra}</div></div>`; }
+ return `<div class="person withfig">${figureSVG(p, role)}<div class="pinfo"><b>${title}: ${nm(p)}</b>${p.id!==S.rulerId?` ${opTag(opinion(p))}`:""} <span style="margin-left:6px">${traitChips(p)}</span><br><span class="meta">aged ${age(p)}${p.house!==S.dynasty?` · House ${p.house}`:""}${OFFICES[role]?` · skill ${skillFor(p,role)}/10`:""}</span>${extra}</div></div>`; }
 function renderCourt(){
  const r=ruler(), sp=spouse(), hh=heir();
  let h=`<h2>The Royal Court</h2><p class="note">The throne, its consort, the great officers of state and the dukes and duchesses who govern our districts. Appointing an officer costs ${HIRE_COST} gold and no deed.</p>`;
@@ -1983,17 +2000,17 @@ function renderCourt(){
  h += courtCard(sp, r.gender==="m"?"Queen":"Consort", sp?`<div class="meta">Affection ${S.spouseAff}${sp.realm&&S.realms[sp.realm]?` · ${sp.rel} of the house of ${S.realms[sp.realm].name}`:""}</div>`:`<div class="meta">Unwed: see the Romance page.</div>`, "consort");
  h += `<h4>Officers of state</h4>`;
  for(const k in OFFICES){ const p=officer(k);
-  let x=`<div class="meta">${OFFICES[k].blurb}</div><div class="btnrow">` + btn(p?"Replace":"Appoint", "", ()=>{ COURTPICK = COURTPICK===k?null:k; render(); }, S.over) + (p?btn("Dismiss","",()=>actDismissOfficer(k),S.over,true):"") + `</div>`;
+  let x=`<div class="meta">${OFFICES[k].blurb}</div><div class="btnrow">` + btn(p?"Replace":"Appoint", p?"choose another · they will resent losing the office":`choose from the candidates · ${HIRE_COST} gold`, ()=>{ COURTPICK = COURTPICK===k?null:k; render(); }, S.over) + (p?btn("Dismiss","empties the office · they will resent it",()=>actDismissOfficer(k),S.over,true):"") + `</div>`;
   if(k==="chancellor" && p) x = `<div class="meta">Treaties and marriages +${chancellorBonus()}% · diplomats +${Math.round(chancellorBonus()/2)} goodwill</div>` + x;
   if(k==="jester" && p && S.jest) x = `<div class="meta"><i>${S.jest}</i></div>` + x;
   if(COURTPICK===k){ const fam=Object.values(S.people).filter(q=>living(q) && age(q)>=16 && q.id!==S.rulerId && q.house===S.dynasty && !Object.values(S.court||{}).includes(q.id));
    x += `<div class="meta" style="margin:4px 0">Candidates:</div><div class="btnrow">`;
-   for(const q of [...courtCandidates(k), ...fam]) x += btn(q.name, `${q.courtier?`House ${q.house}`:"of the royal house"} · aged ${age(q)} · skill ${q.skill ??= RI(3,8)}/10 · ${HIRE_COST} gold`, ()=>actAppointOfficer(k,q.id), S.over||S.gold<HIRE_COST);
+   for(const q of [...courtCandidates(k), ...fam]) x += btn(q.name, `${q.courtier?`House ${q.house}`:"of the royal house"} · aged ${age(q)} · skill ${skillFor(q,k)}/10 · ${HIRE_COST} gold`, ()=>actAppointOfficer(k,q.id), S.over||S.gold<HIRE_COST);
    x += `</div>`; }
   h += courtCard(p, OFFICES[k].name, x, k);
   if(k==="spymaster" && p){
    const ks=Object.values(S.realms).filter(o=>o.alive && o.id!==S.player && owned(o.id).length).sort((a,b)=>a.name.localeCompare(b.name));
-   h += `<div style="margin:-4px 0 10px 14px;padding-left:10px;border-left:2px solid #6b4a1e55"><div class="meta">Send agents into a city (${SPY_COST} gold, 1 deed, report by season's end · about ${35+p.skill*6}% chance of success, less behind strong walls). They bring back a secret of its kingdom, the city's size, walls and defence, and maps of its countryside.</div>`;
+   h += `<div style="margin:-4px 0 10px 14px;padding-left:10px;border-left:2px solid #6b4a1e55"><div class="meta">Send agents into a city (${SPY_COST} gold, 1 deed, report by season's end · about ${35+skillFor(p,"spymaster")*6}% chance of success, less behind strong walls). They bring back a secret of its kingdom, the city's size, walls and defence, and maps of its countryside.</div>`;
    h += `<div class="spykings">`;
    for(const o of ks){ const n=(S.secrets?.[o.id]||[]).length;
     h += `<div><div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px">${flagSVG(o.id,24)}<b>${o.name}</b><span class="meta">${n?`· ${n} secret${n>1?"s":""}`:""}</span></div><div class="spygrid">`;
@@ -2016,7 +2033,7 @@ function renderCourt(){
  h += `<h4>Dukes and duchesses</h4>`;
  const D=(S.districts||[]).filter(d=>living(person(d.duke)));
  if(!D.length) h += `<p class="note">No district has a duke or duchess yet. Appoint them on the Districts page.</p>`;
- for(const d of D){ const p=person(d.duke); h += `<div class="person withfig">${figureSVG(p,"duke")}<div class="pinfo"><b>${dukeTitle(p)} ${p.name}</b> <span class="meta">· aged ${age(p)} · ${d.name} (${d.tiles.length} lands)${p.house!==S.dynasty?` · House ${p.house}`:" · of the royal house"}</span><div class="meta">${districtMood(d)}</div></div></div>`; }
+ for(const d of D){ const p=person(d.duke); h += `<div class="person withfig">${figureSVG(p,"duke")}<div class="pinfo"><b>${dukeTitle(p)} ${nm(p)}</b> ${opTag(opinion(p))} <span style="margin-left:6px">${traitChips(p)}</span><br><span class="meta">aged ${age(p)} · ${d.name} (${d.tiles.length} lands)${p.house!==S.dynasty?` · House ${p.house}`:" · of the royal house"}</span><div class="meta">${districtMood(d)}</div></div></div>`; }
  return h;
 }
 /* =====================================================================
@@ -2046,15 +2063,17 @@ function districtSeason(summary){
   summary.push(`<b>Riots in ${d.name}!</b> ${why[0].toUpperCase()+why.slice(1)}. ${burn.length?"A farmstead is burned, and ":""}${died} people die in the streets.${d.riots>2?" <b>The district is close to open revolt.</b>":d.riots===2?" One more riot and it may revolt.":""}`);
   log(`Riots in the district of ${d.name}.`, true); }
 }
-function breakAway(d, why, summary){
+function breakAway(d, why, summary, leader){
+ leader ??= living(person(d.duke)) && opinion(person(d.duke))<0 ? person(d.duke) : null;
  const towns=d.tiles.filter(i=>TOWNAT.has(i)).map(i=>S.places[TOWNAT.get(i)]);
  S.districts=S.districts.filter(x=>x!==d);
  if(!towns.length){ for(const i of d.tiles){ S.tiles[i]=null; delDev(i); } summary.push(`<b>${d.name} rises in revolt and throws off our rule.</b> Its ${d.tiles.length} lands fall to lawlessness (${why}).`); log(`${d.name} revolts: its lands are lost.`, true); return; }
  const id="rebel"+(S.nextId++), hue=Math.floor(Math.random()*360), color=hslHex(hue,45,45);
  S.realms[id]={id, name:d.name, color, gold:120, food:80, res:60, alive:true, atWar:[S.player], truce:{}, warStart:{[S.player]:S.year}, lost:{}, ruler:randomRuler(), knights:Array.from({length:KNIGHT_SLOTS},()=>newKnight()), might:0.8, temper:1.2, rel:-60, routes:[]};
  S.realms[S.player].atWar.push(id); S.realms[S.player].warStart[id]=S.year; S.realms[S.player].lost[id]=0; S.realms[id].lost[S.player]=0; S.explored[id]=true;
+ if(leader){ const L=leader; strip(L); release(L); L.gone=true; S.courtiers=(S.courtiers||[]).filter(x=>x!==L.id); S.realms[id].ruler={name:L.name.replace(/^(Sir|Dame) /,""), gender:L.gender, epithet:"", house:L.house, age:age(L), pid:L.id}; L.ruled=[S.year,null]; L.ruledRealm=id; L.foreign=true; if(L.house===S.dynasty) (S.disinherited ||= {})[L.id]=S.year; addBond(L,ruler(),"nemesis"); }
  for(const i of d.tiles) S.tiles[i]=id; for(const p of towns){ p.owner=id; p.capital=false; } towns.sort((a,b)=>b.dev-a.dev)[0].capital=true;
- syncTowns(); autoRoutes(id);
+ syncTowns(); autoRoutes(id); foreignRuler(id);
  summary.push(`<b>${d.name} revolts and breaks away!</b> After riot upon riot (${why}), its people proclaim ${rulerOf(id)} and declare their independence. We are at war with the new kingdom of ${d.name}.`);
  log(`${d.name} breaks away from ${pr().name} and becomes a kingdom.`, true);
 }
@@ -2084,11 +2103,11 @@ const pips = (v,cls) => `<div class="pips ${cls}">${Array.from({length:10},(_,i)
 function renderKnights(){
  const A=armyOf(S.player); let h=`<h2>Knights of the Realm</h2>`;
  h += `<div class="row"><span>People who could be called to war (a third)</span><span>${A.max.toLocaleString()}</span></div><div class="row"><span>Militants your knights can rally</span><span>${A.troops.toLocaleString()} (${Math.round(A.rally*100)}%)</span></div><div class="row"><span>Fighting quality · strength</span><span>×${A.quality.toFixed(2)} · ${A.strength.toLocaleString()}</span></div>`;
- h += `<p class="note">Popular knights rally more militants (a disloyal knight, loyalty under 4, brings only half). Intelligent and strong knights make them better fighters. Knights whose loyalty falls to 2 or less may desert.</p><div class="kgrid">`;
+ h += `<p class="note">Popular knights rally more militants (a disloyal knight, loyalty under 4, brings only half). Intelligent and strong knights make them better fighters. Loyalty follows what each knight thinks of you: click a name to speak with them. Knights whose loyalty falls to 2 or less may desert, and knights grow old.</p><div class="kgrid">`;
  for(let i=0;i<KNIGHT_SLOTS;i++){ const k=S.knights[i];
   if(!k){ h += `<div class="kslot empty">${HELM}<div class="kname">An empty seat</div><p class="note">No knight holds this place at the Round Table.</p>${btn("Dub a new knight","100 gold",()=>actDub(i),S.over||S.gold<100)}</div>`; continue; }
   const done=k.acted===turn();
-  h += `<div class="kslot">${HELM}<div class="kname">${k.name}</div>
+  h += `<div class="kslot">${HELM}<div class="kname">${person(k.pid)?`<a class="who" data-who="${k.pid}">${k.name}</a>`:k.name}</div>${person(k.pid)?`<div class="meta">aged ${age(person(k.pid))} · opinion of you ${opTag(opinion(person(k.pid)))}</div><div style="margin:4px 0">${traitChips(person(k.pid))}</div>`:""}
    <div class="kstat"><span>Strength</span>${pips(k.str,"")}<b>${k.str}</b></div>
    <div class="kstat"><span>Loyalty</span>${pips(k.loy,"loy")}<b>${k.loy}</b></div>
    <div class="kstat"><span>Intelligence</span>${pips(k.int,"int")}<b>${k.int}</b></div>
@@ -2101,7 +2120,7 @@ function suitorLine(s){ return s.realm ? `${s.rel} of House ${s.house}, rulers o
 function renderRomance(){
  const r=ruler(), sp=spouse(); let h=`<h2>Romance</h2><p class="note">${rulerTitle()} ${r.name}, aged ${age(r)}.</p>`;
  if(sp){
-  h += `<h4>${r.gender==="m"?"The Queen":"The Consort"}</h4><div class="person"><b>${sp.name}</b> <span class="meta">· aged ${age(sp)} · ${sp.realm?`${sp.rel} of House ${sp.house} of ${S.realms[sp.realm]?.name||"a fallen realm"}`:`of House ${sp.house}`}</span>
+  h += `<h4>${r.gender==="m"?"The Queen":"The Consort"}</h4><div class="person"><b>${nm(sp)}</b> <span style="margin-left:6px">${traitChips(sp)}</span><br><span class="meta">aged ${age(sp)} · ${sp.realm?`${sp.rel} of House ${sp.house} of ${S.realms[sp.realm]?.name||"a fallen realm"}`:`of House ${sp.house}`}</span>
    <div class="meta">Affection ${S.spouseAff}</div><div class="aff"><i style="width:${S.spouseAff}%"></i></div>
    <div class="meta">${S.spouseAff>=60?"Deeply in love.":S.spouseAff>=30?"Fond, if sometimes distant.":"Cold. The marriage is in danger."} Children come more readily when affection is high and you spend evenings together.</div></div><div class="btnrow">`;
   for(const kind in SPOUSE_ACT){ const a=SPOUSE_ACT[kind], done=S.acts[kind]===turn(); h += btn(a.label, done?"Done this season":(a.g?`${a.g} gold`:"Free"), ()=>actSpouse(kind), S.over||done||S.gold<a.g); }
@@ -2115,7 +2134,7 @@ function renderRomance(){
    h += `<div class="person"><b>${s.name}</b> <span class="meta">· aged ${S.year-s.born} · ${s.trait}</span><div class="meta">${suitorLine(s)}${R2?` <b style="color:${R2.color}">●</b>`:""} · dowry ${s.dowry} gold</div>
     <div class="meta">Affection ${s.aff} · a proposal would succeed about ${clamp(s.aff,5,95)}% of the time</div><div class="aff"><i style="width:${s.aff}%"></i></div><div class="btnrow">`;
    for(const kind in LOVE){ const L=LOVE[kind]; h += btn(L.label, done?"Courted this season":(L.g?`${L.g} gold`:"Free"), ()=>actWoo(s.id,kind), S.over||done||S.gold<L.g); }
-   h += btn("Propose marriage", done?"Wait until next season":`${clamp(s.aff,5,95)}% chance`, ()=>actPropose(s.id), S.over||done) + btn("Send away", "", ()=>actSendAway("ruler",s.id), S.over, true) + `</div></div>`; }
+   h += btn("Propose marriage", done?"Wait until next season":`${clamp(s.aff,5,95)}% chance`, ()=>actPropose(s.id), S.over||done) + btn("Send away", "frees a place at court for another suitor", ()=>actSendAway("ruler",s.id), S.over, true) + `</div></div>`; }
   h += `<p class="note">Romantic suitors treasure letters, greedy ones gifts, merry ones feasts. The proud scorn letters, the pious scorn gifts, and the shy dread a feast.</p>`;
  }
  const kids=r.children.map(person).filter(living), hh=heir();
@@ -2133,6 +2152,7 @@ function pcard(p){
  const yrs = p.died!=null ? `${p.born}–${p.died}` : `b. ${p.born} · aged ${age(p)}`;
  const tags = [];
  if(p.ruled) tags.push(`<span class="tag">${isR?"Reigning":p.ruled[1]==null&&living(p)?`Reigns over ${S.realms[p.ruledRealm]?.name||"a kingdom"}`:"Reigned"} ${p.ruled[0]}–${p.ruled[1]??""}</span>`);
+ if(p.bastard) tags.push(`<span class="tag">${p.legit?"Legitimised":"Bastard"}</span>`);
  for(const d of S.districts||[]) if(d.duke===p.id && living(p)) tags.push(`<span class="tag heir">${dukeTitle(p)} of ${d.name}</span>`);
  for(const c of (p.claims||[])) if(S.realms[c]?.alive) tags.push(`<span class="tag claim">Claim: ${S.realms[c].name}</span>`);
  for(const c of (p.inherited||[])) tags.push(`<span class="tag claim">Inherited ${S.realms[c].name}</span>`);
@@ -2178,11 +2198,11 @@ function ensureInLaws(sp){
  const deadIf=(p)=>{ if(age(p)>=55 && Math.random()<0.6) p.died=S.year-RI(1,15); };
  let parents;
  if(R2 && ru && ["daughter","son","niece","nephew","granddaughter","grandson","sister","brother","cousin"].includes(sp.rel)){
-  const rb=S.year-ru.age, rulerP = mk({name:ru.name, gender:ru.gender||"m", born:rb, house:ru.house, origin:sp.realm, realm:sp.realm, ruled:[S.year-RI(2,Math.max(3,ru.age-18)),null], ruledRealm:sp.realm});
-  if(sp.rel==="daughter"||sp.rel==="son"){ const q=mk({name:G(rulerP.gender==="m"?"f":"m"), gender:rulerP.gender==="m"?"f":"m", born:rb+RI(-4,4), house:pick(HOUSES), origin:sp.realm}); rulerP.spouses.push(q.id); q.spouses.push(rulerP.id); parents=rulerP.gender==="m"?[rulerP,q]:[q,rulerP]; }
-  else if(sp.rel==="granddaughter"||sp.rel==="grandson"){ const q=mk({name:G("f"), gender:"f", born:rb+RI(-2,5), house:pick(HOUSES), origin:sp.realm}); rulerP.spouses.push(q.id); q.spouses.push(rulerP.id);
+  const rb=S.year-ru.age, rulerP = foreignRuler(sp.realm), wife=g=>{ let q=rulerP.spouses.map(person).find(Boolean); if(!q){ q=mk({name:G(g), gender:g, born:rb+RI(-4,4), house:pick(HOUSES), origin:sp.realm}); rulerP.spouses.push(q.id); q.spouses.push(rulerP.id); } return q; };
+  if(sp.rel==="daughter"||sp.rel==="son"){ const q=wife(rulerP.gender==="m"?"f":"m"); parents=rulerP.gender==="m"?[rulerP,q]:[q,rulerP]; }
+  else if(sp.rel==="granddaughter"||sp.rel==="grandson"){ const q=wife(rulerP.gender==="m"?"f":"m");
    parents=couple(ru.house, rb+RI(19,26)); kidOf([rulerP,q], parents[0]); }
-  else { const gp=couple(ru.house, rb-RI(24,32)); deadIf(gp[0]); deadIf(gp[1]); kidOf(gp, rulerP);
+  else { let gp=[person(rulerP.father),person(rulerP.mother)]; if(!gp[0]||!gp[1]){ gp=couple(ru.house, rb-RI(24,32)); deadIf(gp[0]); deadIf(gp[1]); kidOf(gp, rulerP); }
    if(sp.rel==="sister"||sp.rel==="brother"){ parents=gp; }
    else if(sp.rel==="cousin"){ const ggp=gp; const unc=couple(ru.house, rb+RI(-6,6)); kidOf(ggp, unc[0]); parents=unc; }
    else { parents=couple(ru.house, rb+RI(-8,8)); kidOf(gp, parents[0]); } }
@@ -2241,7 +2261,7 @@ function renderFamily(){
  let h=`<h2>${house?`House ${S.dynasty}`:`The family of ${focus.name}`}</h2><p class="note">${house?"Every sovereign, consort and child of the bloodline. Children of a foreign consort carry a claim to that kingdom: when its ruler dies they may inherit it, uniting both crowns.":`${focus.name}${isR?", the reigning monarch":relLabel(focus)&&relLabel(focus)!=="kin"?`, the sovereign's ${relLabel(focus)}`:""}, of House ${focus.house}: parents, grandparents and great-grandparents above, brothers and sisters alongside, and their own family below. Click anyone to see their family.`}</p>`;
  h += `<div class="treebar">${btn("−","",()=>ftZoom(1/1.2)).replace('class="btn"','class="zb" title="Zoom out"')}<span id="ftzl" style="min-width:42px;text-align:center">${Math.round(FTZ*100)}%</span>${btn("+","",()=>ftZoom(1.2)).replace('class="btn"','class="zb" title="Zoom in"')}${btn("⤢","",()=>ftZoom(0)).replace('class="btn"','class="zb" title="Reset zoom"')}
   <span class="lin">${house?`The whole house, from the eldest ancestors down. Blood relatives of <b>${focus.name}</b> are lit up.`:`Showing the family of <b>${focus.name}</b>.`} Click anyone to see their family. Drag to move around; Ctrl + scroll to zoom.</span>
-  ${isR?"":btn("Back to the monarch","",()=>{ FTFOCUS=null; FTMODE="person"; render(); })}${btn(house?`Family of ${focus.name}`:`Whole house of ${S.dynasty}`,"",()=>{ FTMODE=house?"person":"house"; render(); })}</div>`;
+  ${living(focus)?btn(isR?"Your own page":`Speak with ${focus.name}`,"",()=>openChar(focus.id)):""}${isR?"":btn("Back to the monarch","",()=>{ FTFOCUS=null; FTMODE="person"; render(); })}${btn(house?`Family of ${focus.name}`:`Whole house of ${S.dynasty}`,"",()=>{ FTMODE=house?"person":"house"; render(); })}</div>`;
  const key=FTMODE+":"+focus.id; FTRESET = FTROOT!==key; FTROOT=key;
  h += house ? `<div class="tree lineage" id="ftree"><ul style="zoom:${FTZ}">${treeNode(person(S.elderId) || person(S.founderId))}</ul></div>`
             : `<div class="tree lineage pedtree" id="ftree"><div class="ped" style="zoom:${FTZ}">${familyOf(focus)}</div></div>`;
@@ -2343,7 +2363,7 @@ const FORT_NAME = ["", "No walls", "Wooden palisade", "Stone walls and towers", 
 const housing = p => (p.houses||0)*PEOPLE_PER_HOUSE;
 const housesNeeded = p => Math.ceil((p.pop ?? townPeople(p))/PEOPLE_PER_HOUSE);
 function cityInit(p){ if(p.seed==null) p.seed = Math.floor(Math.random()*2**31); if(p.houses==null) p.houses = Math.ceil((p.pop ?? townPeople(p))/PEOPLE_PER_HOUSE); if(!p.bld) p.bld = {}; }
-function learnRate(){ return 1 + (economy(S.player,false).learn||0); }
+function learnRate(){ return 1 + Math.floor(sk(ruler(),"lea")/4) + (economy(S.player,false).learn||0); }
 /* Disease: outbreaks begin in crowded towns, rage for a few seasons and spread to nearby towns and along trade.
    Chapels and hospitals blunt them, quarantine stops them spreading, and later inventions tame them. Royals can catch it too. */
 const QUARANTINE_COST = 50;
@@ -2380,7 +2400,7 @@ function showInvention(k){ const v=INVENTIONS.find(x=>x.k===k); if(!v) return; c
 function renderInventions(){
  const lr=learnRate(), next=INVENTIONS.find(x=>!hasInv(x.k)), E=economy(S.player,false);
  let h=`<h2>Great Inventions</h2><p class="note">Learning gathers every season: 1 from the court's own scholars, more from libraries, universities, printing houses and observatories in our cities. Each invention can be made some decades before history made it, once enough learning has been gathered; a realm without places of learning makes its discoveries about when the world did.</p>`;
- h += `<div class="row"><span>Learning each season</span><span><b>${lr}</b>${E.learn?` (1 + ${E.learn} from our cities)`:" · build libraries and universities to learn faster"}</span></div>`;
+ h += `<div class="row"><span>Learning each season</span><span><b>${lr}</b>${E.learn?` (${lr-E.learn} from the court and the sovereign's own learning + ${E.learn} from our cities)`:" · build libraries and universities to learn faster"}</span></div>`;
  if(next){ const pct=Math.min(100, Math.round(100*(S.learn||0)/next.cost)), wait=Math.max(0, next.from-S.year), seasons=Math.ceil(Math.max(0,next.cost-(S.learn||0))/lr);
   h += `<div class="person withfig"><div class="invbig">${invIcon(next.k)}</div><div class="pinfo"><b>Next: ${next.name}</b><div class="meta">${next.blurb}</div><div class="invbar"><i style="width:${pct}%"></i></div><div class="meta">${Math.floor(S.learn||0)} of ${next.cost} learning${wait?` · the age is not ready until ${next.from}`:` · about ${seasons} season${seasons===1?"":"s"} more at this rate`}</div></div></div>`; }
  h += `<h4>The march of invention</h4><div class="invlist">`;
@@ -2722,6 +2742,7 @@ function actDeclare(rid){
  if(truce(S.player,rid)||atWar(S.player,rid)||S.allies[rid]||!useAP()) return;
  S.realms[rid].rel = clamp((S.realms[rid].rel||0)-40-(napActive(rid)?40:0),-100,100);
  if(napActive(rid)){ treatyOf(rid).nap=0; log(`We break our pact with ${S.realms[rid].name}. Every court takes note.`, true); for(const o of Object.values(S.realms)) if(o.id!==S.player && o.id!==rid) o.rel=clamp((o.rel||0)-5,-100,100); }
+ addOp(foreignRuler(rid),S.rulerId,-35,"you made war on us",60);
  if((S.treaties||{})[rid]?.routes) S.treaties[rid].routes=false;
  setWar(S.player,rid); log(`War is declared upon ${S.realms[rid].name}!`, true); after();
 }
@@ -2873,7 +2894,7 @@ function endSeason(){
    const opts = neighbours(r.id).filter(o=>!atWar(r.id,o) && !truce(r.id,o) && !(o===S.player && (S.allies[r.id] || napActive(r.id) || (r.rel||0)>=40 || Math.random()<(r.rel||0)/80)) && strength(o) < strength(r.id)*(o===S.player?0.85:0.95)).sort((a,b)=>strength(a)-strength(b));
    if(opts.length){ const t = Math.random()<0.6 ? opts[0] : pick(opts); setWar(r.id,t);
     if(t===S.player){ r.rel=clamp((r.rel||0)-20,-100,100); summary.push(`<b>${r.name} has declared war upon us!</b>`); log(`${r.name} declares war upon us!`, true); callAllies(r.id, summary); }
-    else { log(`${r.name} declares war on ${S.realms[t].name}.`); if(told(r.id,t)) news.push(`${r.name} declares war on ${S.realms[t].name}.`); } }
+    else { if(S.allies[t] && !atWar(S.player,r.id)) S.events.push({kind:"allyCall", ally:t, foe:r.id}); log(`${r.name} declares war on ${S.realms[t].name}.`); if(told(r.id,t)) news.push(`${r.name} declares war on ${S.realms[t].name}.`); } }
   }
  }
  news.push(...ABROAD.splice(0));
@@ -2881,11 +2902,12 @@ function endSeason(){
  const endedLabel = when();
  courtSeason(summary);
  aiRulersSeason(summary);
+ if(!S.over) charSeason(summary);
  S.season++;
  if(S.season>3){ S.season=0; S.year++; for(const r of Object.values(S.realms)) if(r.ruler) r.ruler.age++; }
  for(const p of owned(S.player)) if(p.keel!=null && turn()>=p.keel){ p.fleet=(p.fleet||0)+1; p.keel=null; summary.push(`A new ship is launched at ${p.name}: ${p.fleet} at its quays.`); }
  resolveExpeditions(summary); resolveDiplomats(summary); resolveSpies(summary); resolvePlot(summary); courtSeasonOfficers(summary);
- for(const r of Object.values(S.realms)) if(r.rel){ if(S.allies[r.id] && r.rel<50) r.rel++; else r.rel -= Math.sign(r.rel); }
+ for(const r of Object.values(S.realms)) if(r.rel||r.feel){ r.rel ??= 0; if(S.allies[r.id] && r.rel<50) r.rel++; else if(r.id!==S.player) r.rel += Math.sign((r.feel||0)-r.rel); }
  if(!winter && Math.random()<0.3) S.events.push({kind:pick(["plague","harvest","envoy"])});
  S.ap = apMax(); S.marches = maxMarches();
  if(S.year>=1950 && !S.over) gameOver(`The year 1950 dawns, and the chroniclers close their book on House ${S.dynasty}.`);
@@ -3023,14 +3045,14 @@ const ICON = {
  cities:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34 V20 h4 v-3 h2 v3 h3 V12 l4-5 4 5 v8 h3 v-3 h2 v3 h3 v-6 h2 v-2 h2 v2 h2 V34Z" fill="#d8c08a" stroke="#2a1808" stroke-width="1.3" stroke-linejoin="round"/><path d="M17 7 V3 l4 1.5 -4 1.5" fill="#a3302a" stroke="#2a1808" stroke-width=".8"/><path d="M15 34 v-6 a2 2 0 0 1 4 0 v6 M7 25 h2 M30 22 h2 M24 26 h2" stroke="#2a1808" stroke-width="1.1" fill="none"/></svg>`,
  social:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20 L9 9 M20 20 L32 10 M20 20 L8 30 M20 20 L31 31 M9 9 L32 10 M8 30 L31 31" stroke="#3a240e" stroke-width="1.5" fill="none"/><circle cx="20" cy="20" r="5.5" fill="#d9a83a" stroke="#2a1808" stroke-width="1.2"/><circle cx="9" cy="9" r="4" fill="#ead6a6" stroke="#2a1808" stroke-width="1.1"/><circle cx="32" cy="10" r="4" fill="#c9414a" stroke="#2a1808" stroke-width="1.1"/><circle cx="8" cy="30" r="4" fill="#5a8a4a" stroke="#2a1808" stroke-width="1.1"/><circle cx="31" cy="31" r="4" fill="#4a6a9a" stroke="#2a1808" stroke-width="1.1"/></svg>`,
  nations:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="#5f8fb0" stroke="#2a1808" stroke-width="1.3"/><path d="M11 13 q4 -2 6 2 t5 4 q-1 5 -5 4 t-4 4 M24 9 q5 3 3 7 t4 7" fill="#7aa35a" stroke="#2a1808" stroke-width=".9"/><path d="M6 20 h28 M20 6 q-8 14 0 28 M20 6 q8 14 0 28" fill="none" stroke="#2a1808" stroke-width=".7" opacity=".5"/><path d="M27 29 l5 6 M13 29 l-5 6" stroke="#3a240e" stroke-width="2.4" stroke-linecap="round"/><path d="M24 30 h11 M5 30 h11" stroke="#c99a3f" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+ people:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 35 Q5 24 14 23 Q23 24 24 35Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.2"/><circle cx="14" cy="15" r="6" fill="#e8c09a" stroke="#2a1808" stroke-width="1.2"/><path d="M18 36 Q19 25 27 24 Q36 25 37 36Z" fill="#2d4f9e" stroke="#2a1808" stroke-width="1.2"/><circle cx="27" cy="16" r="6" fill="#d9a77e" stroke="#2a1808" stroke-width="1.2"/><path d="M21 15 Q22 8 28 9 Q34 10 33 17 Q30 12 21 15Z" fill="#4a2c17"/><path d="M8 13 L8 7 L11 9.5 L14 5.5 L17 9.5 L20 7 L20 13Z" fill="#e2b93b" stroke="#2a1808" stroke-width=".9"/></svg>`,
  inventions:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="10" fill="#f6e49a" stroke="#2a1808" stroke-width="1.4"/><rect x="15" y="26" width="10" height="7" rx="1" fill="#8a8a8a" stroke="#2a1808" stroke-width="1.1"/><path d="M16 18 Q20 9 24 18" fill="none" stroke="#c46a1a" stroke-width="1.6"/><path d="M6 8 l3 3 M34 8 l-3 3 M4 18 h4 M36 18 h-4" stroke="#b8892d" stroke-width="1.5"/></svg>`,
  court:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 35 V16 Q11 7 20 5 Q29 7 29 16 V35Z" fill="#7a1f24" stroke="#2a1808" stroke-width="1.3"/><path d="M14 35 V18 Q14 11 20 9.5 Q26 11 26 18 V35" fill="#a8323a" stroke="#2a1808" stroke-width=".8"/><rect x="8" y="24" width="24" height="5" rx="1.5" fill="#c99a3f" stroke="#2a1808" stroke-width="1.1"/><path d="M10 29 V36 M30 29 V36" stroke="#2a1808" stroke-width="2"/><path d="M15 6 L14 1.5 L17.5 3.5 L20 0.5 L22.5 3.5 L26 1.5 L25 6Z" fill="#e2b93b" stroke="#2a1808" stroke-width=".8"/></svg>`,
  empty:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="rivet" cx="20" cy="20" r="3.2" fill="#7a5c34"/><path d="M20 12v3M20 25v3M12 20h3M25 20h3" stroke="#7a5c34" stroke-width="1" opacity=".45"/></svg>`
 };
-// HOOK: notches 12–15 are blank, reserved for future pages.
 const NOTCHES = [
  {k:"explore", label:"Explore"}, {k:"war", label:"War"}, {k:"romance", label:"Romance"}, {k:"knights", label:"Knights"}, {k:"family", label:"Family tree"}, {k:"treasury", label:"Treasury"},
- {k:"districts", label:"Districts"}, {k:"cities", label:"Cities"}, {k:"social", label:"Social web"}, {k:"nations", label:"International relations"}, {k:"court", label:"Royal court"}, {k:"inventions", label:"Inventions"}, null, null, null,
+ {k:"districts", label:"Districts"}, {k:"cities", label:"Cities"}, {k:"social", label:"Social web"}, {k:"nations", label:"International relations"}, {k:"court", label:"Royal court"}, {k:"inventions", label:"Inventions"}, {k:"people", label:"Characters"}, null, null,
  {k:"chronicle", label:"Chronicle"}
 ];
 function renderNotches(){
@@ -3041,7 +3063,9 @@ function renderNotches(){
 }
 
 let BTN = {};
-function btn(label, sub, fn, dis, red){ const id="b"+Math.random().toString(36).slice(2,8); BTN[id]=fn; return `<button class="btn${red?" red":""}" data-b="${id}" ${dis?"disabled":""}>${label}${sub?`<small>${sub}</small>`:""}</button>`; }
+/* a disabled button always says why: the caller may pass the reason itself, otherwise it is worked out from the price on the label */
+function whyNotNow(sub){ if(S.over) return "This reign is over"; const t=String(sub||"").replace(/<[^>]+>/g,""); if(/\b1 deed\b/.test(t) && S.ap<1) return "No deeds left this season"; if(/\b1 march\b/.test(t) && S.marches<1) return "No marches left this season"; const g=t.match(/(?:^|[^+\d])([\d,]+) gold/); if(g && !/[+]\s*[\d,]+ gold/.test(t.slice(0,g.index+g[0].length)) && S.gold<+g[1].replace(/,/g,"")) return `Not enough gold (you have ${Math.floor(S.gold).toLocaleString()})`; for(const k in GOODS){ const m=t.match(new RegExp("([\\d,]+) "+GOODS[k].name.toLowerCase())); if(m && (goodsOf(S)[k]||0)<+m[1].replace(/,/g,"")) return `Not enough ${GOODS[k].name.toLowerCase()} (you have ${Math.floor(goodsOf(S)[k]||0)})`; } return ""; }
+function btn(label, sub, fn, dis, red){ if(dis && !String(sub||"").includes("whynot")){ const w=typeof dis==="string"?dis:whyNotNow(sub); if(w) sub=`<b class="whynot">${w}</b>${sub?" · "+sub:""}`; } const id="b"+Math.random().toString(36).slice(2,8); BTN[id]=fn; return `<button class="btn${red?" red":""}" data-b="${id}" ${dis?"disabled":""}>${label}${sub?`<small>${sub}</small>`:""}</button>`; }
 function renderPanel(){
  BTN = {};
  $("page").classList.toggle("open", !!page);
@@ -3065,7 +3089,7 @@ function renderPanel(){
  }
  if(page==="war"){
   { const A=armyOf(S.player); h += `<h2>War Council</h2><div class="row"><span>Our militants</span><span>${A.troops.toLocaleString()} of ${A.max.toLocaleString()} who could serve</span></div><div class="row"><span>Fighting quality</span><span>×${A.quality.toFixed(2)} · strength ${A.strength.toLocaleString()}</span></div>`; }
-  h += `<p class="note">Declare war, then march into bordering enemy lands (outlined red) to give battle. Enemy trade routes show as red dashes: occupying land they cross cuts them off from their capital, so their cut-off towns pay no taxes, send few soldiers, defend weakly and may starve. and assault towns ringed in red with deeds. Land taken is only occupied until the war is settled: the peace treaty decides who keeps what. A kingdom down to its last city fights hardest for it and surrenders when it falls, unless we have overrun it: if nothing is left to it but its capital, or we have a war score of 60 or more and hold as much of its land as it still holds, taking the last city conquers the kingdom.</p>`;
+  h += `<p class="note">Declare war, then march into bordering enemy lands (outlined red) to give battle. Enemy trade routes show as red dashes: occupying land they cross cuts them off from their capital, so their cut-off towns pay no taxes, send few soldiers, defend weakly and may starve. Then assault towns ringed in red with deeds. Land taken is only occupied until the war is settled: the peace treaty decides who keeps what. A kingdom down to its last city fights hardest for it and surrenders when it falls, unless we have overrun it: if nothing is left to it but its capital, or we have a war score of 60 or more and hold as much of its land as it still holds, taking the last city conquers the kingdom.</p>`;
   const NB = neighbours(S.player);
   const others = Object.values(S.realms).filter(o=>o.alive && o.id!==S.player && known(o.id)).sort((a,b)=>owned(b.id).length-owned(a.id).length);
   if(!others.length) h += `<p class="note">Your scouts have found no other realm yet.</p>`;
@@ -3079,8 +3103,8 @@ function renderPanel(){
    if(w && cutShareOf(o.id)>0) h += `<div class="meta" style="color:#2f5a1a">Their trade routes are severed: ${Math.round(cutShareOf(o.id)*100)}% of their people are cut off from their capital.</div>`;
    h += `<div class="meta">Relations: ${relName(o)}${w?` · war score ${warScore(S.player,o.id)>0?"+":""}${warScore(S.player,o.id)} · we occupy ${occupiedBy(S.player,o.id).length} of their lands, they occupy ${occupiedBy(o.id,S.player).length} of ours`:""}</div>`;
    if(w) h += btn(`Offer terms of peace to ${o.name}`, "Choose the terms · 1 deed", ()=>actPeace(o.id), !ap);
-   else if(S.allies[o.id]) h += `<p class="note">Allied to us by marriage.</p>`;
-   else if(!t && nb) h += btn(`Declare war on ${o.name}`, "", ()=>actDeclare(o.id), !ap, true);
+   else if(S.allies[o.id]) h += `<p class="note">Our ally${(S.treaties||{})[o.id]?.alliance?" by treaty":" by marriage"}: ${kinWith(o.id)?"we share blood, and ":""}they may take up arms when we are attacked, and will call on us in turn.</p>`;
+   else if(!t && nb) h += btn(`Declare war on ${o.name}`, `1 deed · their ruler will not forget it${napActive(o.id)?" · breaks our pact":""}`, ()=>actDeclare(o.id), !ap, true);
   }
  }
  if(page==="romance"){
@@ -3094,6 +3118,7 @@ function renderPanel(){
  if(page==="nations") h += renderNations();
  if(page==="court") h += renderCourt();
  if(page==="inventions") h += renderInventions();
+ if(page==="people") h += renderPeople();
  if(page==="family") h += renderFamily();
  if(page==="chronicle"){
   h += `<h2>Chronicle</h2><div class="log">` + S.log.map(e=>`<p>${e.big?"<b>":""}${SEASONS[e.s]} ${e.y}: ${e.t}${e.big?"</b>":""}</p>`).join("") + `</div>`;
@@ -3103,6 +3128,7 @@ function renderPanel(){
  $("panel").innerHTML = h; $("panel").classList.toggle("webpanel", page==="social");
  if(page==="family") bindTree(keep);
  if(page==="social") bindWeb();
+ if(page==="people"){ const q=$("cq"); if(q) q.oninput=()=>{ CQ=q.value; const at=q.selectionStart; clearTimeout(q.h); q.h=setTimeout(()=>{ render(); const n=$("cq"); if(n){ n.focus(); n.setSelectionRange(at,at); } },180); }; }
  if(page==="cities"){ const q=$("csearch"); if(q){ q.oninput=()=>{ CSEARCH=q.value; filterCities(); }; filterCities(); } }
 }
 function renderCard(){
@@ -3174,7 +3200,7 @@ function renderCard(){
     if(N) h += `<div class="row"><span>Its goods go to</span><span style="color:${N.royal?"inherit":"#8a1f1f"}">${N.royal?"the capital's network":"a network cut off from the capital"}</span></div>`;
     h += btn("Lay trade routes from here", `${ROUTE_COST} gold a segment · no deed needed`, ()=>actHireCrew(i), S.over);
     if(nr) h += btn("Abandon the routes through here", "", ()=>actClearRoutes(i), S.over, true); }
-   const options = DEV_ORDER.filter(t=>!here[t] && !(t==="village" && kinds.length) && !(DEV[t].terrain && DEV[t].terrain!==TERRAIN[i]));
+   const options = DEV_ORDER.filter(t=>!here[t] && !(t==="village" && kinds.length) && !(DEV[t].terrain && DEV[t].terrain!==TERRAIN[i]) && !(DEV[t].coastal && !isCoastal(i)));
    if(options.length && !here.village){
     h += `<h4 style="margin:12px 0 2px;font:400 17px 'IM Fell English',serif;color:var(--accent)">${kinds.length?"Add to this land":"Develop this land"}</h4>${kinds.length?"":`<p class="note" style="margin:0 0 4px">Building here ends its yield of ${tileGood(i)==="grain"?"grain":GOODS[tileGood(i)].name.toLowerCase()}.</p>`}`;
     for(const t of options){ const D=DEV[t], why=whyNot(i,t);
@@ -3374,7 +3400,7 @@ function startScreen(){
   <div class="note" id="agn" style="margin-top:2px">A young sovereign has a long reign ahead; an older one comes to the throne with grown children.</div>
   <label for="dy">Dynasty</label><input id="dy" value="${rdyn(choice)}" maxlength="24">`,
   choices:[{label:"Take the throne", keep:true, fn:()=>{}},
-   ...(saved && !saved.over ? [{label:`Continue saved reign (${SEASONS[saved.season]} ${saved.year}, ${saved.realms[saved.player].name})`, fn:()=>{ S=saved; growKin(); render(); goHome(false); }}] : [])],
+   ...(saved && !saved.over ? [{label:`Continue saved reign (${SEASONS[saved.season]} ${saved.year}, ${saved.realms[saved.player].name})`, fn:()=>{ S=saved; growKin(); syncTowns(); ensureCast(); render(); goHome(false); }}] : [])],
   onshow:()=>{
    const refresh=()=>{ $("rg").innerHTML=grid(); if(!rnEdited) $("rn").value=rname(choice); if(!dyEdited) $("dy").value=rdyn(choice); };
    $("rg").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; choice=b.dataset.r; [...$("rg").children].forEach(x=>x.classList.toggle("on",x===b)); if(!rnEdited) $("rn").value=rname(choice); if(!dyEdited) $("dy").value=rdyn(choice); };
@@ -3388,11 +3414,13 @@ function startScreen(){
   }});
 }
 
+/*PARTS*/
 /* ---------- wiring ---------- */
-$("notches").onclick = e=>{ const b=e.target.closest("button[data-p]"); if(!b || !S) return; page = page===b.dataset.p ? null : b.dataset.p; render(); };
+$("notches").onclick = e=>{ const b=e.target.closest("button[data-p]"); if(!b || !S) return; page = page===b.dataset.p ? null : b.dataset.p; if(page==="people") CHAR=null; render(); };
 $("pagex").onclick = () => { page=null; render(); };
 document.addEventListener("keydown", e=>{ if(e.key!=="Escape" || $("modalbg").style.display==="flex") return; if(cityId){ closeCity(); return; } if(page){ page=null; render(); } });
 document.addEventListener("click", e=>{
+ const wh=e.target.closest("[data-who]"); if(wh && !e.target.closest("#modal")){ openChar(wh.dataset.who); return; }
  const b=e.target.closest("[data-b]"); if(b && BTN[b.dataset.b] && !b.disabled){ BTN[b.dataset.b](); return; }
  const wn=e.target.closest(".web .wn"); if(wn){ if(WEBDRAG){ WEBDRAG=false; return; } WEBFOCUS = WEBFOCUS===wn.dataset.id ? null : wn.dataset.id; render(); return; }
  const pc=e.target.closest("#ftree .pc[data-pid]"); if(pc){ if(FTDRAG){ FTDRAG=false; return; } FTFOCUS=pc.dataset.pid; FTMODE="person"; render(); return; }
@@ -3416,7 +3444,7 @@ buildMap(); bindMap();
 $("ver").textContent = VERSION; $("tver").textContent = VERSION;
 { const sv = load(); $("tcont").disabled = !(sv && !sv.over); }
 $("tnew").onclick = () => { $("title").classList.add("hide"); startScreen(); };
-$("tcont").onclick = () => { const sv=load(); if(!sv) return; S=sv; growKin(); $("title").classList.add("hide"); render(); goHome(false); };
+$("tcont").onclick = () => { const sv=load(); if(!sv) return; S=sv; growKin(); syncTowns(); ensureCast(); $("title").classList.add("hide"); render(); goHome(false); };
 $("thow").onclick = () => modal({title:"How to Rule", body:`<p>The notches along the top open your pages: the map and spyglass for exploration, crossed swords for war, hearts for romance and the scroll for your chronicle. Each year has four seasons. Each season you have three <b>deeds</b> for work on the main map (building or upgrading a village, farm, fishery or mine, chartering a city, exploring, sending colonists, declaring war or peace, assaulting a town) and a few <b>marches</b> for claiming or occupying single tiles of land.</p><p>Every tile you hold pays 3 gold a season, and every 50 people pay 1 more. Land you leave wild yields the <b>good</b> of its terrain: plains grain for the granary, forest <b>timber</b>, mountain <b>stone</b>, coast <b>salt</b>, marsh <b>peat</b> and swamp <b>iron</b>. Buildings need goods as well as gold, and peat or timber keeps your people warm in winter, so keep some land wild; anything you lack can be bought from trading partners or the royal market on the Treasury page. Click one of your tiles to build a <b>village</b> (more people and taxes; it grows into a market village and then a new city), a <b>farm</b> or <b>fishery</b> (coast only) for food, or a <b>gold mine</b>. Farms, fisheries and mines all start at level IV and can be improved to level I: +5, +10, +15 and +25 a season (food for farms and fisheries, gold for mines). Farms, fisheries and mines must be within two tiles of one of your villages or cities, and one tile can hold several of them, but a village needs a tile to itself. Click one of your cities to walk its streets: build houses (every 25 people need one), a castle, blacksmiths, markets, mills and more, develop it and fortify its walls. Every building job inside a city takes a deed too. A port city builds ships at its quays; with a harbour it can keep a fleet, and a fleet of five with settlers, gold and resources stored in the city can sail off to found a colony on an unclaimed coast. <b>Trade routes</b>, the thin white lines on the map, join neighbouring lands into chains that link your cities and villages; each segment costs 5 gold and needs no deed. Farms, fisheries, mines and wild land send their goods to the nearest city or village within two tiles, and harbour cities are linked by sea. Only the network holding your capital fills the royal granary and stores: a city or village cut off from it lives on its own farms and goes hungry if they fall short. War and famine kill people, and towns only slowly refill. Every 100 people eat 1 food a season, and every village needs a farm beside it (a market village two) or it is abandoned; if the granaries run dry, your people starve.</p><p>Up to a third of your people can be called to war. Your three <b>knights</b> rally them — popular knights raise more militants, and intelligent, strong ones make them fight better. Set taxes, feed the poor and trade with neighbours from the <b>Treasury</b>. Court <b>suitors</b> on the Romance page: a match from another kingdom brings an alliance, and children of that blood may one day inherit its crown. The <b>family tree</b> follows your bloodline.</p><p>The whole map is known, but not what has been built beyond your borders until explorers have been there. Send scouts overland, or a ship from a port city over the sea; voyages take several seasons. On the International Relations page you can see what every kingdom thinks of you, send diplomats, trade, make war or peace, barter treaties, win the right to run your trade routes through their land, and seek marriages for your children. Press <b>End Season</b> to let time pass.</p>`});
 }
 </script>
