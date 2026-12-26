@@ -156,7 +156,7 @@ const PLANS = {
  march:{n:"Plan forced marches", g:50, d:"one more march every season", t:"Boots, bread, mules. No one ever sings about mules."}
 };
 const planOn = k => S.warplan&&S.warplan.k===k&&S.warplan.until>turn();
-const palaceMight = mode => 1+0.03*palaceLvl("war")+(mode==="attack"&&planOn("attack")?0.12:0)+(mode==="defend"&&planOn("defend")?0.15:0);
+const palaceMight = mode => 1+modSum("str")+0.03*palaceLvl("war")+(mode==="attack"&&planOn("attack")?0.12:0)+(mode==="defend"&&planOn("defend")?0.15:0);
 function forgePairs(K){ const O=[]; for(const a of K){ for(const id of neighbours(a.id)){ const c=S.realms[id]; if(!c||id===S.player||a.id>=id||!known(id)||atWar(a.id,id)||truce(a.id,id)) continue; O.push([a,c]); } } return O.sort((x,y)=>strength(y[0].id)+strength(y[1].id)-strength(x[0].id)-strength(x[1].id)).slice(0,5); }
 function choosePerson(title,L,sub,fn){ modal({title, body:L.length?"":"<p>No one suits.</p>", choices:[...L.map(p=>({label:p.name, sub:sub(p), fn:()=>{ fn(p); after(); }})),{label:"No one"}]}); }
 /* something true, overheard */

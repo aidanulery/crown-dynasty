@@ -76,7 +76,7 @@ const nm = p => `<a class="who" data-who="${p.id}">${p.name}</a>`;
 function rollTrait(p, pool=TKEYS){ for(let n=0;n<40;n++){ const t=pick(pool); if(!(age(p)<18&&GROWN.includes(t)) && !p.tr.includes(t) && !p.tr.includes(TRAITS[t].x)) return t; } return null; }
 function gainTrait(p, t){ if(!t || p.tr.includes(t) || (age(p)<18&&GROWN.includes(t))) return false; p.tr=p.tr.filter(x=>x!==TRAITS[t].x); p.tr.push(t); if(p.tr.length>5) p.tr.shift(); for(const k in TRAITS[t].sk||{}) p.sk[k]=clamp(p.sk[k]+TRAITS[t].sk[k],1,10); return true; }
 function flesh(p){
- if(!p) return p; if(p.sk) return p;
+ if(!p) return p; if(p.sk && p.tr) return p;
  const par=[person(p.father),person(p.mother)].filter(x=>x?.sk), a=age(p), n = a<6?0:a<11?1:a<16?2:RI(2,4);
  p.tr=[]; p.sk={}; for(const k in SKILLS){ const b=par.length?par.reduce((s,x)=>s+x.sk[k],0)/par.length:5; p.sk[k]=clamp(Math.round(par.length?b*0.45+R(1,7):R(1.5,8.5)),1,10); if(a<16) p.sk[k]=clamp(Math.round(p.sk[k]*(0.3+a*0.044)),1,10); }
  if(p.trait && LOVE_TO_TRAIT[p.trait]) gainTrait(p, LOVE_TO_TRAIT[p.trait]);
@@ -95,7 +95,7 @@ const secretText = s => `${SECDEF[s.k].n}${s.w&&person(s.w)?` with ${person(s.w)
 const bondsOf = p => (S.bonds ||= []).filter(b=>(b.a===p.id||b.b===p.id) && living(person(b.a)) && living(person(b.b)));
 const other = (b,p) => person(b.a===p.id?b.b:b.a);
 const bond = (a,b,k) => (S.bonds||[]).find(x=>((x.a===idOf(a)&&x.b===idOf(b))||(x.a===idOf(b)&&x.b===idOf(a))) && (!k||x.k===k)) || null;
-function addBond(a,b,k){ a=idOf(a); b=idOf(b); if(a===b||a==null||b==null||bond(a,b,k)) return false; S.bonds ||= [];
+function addBond(a,b,k){ a=idOf(a); b=idOf(b); if(a===b||a==null||b==null||bond(a,b,k)) return false; S.bonds ||= []; if(k==="lover"){ const A=person(a), B=person(b); if(!A||!B||age(A)<18||age(B)<18||closeKin(A,B)) return false; }
  if(k==="friend") dropBond(a,b,"rival"), dropBond(a,b,"nemesis"); if(k==="rival"||k==="nemesis"){ for(const x of ["friend","confidant","mentor",k==="nemesis"?"rival":"nemesis"]) dropBond(a,b,x); }
  S.bonds.push({a,b,k,t:turn()}); return true; }
 function dropBond(a,b,k){ a=idOf(a); b=idOf(b); S.bonds=(S.bonds||[]).filter(x=>!(((x.a===a&&x.b===b)||(x.a===b&&x.b===a)) && (!k||x.k===k))); }

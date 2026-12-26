@@ -275,6 +275,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .moment{font:400 19px/1.35 "IM Fell English",serif;text-align:center;margin:12px 8px;color:#5a1f14}.battle{border:1px solid #6b4a1e;border-radius:6px;margin:6px 0 10px}.pfight{animation:ffight .7s ease-in-out infinite alternate}@keyframes ffight{from{transform:translateX(0)}to{transform:translateX(2.500px)}}
 .opbar.big{height:12px}.person.slim{display:flex;gap:12px;align-items:center;justify-content:space-between}.person.slim>.btn{width:290px;flex:none;margin:0}.btn.on{box-shadow:inset 0 0 0 2px #8a1f1f;background:rgba(255,245,215,.6)}#modal .versus .fig{width:54px;height:64px}
 @media(max-width:700px){.versus{grid-template-columns:1fr}.versus>b{text-align:center}.person.slim{flex-direction:column;align-items:stretch}.person.slim>.btn{width:auto}}
+.cast{display:flex;justify-content:center;gap:16px;margin:4px 0 8px}.cast>div{text-align:center;font:400 14px "IM Fell English",serif;color:var(--muted)}.cast .fig{margin:0 auto 2px}
 .said{margin:10px 0;padding:10px 14px;border-left:4px solid #8a1f1f;background:rgba(255,245,215,.45);font:400 18px/1.35 "IM Fell English",serif}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.igrp{font:400 15px "IM Fell English",serif;color:var(--muted);margin:10px 0 3px}
 @media(max-width:820px){.cols,.crowns{grid-template-columns:1fr}.charhead{flex-direction:column}}
@@ -394,7 +395,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.6";
+const VERSION = "pre-alpha v0.5.7";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -736,7 +737,7 @@ function economy(rid, withNets=true){
   if(d.fish){ E.food += workYield(d.fish); E.fish++; }
   if(d.village){ E.villagePeople += VILLAGE[d.village.lvl].people; E.villages++; } }
  E.people = E.townPeople + E.villagePeople;
- const TM = rid===S.player ? taxOf().mult*(1+sk(ruler(),"stw")/100+0.03*palaceLvl("treasury")) : 1;
+ const TM = rid===S.player ? taxOf().mult*(1+sk(ruler(),"stw")/100+0.03*palaceLvl("treasury")+modSum("gold")) : 1;
  if(rid===S.player){ E.unint=0; E.dukeTiles=0; const U=S.unint||{}; for(let i=0;i<S.tiles.length;i++) if(S.tiles[i]===rid && U[i]){ E.unint++; if(!TOWNAT.has(i) && !hasDevs(i)) E.wild--; }
   for(const d of S.districts||[]) if(living(person(d.duke))) E.dukeTiles += d.tiles.filter(t=>S.tiles[t]===rid && !U[t]).length; }
  E.goldTiles = Math.round((GOLD_PER_TILE*(E.tiles-(E.unint||0)/2) + (E.dukeTiles||0)*DUKE_GOLD)*TM); E.goldPeople = Math.floor(E.people/PEOPLE_PER_GOLD*TM);
@@ -2648,7 +2649,7 @@ const TRADE_BUY = { food:{label:"Buy 20 food", n:20, g:60}, timber:{label:"Buy 2
 function actTradeBuy(rid, kind){ const t=(S.trade||{})[rid], B=TRADE_BUY[kind]; if(!t || S.over || t.bought===turn() || S.gold<B.g) return;
  S.gold-=B.g; if(kind==="food") S.food+=B.n; else goodsOf(S)[kind]+=B.n; t.bought=turn(); toast(`${B.n} ${kind==="food"?"food":GOODS[kind].name.toLowerCase()} arrive from ${S.realms[rid].name}.`); after(); }
 function renderTreasury(){
- const E=economy(S.player), T=taxOf(); let h=`<h2>The Treasury</h2>`;
+ const E=economy(S.player), T=taxOf(); let h=`<h2>The Treasury</h2>`; h += modsHTML();
  h += `<div class="row"><span>Income this season</span><span>+${E.gold} gold</span></div>`;
  h += `<div class="row"><span>Land taxes</span><span>+${E.goldTiles}</span></div><div class="row"><span>Head taxes</span><span>+${E.goldPeople}</span></div>`;
  if(E.goldMines) h += `<div class="row"><span>Gold mines</span><span>+${E.goldMines}</span></div>`;
@@ -2807,7 +2808,7 @@ function endSeason(){
  const endedLabel = when();
  courtSeason(summary);
  aiRulersSeason(summary);
- if(!S.over) charSeason(summary); if(!S.over) palaceSeason(summary);
+ if(!S.over) charSeason(summary); if(!S.over){ palaceSeason(summary); storySeason(); }
  S.season++;
  if(S.season>3){ S.season=0; S.year++; for(const r of Object.values(S.realms)) if(r.ruler) r.ruler.age++; }
  for(const p of owned(S.player)) if(p.keel!=null && turn()>=p.keel){ p.fleet=(p.fleet||0)+1; p.keel=null; summary.push(`A new ship is launched at ${p.name}: ${p.fleet} at its quays.`); }

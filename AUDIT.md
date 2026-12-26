@@ -36,13 +36,13 @@ Made by reading all of `src/game.src.html` and by opening every tab, land card a
 
 - [x] ❌ Treaty alliance: "we are bound to theirs". Allies never call on us; there is no obligation at all.
 - [x] ❌ Allies are always said to honour "our marriage alliance", even with no marriage.
-- [ ] 🟡 Secrets are flavour text: "a plot to depose the crown" and "forged coin" are the same +35%.
+- [x] 🟡 Secrets are flavour text: "a plot to depose the crown" and "forged coin" are the same +35%.
 - [x] 🟡 Suitor traits, officer skills and knight stats are three unrelated systems for describing a person.
 - [x] 🟡 Foreign rulers are replaced by a random stranger when they die: no heirs, no grudges, no family.
 - [x] 🟡 Taking a town is a single roll. There are no sieges, commanders, captives or ransoms.
 - [x] 🟡 Fleets only explore and settle. They never fight or carry soldiers.
 - [x] 🟡 Peace terms are four presets.
-- [ ] 🟡 Events: 7 in all, and only three can fire at random (plague, harvest, envoy). None has a follow-up.
+- [x] 🟡 Events: 7 in all, and only three can fire at random (plague, harvest, envoy). None has a follow-up.
 - [x] ❌ Leftover "HOOK … until an army system exists" placeholders in the code.
 
 ## The player has it, the AI does not (or the reverse)

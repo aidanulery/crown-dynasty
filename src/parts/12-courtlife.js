@@ -99,6 +99,7 @@ function prisonSeason(summary){ for(const id of [...S.prison]){ const p=person(i
 /* keep the book of people from growing without end: strangers nobody is tied to are forgotten */
 function prunePeople(){ if(S.season!==0||S.year%5) return; const keep=new Set([S.rulerId,S.spouseId,S.founderId,S.elderId]); const add=p=>{ if(p) keep.add(p.id); }; [...bloodOf(ruler())].map(person).forEach(p=>{ add(p); p?.spouses.map(person).forEach(add); }); atCourt().forEach(add); for(const c of Object.values(S.courtCands||{})) for(const i of c.list||[]) keep.add(i);
  for(const r of Object.values(S.realms)) if(r.alive&&r.ruler?.pid){ const p=person(r.ruler.pid); add(p); p?.spouses.map(person).forEach(add); p?.children.map(person).forEach(add); add(person(p?.father)); add(person(p?.mother)); }
+ for(const x of S.later||[]) for(const v of Object.values(x.c||{})) if(v?.p) keep.add(v.p);
  for(const p of Object.values(S.people)) if(keep.has(p.id)){ for(const x of [p.father,p.mother,...p.spouses,...p.children]) keep.add(x); }
  for(const x of S.schemes){ keep.add(x.by); keep.add(x.tgt); x.mem.forEach(m=>keep.add(m)); } for(const a of S.armies||[]) keep.add(a.cmd);
  for(const p of Object.values(S.people)){ if(!keep.has(p.id)&&(p.died!=null&&S.year-p.died>4||p.gone&&!p.exiled||p.noble&&!p.knight&&p.courtier)&&!p.ruled&&p.house!==S.dynasty) delete S.people[p.id]; else if(p.op) for(const k in p.op){ p.op[k]=p.op[k].filter(m=>Math.abs(modVal(m))>=1); if(!p.op[k].length||!S.people[k]) delete p.op[k]; } }

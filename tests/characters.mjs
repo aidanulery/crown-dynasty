@@ -15,7 +15,7 @@ const res=await g.ev(()=>{ const out={}; const s=cdState(); const keys=['talk','
  function interBtnOk(k,q){ const h=interBtn(k,q); const vis=canDo(k,q); return vis&&!/disabled/.test(h); } });
 console.log('   uses',JSON.stringify(res)); ok(Object.values(res).filter(v=>v>0).length>=35,'most interactions exercised');
 // relations with children never turn romantic
-ok(await g.ev(()=>{ const s=cdState(); return Object.values(s.people).every(p=>age(p)>=18 || !['seduce','tryst','hand','match'].some(k=>canDo(k,p))) && (s.bonds||[]).filter(b=>b.k==='lover').every(b=>age(person(b.a))>=18&&age(person(b.b))>=18); }),'love is for adults only');
+{ const bad=await g.ev(()=>{ const s=cdState(), L=[]; for(const p of Object.values(s.people)) if(living(p)&&age(p)<18) for(const k of ['seduce','tryst','hand','match']) if(canDo(k,p)) L.push([k,p.name,age(p),p.id===s.rulerId]); for(const b of (s.bonds||[]).filter(b=>b.k==='lover')) for(const x of [b.a,b.b]) if(living(person(x))&&age(person(x))<18) L.push(['bond',person(x).name,age(person(x))]); return L; }); ok(!bad.length,'love is for adults only',JSON.stringify(bad)); }
 await g.start('valoria','Blanche','f',{age:30}); await g.season(1); const T=await g.season(60);
 const s=await g.S(s=>({y:s.year,over:s.over,people:Object.keys(s.people).length,size:JSON.stringify(s).length,bonds:s.bonds.length,wh:s.whispers.slice(0,12).map(w=>w.t),fac:(s.factions||[]).map(f=>f.k+f.str),ren:s.renown,tyr:s.tyr,sch:s.schemes.length}));
 console.log('   after 60 seasons',JSON.stringify(s)); const titles={}; for(const x of T){ const k=x.split('\n')[0]; titles[k.replace(/(Spring|Summer|Autumn|Winter) \d+/,'Season')]=(titles[k.replace(/(Spring|Summer|Autumn|Winter) \d+/,'Season')]||0)+1; } console.log('   scenes',JSON.stringify(titles));

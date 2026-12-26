@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.6**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.7**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -110,3 +110,8 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - **Vassals** pay a fifth of their income and may rebel. Allies honour or betray their word. Fleets fight, blockade, carry armies and stop landings.
   - **Other kingdoms** use the same armies: they pick weak or distracted targets, relieve their towns, retreat from stronger armies, make alliances, form leagues against whoever grows too large, and sue for peace when tired.
   - The capital can riot but no longer breaks away from its own crown; losing your last town ends the reign. Saves from v0.5.3 on still load.
+- v0.5.7 — stories (phase 4 of the drama and war update):
+  - **A story engine** (`src/parts/40-stories.js`): each scene lists who and what it needs, casts real people from your court and from abroad, offers choices with their price and odds, and can book a sequel for seasons or years later.
+  - **78 scenes, 25 of them sequels**: poisoned gloves, letters in lemon juice, a pretender, a bastard who wants a name, a lover who wants the front door, a duke with an empty tax chest, a cobbler at the head of nine thousand peasants, the legate and the interdict, fever in the palace, a hostage in love, duels, deathbeds, single combat, a winter truce, a foundling who comes of age fifteen years later.
+  - **Lasting conditions**: some choices change taxes or fighting strength for years, listed in the Treasury.
+  - Saves from v0.5.3 on still load.
