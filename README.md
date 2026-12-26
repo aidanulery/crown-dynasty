@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.11**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.12**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -141,4 +141,13 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
 - v0.5.11 — city lands, and buildings you can recognise:
   - **Works beside a city yield half as much again.** Farms, fisheries, gold mines and all five resource buildings on a land touching one of your own cities give +50% (a level IV farm 8 food instead of 5, level I 38 instead of 25). It counts for every ruler, holds for what is already built, and ends if the city is lost. Villages and land left wild do not count. The land card says so before you build, and on the map the level is gold with a plus.
   - **The buildings on the map are drawn as what they are**: a red barn and wheat, a fishing boat at its jetty, a mine mouth with a cart of gold, a sawmill, a quarry with its crane, a smoking bloomery, salt pans, a peat bank, thatched cottages, and a market round a church. The works grow as you raise their level. The same pictures are on the land card and the build buttons.
+  - Reigns from v0.5.3 on still load.
+- v0.5.12 — standing trades with other crowns:
+  - **Negotiate a trade of one thing for another, every season.** On the Treasury page (or from a kingdom's card in International Relations) choose what we send and what they send: timber, stone, iron, salt, peat, food or gold, up to 100 a season. Open to neighbours, allies, and ports reached by sea from a harbour city. One deed to propose, one standing trade with each kingdom.
+  - The bar shows how they see the terms: they weigh the price, how short they are of each thing, and what they think of us. A court that refuses may name its own terms, which can be accepted at once.
+  - It runs until it is called off or one side cannot pay. If we cannot pay, relations fall by 6; if they cannot, no harm is done. War ends it. The Treasury warns when a store is running down.
+  - **To end it in peace, send a diplomat** (50 gold, 1 deed) to give one, two, three or four seasons' notice: the trade goes on until then and relations do not suffer. Breaking it off without a word costs 15 relations and is remembered.
+  - Other crowns trade among themselves the same way, and sometimes bring us an offer.
+  - The older trade agreements (gold every season and one purchase a season) are still there, now called open markets.
+  - Income in the top bar and the Treasury counts standing trades.
   - Reigns from v0.5.3 on still load.

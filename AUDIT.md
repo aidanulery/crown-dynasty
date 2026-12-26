@@ -1,4 +1,4 @@
-# What every tab and button is for (v0.5.11)
+# What every tab and button is for (v0.5.12)
 
 The audit this work started from is in `AUDIT-v0.5.3.md`, with each item ticked off. This is where things stand now.
 `node tests/audit-ui.mjs` prints the full list of buttons as the game draws them; `tests/finish.mjs` fails if a tab is
@@ -19,7 +19,7 @@ cards. The tabs stand in the order war, people, realm, world, and carry a mark w
 | Romance | A consort for you and matches for your children | Letter, gift, feast · propose · look through suitors · send away · betroth a child |
 | Knights | The three who rally the levy | Tourney (popularity) · masters (intelligence) · lands (loyalty) · release |
 | Family tree | The line, past and next | Click anyone to see their own family · succession law · name heir · disinherit · open their page |
-| Treasury | Money, food and goods | Taxes · food relief · emergency levy · trade agreements · market · lasting conditions |
+| Treasury | Money, food and goods | Taxes · food relief · emergency levy · standing trades (propose, give notice, break off) · open markets · royal market · lasting conditions |
 | Districts | Governing the land | Found, redraw, integrate conquests · appoint, replace or dismiss a duke or duchess |
 | Cities | All your towns in one list | Develop · fortify · quarantine · move the capital · open the city map |
 | Social web | Who is tied to whom, and how they feel | Click anyone for their ties · go to their page · hover a line for both opinions |
