@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crown &amp; Dynasty</title>
+<script>
+/* on the website, and only there, the game can be installed as an app and played offline */
+if(/(^|\.)github\.io$|^localhost$/.test(location.hostname) && !location.pathname.includes("/versions/")){ window.CD_SITE=true;
+ for(const [t,a] of [["link",{rel:"manifest",href:"manifest.webmanifest"}],["link",{rel:"icon",type:"image/png",href:"icon-192.png"}],["link",{rel:"apple-touch-icon",href:"icon-apple-180.png"}],["meta",{name:"theme-color",content:"#2b1d14"}],["meta",{name:"apple-mobile-web-app-capable",content:"yes"}],["meta",{name:"mobile-web-app-capable",content:"yes"}],["meta",{name:"apple-mobile-web-app-title",content:"Crown & Dynasty"}]]){ const e=document.createElement(t); for(const k in a) e.setAttribute(k,a[k]); document.head.append(e); }
+ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Spectral:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -397,7 +403,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .pick{display:flex;gap:10px;align-items:center;font-size:15px;margin:4px 0}.pick select{flex:1;max-width:340px;font:inherit;padding:6px 9px;border:1px solid #8f6c34;border-radius:6px;background:#fffaf0;color:var(--ink)}
 .figflag{flex:none;width:64px;padding-top:10px;text-align:center}.invlist{display:grid}.invrow{opacity:1;padding:9px 12px}.invrow>div{flex:1}.invrow:not(.got):not(.next){background:#ead9b2!important}.invrow:not(.got) .invico{opacity:.55}.invrow.got{border-color:#b8892d}.invrow.next{border:2px dashed #b8892d}
 .weblegend{display:block;font-size:14px}.weblegend>div{display:flex;flex-wrap:wrap;gap:3px 14px;margin:4px 0}.weblegend i{background:var(--c);margin-right:5px}.weblegend i.ln{width:22px;height:5px;border:0;border-radius:2px;vertical-align:3px}
-.tpic{overflow:visible;vertical-align:middle;margin-right:6px;flex:none}.card .btn .bl{display:flex;align-items:center}.swap{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:8px 0;padding:8px 12px;border-radius:7px;background:#ead9b2}.swap>i{font:400 26px serif;color:#8a1f1f}.swap small{display:block;font-size:13px;color:#54401f}.swap b{font-size:17px}.swap.build{align-items:start}.swap.build>i{align-self:center}.swap .pick{flex-direction:column;align-items:stretch;gap:2px;margin:0 0 6px}.swap .pick select{max-width:none}.stepper{display:flex;align-items:center;gap:4px}.stepper b{flex:1;text-align:center;font-size:21px;font-variant-numeric:tabular-nums}.stepper .btn small{display:none}@media(max-width:640px){.stepper{flex-wrap:wrap}}.rename{display:flex;gap:5px;align-items:center;flex:1}.rename input{flex:1;font:400 19px "IM Fell English",serif;padding:4px 9px;border:1px solid #8f6c34;border-radius:6px;background:#fffaf0;color:var(--ink)}.rungs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:2px 0 8px;font-size:14px;text-align:center}.rungs span{padding:4px 6px;background:#dcc695;color:#54401f}.rungs span:first-child{border-radius:12px 0 0 12px}.rungs span:last-child{border-radius:0 12px 12px 0}.rungs .on{background:#8a1f1f;color:#fff3dc;font-weight:600}.led{margin-top:8px;font-size:14px}.led summary{cursor:pointer;color:var(--info)}.led .row{font-size:14px}.lostrow{color:#8a1f1f}.lostrow .meta{color:#8a1f1f}.fh{display:flex;align-items:center;gap:12px}.fh svg{width:44px;height:44px;flex:none}.web{background:#f3e6c6}.row{font-size:15.5px}.log{font-size:15.5px}
+.tpic{overflow:visible;vertical-align:middle;margin-right:6px;flex:none}.card .btn .bl{display:flex;align-items:center}.swap{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:8px 0;padding:8px 12px;border-radius:7px;background:#ead9b2}.swap>i{font:400 26px serif;color:#8a1f1f}.swap small{display:block;font-size:13px;color:#54401f}.swap b{font-size:17px}.swap.build{align-items:start}.swap.build>i{align-self:center}.swap .pick{flex-direction:column;align-items:stretch;gap:2px;margin:0 0 6px}.swap .pick select{max-width:none}.stepper{display:flex;align-items:center;gap:4px}.stepper b{flex:1;text-align:center;font-size:21px;font-variant-numeric:tabular-nums}.stepper .btn small{display:none}@media(max-width:640px){.stepper{flex-wrap:wrap}}.rename{display:flex;gap:5px;align-items:center;flex:1}.rename input{flex:1;font:400 19px "IM Fell English",serif;padding:4px 9px;border:1px solid #8f6c34;border-radius:6px;background:#fffaf0;color:var(--ink)}.rungs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:2px 0 8px;font-size:14px;text-align:center}.rungs span{padding:4px 6px;background:#dcc695;color:#54401f}.rungs span:first-child{border-radius:12px 0 0 12px}.rungs span:last-child{border-radius:0 12px 12px 0}.rungs .on{background:#8a1f1f;color:#fff3dc;font-weight:600}.led{margin-top:8px;font-size:14px}.led summary{cursor:pointer;color:var(--info)}.led .row{font-size:14px}.lostrow{color:#8a1f1f}.lostrow .meta{color:#8a1f1f}#tapp[hidden]{display:none}.fh{display:flex;align-items:center;gap:12px}.fh svg{width:44px;height:44px;flex:none}.web{background:#f3e6c6}.row{font-size:15.5px}.log{font-size:15.5px}
 @media(max-width:1240px){.notches{justify-content:flex-start;pointer-events:auto}}
 @media(max-width:820px){.g3{grid-template-columns:1fr}.tile{flex-wrap:wrap}.tile .btn{width:100%}.vit{grid-template-columns:repeat(2,minmax(0,1fr))}.pht h2{font-size:25px!important}.ledger .lb{grid-template-columns:112px 1fr 48px}.person.withfig>.fig.big{width:76px;height:90px}.notice{flex-wrap:wrap}}
 @media(max-width:640px){header{grid-template-columns:minmax(0,1fr);gap:0;padding:4px 10px}header .brand{flex-direction:row;height:auto;gap:8px;align-items:baseline;justify-content:flex-start}.stats{flex-wrap:nowrap;overflow-x:auto;justify-self:stretch;scrollbar-width:none;padding:3px 0 5px}.stat{flex:none}.vt{padding:6px 9px}.notch{width:58px}.page,.page.full{left:6px;right:6px}}
@@ -436,6 +442,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
   <button id="tcont">Continue Reign</button>
   <button id="tsaves">Saved Reigns</button>
   <button id="thow">How to Rule</button>
+  <button id="tapp" hidden>Install as an App</button>
  </div>
  <div class="ver2" id="tver"></div>
 </div>
@@ -453,7 +460,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.18";
+const VERSION = "pre-alpha v0.5.19";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -3246,7 +3253,7 @@ $("ver").textContent = VERSION; $("tver").textContent = VERSION;
 { const sv = load(); $("tcont").disabled = !(sv && !sv.over); }
 $("tnew").onclick = () => { keepCurrent(); $("title").classList.add("hide"); startScreen(); };
 $("tcont").onclick = () => { const sv=load(); if(sv) enter(sv); };
-$("thow").onclick = howTo; $("tsaves").onclick = savesModal;
+$("thow").onclick = howTo; $("tsaves").onclick = savesModal; $("tapp").onclick = installApp; appButton();
 }
 </script>
 </body>

@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.18**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.19**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -174,4 +174,9 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - What each building makes is unchanged. Reigns from v0.5.3 on still load.
 - v0.5.18 — queens can take the throne again:
   - Fixed: choosing **Queen** on the New Reign screen did nothing, and every reign began with a king. The menu shared its internal name with a piece of the title artwork, so the choice was never read.
+  - Reigns from v0.5.3 on still load.
+- v0.5.19 — the game as an app:
+  - **The website can be installed as an app** on a phone, tablet or computer, with its own icon and window: https://aidanulery.github.io/crown-dynasty/. Where the browser allows it the title screen has an "Install as an App" button; on an iPhone or iPad it explains the two taps that Apple asks for.
+  - It plays without a connection, and takes the newest version by itself the next time it is opened online.
+  - `manifest.webmanifest` describes the app, `sw.js` keeps the offline copy, `node tools/icons.mjs` draws the icons.
   - Reigns from v0.5.3 on still load.
