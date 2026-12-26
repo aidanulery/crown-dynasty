@@ -294,6 +294,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .ap.mar i{border-radius:2px;width:12px;height:12px;background:#4a5a2a}.ap i{width:16px;height:16px;border-radius:50%;background:var(--accent);border:1px solid #0006}.ap i.used{background:transparent!important}
 .endyear{padding:10px 18px;min-height:44px;border-radius:6px;border:1px solid #3a0c0c;background:linear-gradient(#a3302a,#741818);color:#f6e7b8;font:400 18px "IM Fell English",serif;box-shadow:inset 0 1px 0 rgba(255,200,160,.35)}
 .endyear:disabled{opacity:.5}
+.undo{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:6px;border:1px solid #8f6c34;background:linear-gradient(#fff6de,#e4cd98);color:#2a1808;font:400 15px/1.1 "IM Fell English",serif;max-width:112px;text-align:left}.undo b{font:400 22px/1 serif}.undo:disabled{opacity:.45}
 .cityview{position:fixed;inset:0;z-index:12;display:none;grid-template-columns:minmax(0,1fr) 400px;gap:14px;padding:16px;background:radial-gradient(ellipse at center,rgba(20,12,4,.82),rgba(8,5,2,.94))}
 .cityview.open{display:grid}
 .cmap{border-radius:8px;overflow:hidden;min-height:0;background:#7f8f58}
@@ -422,7 +423,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
   <section class="page paper gilt" id="page" aria-live="polite"><button class="x" id="pagex" aria-label="Close page">×</button><div class="panel" id="panel"></div></section>
   <div class="legend paper gilt" id="legend"></div>
   <div class="card paper gilt" id="card"></div>
-  <div class="plaque paper gilt"><div><span class="note">Deeds</span><div class="ap" id="ap"></div></div><div><span class="note">Marches</span><div class="ap mar" id="mar"></div></div><button class="endyear" id="endyear">End Season</button></div>
+  <div class="plaque paper gilt"><div><span class="note">Deeds</span><div class="ap" id="ap"></div></div><div><span class="note">Marches</span><div class="ap mar" id="mar"></div></div><button class="undo" id="undo" disabled aria-label="Undo last season"><b aria-hidden="true">↶</b>Undo last season</button><button class="endyear" id="endyear">End Season</button></div>
   <div class="toast" id="toast"></div>
  </div>
 </div>
@@ -460,7 +461,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.20";
+const VERSION = "pre-alpha v0.5.21";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1040,7 +1041,7 @@ function destroyRealm(rid, by){
 /* ---------- logging & save ---------- */
 function log(t, big){ for(const r of Object.values(S.realms)){ if(r.id!==S.player && !S.explored[r.id]) t = t.split(r.name).join("a distant realm"); }
  S.log.unshift({y:S.year, s:S.season, t, big:!!big}); if(S.log.length>300) S.log.length=300; if(big) annal(t); }
-function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){ dropUndo(true); try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e2){} } }   // the reign itself always comes before the copy kept for undoing
 function load(){ try{ let s = localStorage.getItem(SAVE_KEY); for(const k of OLD_SAVE_KEYS) if(!s) s = localStorage.getItem(k); if(!s) return null; const o = JSON.parse(s); if(!o.tiles || (o.tiles.length!==CELLS.length && o.tiles.length!==OLDMAP.length)) return null; if(o.food==null){ o.food=60; o.res=60; o.devs={}; o.starving=0; } o.places.forEach((p,k)=>{ if(p.tile==null) p.tile=TOWNCELL[k]; }); for(const k in o.devs){ const d=o.devs[k]; if(d.t){ const t=d.t; o.devs[k] = {[t]: t==='village'?{lvl:d.lvl||1, grow:d.grow||0} : t==='mine'?{lvl:d.lvl||4}:{}}; } } return o; }catch(e){ return null; } }
 
 /* ---------- modals ---------- */
@@ -2689,12 +2690,13 @@ function actClaim(i){
 }
 function gameOver(text){
  S.over = true; save();
- modal({title:"The End of a Reign", body:`<p>${text}</p>`, choices:[{label:"Return to the title screen", fn:()=>{ $("title").classList.remove("hide"); const sv=load(); $("tcont").disabled=!(sv&&!sv.over); }}]});
+ modal({title:"The End of a Reign", body:`<p>${text}</p>`, choices:[...(undoable()?[{label:"Undo the last season", sub:`go back to ${when(undoable().t)} and try again`, fn:actUndo}]:[]),{label:"Return to the title screen", fn:()=>{ $("title").classList.remove("hide"); const sv=load(); $("tcont").disabled=!(sv&&!sv.over); }}]});
 }
 
 /* ---------- end of season ---------- */
 function endSeason(){
  if(!S || S.over) return;
+ keepUndo();
  const summary = [], me = pr(), winter = S.season===3, popBefore = economy(S.player).people;
  const E = economy(S.player), starvedLast = S.starving>0;
  const inc = Math.round((starvedLast ? E.gold/2 : E.gold) * (1 - 0.5*cutShareOf(S.player)));
@@ -2806,7 +2808,7 @@ function render(){
  updateSight();
  $("ap").innerHTML = Array.from({length:apMax()},(_,i)=>`<i class="${i<S.ap?"":"used"}"></i>`).join("");
  $("mar").innerHTML = Array.from({length:maxMarches()},(_,i)=>`<i class="${i<S.marches?"":"used"}"></i>`).join("");
- $("endyear").disabled = S.over;
+ $("endyear").disabled = S.over; undoButton();
  renderCells(); renderAllyBorders(); renderDistricts(); renderRoutes(); renderDevs(); renderPlaces(); renderArmies(); paintReach(); renderRealmLabels(); renderLegend(); renderNotches(); renderPanel(); renderCard(); renderCity(); if(TUT!=null) tutShow();
 }
 function renderPlaces(){
@@ -3243,7 +3245,7 @@ document.addEventListener("click", e=>{
  const pc=e.target.closest("#ftree .pc[data-pid]"); if(pc){ if(FTDRAG){ FTDRAG=false; return; } FTFOCUS=pc.dataset.pid; FTMODE="person"; render(); return; }
  if(e.target.closest("#card .x")){ ROUTE=null; ARMY=null; SAIL=null; if(COLONY_PICK && !String(selected||"").startsWith("col:")) COLONY_PICK=null; selected=null; render(); }
 });
-$("endyear").onclick = endSeason;
+$("endyear").onclick = endSeason; $("undo").onclick = undoModal;
 (function paperTexture(){
  const N=512, cv=document.createElement("canvas"); cv.width=cv.height=N; const cx=cv.getContext("2d");
  const blot=new Image(), fine=new Image(); let n=0;

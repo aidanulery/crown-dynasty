@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.20**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.21**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -187,3 +187,9 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - Measured over twenty years: after ten, the average kingdom has 0.6 villages and market villages (was 3.5), and all 82 kingdoms together found about a dozen cities in twenty years (was 55).
   - Their courts now spend part of a very full treasury, so that unspent gold does not turn into armies.
   - Villages that already stand in a saved reign stay. Reigns from v0.5.3 on still load.
+- v0.5.21 — undo the last season:
+  - **"Undo last season" beside End Season** takes the realm back to the moment before the season was ended: gold, lands, wars, births, deaths and all. It asks first.
+  - One season can be undone at a time, and the choice survives closing the game. Events are rolled afresh, so the second try may go differently.
+  - It works when a reign has ended: the last scroll offers it.
+  - If the browser runs out of room, the reign is saved first and the copy for undoing is let go.
+  - Reigns from v0.5.3 on still load; undoing becomes possible once a season has been ended in this version.
