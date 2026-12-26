@@ -176,16 +176,16 @@ function ensureCast(){
  atCourt().forEach(p=>{ flesh(p); if(age(p)<18&&p.tr.some(t=>GROWN.includes(t))) p.tr=p.tr.filter(t=>!GROWN.includes(t)); });
 }
 function family(){ const r=ruler(), B=[...bloodOf(r)].map(person).filter(p=>living(p)&&p!==r&&!p.foreign); return [...new Set([...B, ...[r,...B].flatMap(p=>p.spouses.map(person)).filter(p=>living(p)&&p!==r&&!p.left)])]; }
-function atCourt(){ const L=new Set(); const add=p=>{ if(living(p) && p.id!==S.rulerId && !p.gone && !p.exiled) L.add(p); };
+function atCourt(){ const L=new Set(); const add=p=>{ if(living(p) && p.id!==S.rulerId && !p.gone && !p.exiled && !p.captive) L.add(p); };
  family().forEach(add); for(const k in OFFICES) add(officer(k)); for(const d of S.districts||[]) add(person(d.duke)); for(const k of S.knights) if(k) add(person(k.pid)); (S.courtiers||[]).forEach(i=>add(person(i))); (S.prison||[]).forEach(i=>add(person(i))); bondsOf(ruler()).forEach(b=>add(other(b,ruler())));
- for(const p of [...L]) if(realmOfRuler(p)) L.delete(p); return [...L]; }
+ for(const p of [...L]) if(realmOfRuler(p)&&!jailed(p)) L.delete(p); return [...L]; }
 const adultsAtCourt = () => atCourt().filter(p=>age(p)>=16 && !jailed(p));
 const foreignPeople = () => Object.values(S.realms).filter(r=>r.alive&&r.id!==S.player&&known(r.id)).flatMap(r=>[foreignRuler(r.id),foreignHeir(r.id)]).filter(Boolean);
 function rolesOf(p){ const L=[], r=ruler(); if(p===r) return [`${rulerTitle()} of ${pr().name}`]; const R0=realmOfRuler(p);
  if(R0) L.push(`${p.gender==="f"?"Queen":"King"} of ${R0.name}`); else if(p.foreign && p.realm && S.realms[p.realm]?.alive && !p.spouses.some(x=>person(x)?.house===S.dynasty)) L.push(foreignHeir(p.realm)===p?`heir to ${S.realms[p.realm].name}`:`of the house of ${S.realms[p.realm].name}`);
  if(p.id===S.spouseId) L.push(p.gender==="f"?"queen consort":"consort"); else { const k=relLabel(p); if(k && k!=="kin") L.push(k); }
  if(p.bastard) L.push(p.legit?"legitimised":"bastard"); const o=officeOf(p); if(o) L.push(OFFICES[o].name.toLowerCase()); const d=dukeOf(p); if(d) L.push(`${dukeTitle(p).toLowerCase()} of ${d.name}`); if(knightOf(p)) L.push("knight");
- if(p.jail) L.push("prisoner"); if(p.hostage) L.push("hostage"); if(p.exiled) L.push("exile"); if(!L.length) L.push(p.noble||p.origin==="noble"?"courtier":"noble"); return L; }
+ if(p.jail) L.push("prisoner"); if(p.hostage) L.push("hostage"); if(p.captive) L.push(p.captive.hostage?`hostage in ${S.realms[p.captive.by]?.name}`:`prisoner of ${S.realms[p.captive.by]?.name}`); if(p.exiled) L.push("exile"); if(!L.length) L.push(p.noble||p.origin==="noble"?"courtier":"noble"); return L; }
 const figRole = p => p.id===S.rulerId||realmOfRuler(p)?"monarch":p.id===S.spouseId?"consort":officeOf(p)||(heir()===p?"heir":dukeOf(p)?"duke":knightOf(p)||p.knight?"knight":"court");
 const fullName = p => { const R0=realmOfRuler(p); return R0?rulerOf(R0.id):`${p.name}${p.knight?"":` ${p.house===S.dynasty?"of House ":""}${p.house}`}`; };
 function whisper(t){ (S.whispers ||= []).unshift({at:turn(),t}); if(S.whispers.length>40) S.whispers.length=40; }

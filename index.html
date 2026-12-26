@@ -101,7 +101,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .treebar .zb:hover{background:rgba(255,240,205,.85)}
 #map #rlabels text{font-family:'IM Fell English',serif;text-anchor:middle;dominant-baseline:middle;fill:#2a1a0a;stroke:rgba(255,240,205,.8);stroke-width:2.6px;paint-order:stroke;stroke-linejoin:round;opacity:.9}
 #map #rlabels text.me{fill:#5a0e0e}
-#map.far #places, #map.far #devs, #map.far #dlabels{display:none}
+#map.far .army:not(.mine),#map.far #places, #map.far #devs, #map.far #dlabels{display:none}
 #map:not(.far) #rlabels{display:none}
 .ped{display:flex;flex-direction:column;align-items:center;width:max-content;min-width:100%;padding:10px 20px 20px}
 .pnode{display:flex;flex-direction:column;align-items:center}
@@ -269,6 +269,12 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 @media(min-width:1000px){.roomgrid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}.page.full.listpage .roomgrid .acts .btnrow{grid-template-columns:1fr;gap:6px}.roomgrid .acts h4{margin-top:4px}.page.full.listpage .herebox .btnrow{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 .roomnav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-right:40px}.roomnav>.btn{width:auto;margin:0}.roomnav .chips{margin:0;flex:1}.btn.chip{font-size:13px;padding:4px 10px}.stars{color:#b8892d}.herebox{border:1px solid #6b4a1e;border-left:4px solid #8a1f1f;border-radius:8px;padding:4px 14px 10px;margin:10px 0;background:rgba(255,245,215,.35)}.herebox h3{margin:0;font:400 21px "IM Fell English",serif}.herebox .charhead{margin:8px 0}.herebox details{margin:4px 0}.herebox summary{cursor:pointer;font:400 16px "IM Fell English",serif;padding:4px 0}
 @media (max-width:820px){.page.full .roomnav .chips{flex-wrap:nowrap;overflow-x:auto}.scene{overflow-x:auto}.scene .pal{min-width:720px}}
+.army{cursor:pointer}.army text{font:700 6.500px Spectral,Georgia,serif;fill:#fff;paint-order:stroke;stroke:#1a0f05;stroke-width:1.800px}.army.sel>g>path{filter:drop-shadow(0 0 2px #fff)}#map.notext #armies{display:none}
+.cell.mvto{stroke:#fff;stroke-width:1.500;stroke-opacity:.85}.cell.mvfoe{stroke:#ff5a4a;stroke-width:2}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:10px 0}.versus>b{font:400 17px "IM Fell English",serif;color:var(--muted)}.side{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #6b4a1e66;border-radius:8px;background:rgba(255,245,215,.25)}.side.won{border-color:#b8892d;box-shadow:0 0 0 2px #b8892d66}
+.moment{font:400 19px/1.35 "IM Fell English",serif;text-align:center;margin:12px 8px;color:#5a1f14}.battle{border:1px solid #6b4a1e;border-radius:6px;margin:6px 0 10px}.pfight{animation:ffight .7s ease-in-out infinite alternate}@keyframes ffight{from{transform:translateX(0)}to{transform:translateX(2.500px)}}
+.opbar.big{height:12px}.person.slim{display:flex;gap:12px;align-items:center;justify-content:space-between}.person.slim>.btn{width:290px;flex:none;margin:0}.btn.on{box-shadow:inset 0 0 0 2px #8a1f1f;background:rgba(255,245,215,.6)}#modal .versus .fig{width:54px;height:64px}
+@media(max-width:700px){.versus{grid-template-columns:1fr}.versus>b{text-align:center}.person.slim{flex-direction:column;align-items:stretch}.person.slim>.btn{width:auto}}
 .said{margin:10px 0;padding:10px 14px;border-left:4px solid #8a1f1f;background:rgba(255,245,215,.45);font:400 18px/1.35 "IM Fell English",serif}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.igrp{font:400 15px "IM Fell English",serif;color:var(--muted);margin:10px 0 3px}
 @media(max-width:820px){.cols,.crowns{grid-template-columns:1fr}.charhead{flex-direction:column}}
@@ -397,9 +403,9 @@ const TERRAIN="ccmmscccccmmsscacmmmcccccmmccccccmmcmmffcccmmmmmmmccccmmmmmcccccm
    Crown & Dynasty — core build.
    Kept: map, tiles, fog & exploration, ships, seasons, gold, towns, war.
    Removed for rebuilding: realm management, court & family, armies,
-   prestige, stability, colonies. Look for "HOOK:" comments.
+   prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.5";
+const VERSION = "pre-alpha v0.5.6";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -870,37 +876,10 @@ function setPeace(a,b){
  S.realms[a].atWar = S.realms[a].atWar.filter(x=>x!==b);
  S.realms[b].atWar = S.realms[b].atWar.filter(x=>x!==a);
  S.realms[a].truce[b] = S.realms[b].truce[a] = S.year + 5;
+ afterPeace(a,b);
 }
 const truce = (a,b) => (S.realms[a].truce[b]||0) > S.year;
-// a town defends with its walls, its size and a share of its realm's militants; an attacker needs a clear edge to take it
-const defenseOf = place => (place.bld?.watchtower ? 1.15 : 1)*(unsupplied(place) ? 0.65 : 1)*(owned(place.owner).length===1 ? 1.5 : 1)*(place.fort*250 + place.dev*60 + strength(place.owner)*0.75 + (place.capital?300:0) + (place.bld?.castle ? CASTLE[place.bld.castle].def : 0));   // a kingdom fights hardest for its last city
-function battle(att, place){
- const def = place.owner, A=armyOf(att), D=armyOf(def);
- const win = A.strength*(att===S.player?palaceMight("attack")/palaceMight():1)*R(0.75,1.25) > defenseOf(place)*(def===S.player?palaceMight("defend")/palaceMight():1)*R(0.8,1.2);
- knightFortune(att, win); knightFortune(def, !win);
- // the loser bleeds more; a sacked town also loses townsfolk
- const aDead = killPeople(att, A.troops*(win?R(0.04,0.09):R(0.10,0.18)));
- const dDead = killPeople(def, D.troops*(win?R(0.08,0.15):R(0.03,0.07)) + (win ? place.pop*R(0.03,0.07) : 0), place);
- if(win){
-  S.realms[def].lost[att] = (S.realms[def].lost[att]||0) + 1;
-  if(owned(def).length<=1 && canAnnex(att,def)){   // overrun: the kingdom is conquered and ends
-   const n=tileCount(def)+occupiedBy(att,def).length; addScore(att,def,30); seize(place.tile, att); place.capital=false;
-   for(const k of Object.keys(S.occ||{})) if(S.occ[k]===def) delete S.occ[k];
-   destroyRealm(def, att); if(S.wscore) delete S.wscore[wkey(att,def)];
-   return {win, place:place.name, aDead, dDead, annexed:true, lands:n};
-  }
-  if(owned(def).length<=1){   // the last city: the defender surrenders and the war is settled on the victor's terms
-   addScore(att,def,30); const pay=Math.round(Math.min(300, 60+40*(S.realms[def]?.lost?.[att]||1)));
-   const st=settleWar(att, def, att, pay, def);
-   return {win, place:place.name, aDead, dDead, surrender:true, terms:st};
-  }
-  place.fort = Math.max(1, place.fort-1); const wasCap = place.capital; place.capital = false;
-  seize(place.tile, att); addScore(att,def,20);
-  if(wasCap){ const rest = owned(def); if(rest.length) rest.sort((a,b)=>b.dev-a.dev)[0].capital = true; }
- } else addScore(att,def,-6);
- return {win, place:place.name, aDead, dDead};
-}
-let LASTFIGHT = {a:0, d:0};
+const defenseOf = place => townPower(place);   // what an army storming the town would face
 /* Wars are settled, not won in one stroke. Land taken during a war is only occupied (S.occ: tile -> owner before
    the war) and each pair at war keeps a war score; the peace treaty decides who keeps what. A kingdom down to its
    last city cannot be wiped out by assault: storming it forces a surrender on the victor's terms. */
@@ -929,14 +908,6 @@ function settleWar(a, b, keeper, tribute=0, payer=null){
  if(S.wscore) delete S.wscore[wkey(a,b)];
  setPeace(a,b); for(const r of [a,b]) if(r!==S.player && (a===S.player||b===S.player)) S.realms[r].rel=clamp((S.realms[r].rel||0)+10,-100,100);
  return {kept, back, tribute};
-}
-function tileSkirmish(att, def){
- if(!def){ LASTFIGHT={a:0,d:0}; return true; }
- const A=armyOf(att), D=armyOf(def), a=A.strength*(att===S.player?palaceMight("attack")/palaceMight():1)+1, d=D.strength*(def===S.player?palaceMight("defend")/palaceMight():1)+1;
- const win = Math.random() < clamp(0.55 + (a - d*0.6)/(a+d)*0.8, 0.15, 0.92);
- LASTFIGHT = { a: killPeople(att, A.troops*(win?R(0.005,0.015):R(0.015,0.035))), d: killPeople(def, D.troops*(win?R(0.015,0.035):R(0.005,0.015))), aT: Math.round(A.troops*R(0.15,0.3)), dT: Math.round(D.troops*R(0.15,0.3)) };
- addScore(att, def, win?5:-3);
- return win;
 }
 function destroyRealm(rid, by){
  const r = S.realms[rid]; r.alive = false;
@@ -1294,12 +1265,6 @@ function aiDevelop(r){
   const c=mine.filter(i=>sup.has(i) && !devsAt(i).village && !devsAt(i).mine); if(c.length && aiBuild(r,pick(c),"mine")) return true; }
  return false;
 }
-/* ---------- alliances ---------- */
-function callAllies(enemy, summary){
- for(const a in S.allies){ const r=S.realms[a]; if(!r?.alive || atWar(a,enemy) || a===enemy) continue;
-  if(Math.random()<0.5){ setWar(a,enemy); summary.push(`Our ally ${r.name} takes up arms against ${S.realms[enemy].name}.`); log(`${r.name} honours our alliance and joins the war.`); addOp(ruler(),foreignRuler(a),10,"stood by us in war",60); } }
-}
-
 /* ---------- suitors & romance ---------- */
 const LOVE_TRAITS = ["Romantic","Greedy","Merry","Shy","Proud","Pious"];
 const LOVE = {
@@ -1865,7 +1830,7 @@ function renderNations(){
   h += btn("Send a diplomat", away?"On the way":`${DIPLOMAT_COST} gold · 1 deed`, ()=>actDiplomat(r.id), !canAct()||away||S.gold<DIPLOMAT_COST);
   if(k){ const t=(S.trade||{})[r.id];
    { const tr=tradeRoute(r.id); h += t ? btn("End trade", `+${tradeValue(r.id)} gold a season now`, ()=>actEndTrade(r.id), S.over, true) : btn("Propose trade", tr?`${tr} · 80 gold · 1 deed · +${tradeValue(r.id)} gold a season${NATSECRET&&(S.secrets?.[r.id]||[]).length?" · a secret makes them agree":""}`:"No way to reach them: needs a shared border, an alliance, or a harbour city of ours at development 2+ and a port of theirs", ()=>actOpenTrade(r.id), S.over||w||!tr||!canAct()||S.gold<80); }
-   h += w ? btn("Offer terms of peace", "1 deed", ()=>actPeace(r.id), !canAct()) : btn("Declare war", truce(S.player,r.id)?"Truce in force":S.allies[r.id]?"They are our allies":!NB.has(r.id)?"Out of reach":napActive(r.id)?"Breaks our pact · 1 deed":"1 deed", ()=>actDeclare(r.id), !canAct()||truce(S.player,r.id)||!!S.allies[r.id]||!NB.has(r.id), true);
+   h += w ? btn("Peace talks", "see what they would accept", ()=>{ page="war"; TALKS={rid:r.id,on:{}}; render(); }) : btn("Declare war", truce(S.player,r.id)?"Truce in force":S.allies[r.id]?"They are our allies":!NB.has(r.id)?"Out of reach":napActive(r.id)?"Breaks our pact · 1 deed":"1 deed", ()=>goalModal(r.id), !canAct()||truce(S.player,r.id)||!!S.allies[r.id]||!NB.has(r.id), true);
    h += btn(open?"Close treaties and marriages":"Treaties and marriages…", open?"":"pacts, alliances, rights of passage, matches and broken promises", ()=>{ NATOPEN = open?null:r.id; render(); }); }
   h += `</div>`;
   if(open && k){
@@ -1911,7 +1876,7 @@ function resolvePlot(summary){ const m=S.plot; if(!m || turn()<m.eta) return; S.
  const title=`${r.ruler.gender==="f"?"Queen":"King"} ${r.ruler.name} of ${r.name}`, sk=a?skillFor(a,"assassin"):3, ally=!!S.allies[m.rid];
  const outrage = (rel, why) => { r.rel=clamp((r.rel||0)-rel,-100,100); if(ally){ delete S.allies[m.rid]; why+=` Our alliance with ${r.name} is broken.`; }
   for(const o of Object.values(S.realms)) if(o.alive && o.id!==S.player && o.id!==m.rid && known(o.id)) o.rel=clamp((o.rel||0)-8,-100,100);
-  let war=""; if(!atWar(S.player,m.rid) && Math.random()<0.6){ setWar(S.player, m.rid); war=` <b>${r.name} declares war on us.</b>`; callAllies(m.rid, summary); }
+  let war=""; if(!atWar(S.player,m.rid) && Math.random()<0.6){ setWar(S.player, m.rid); war=` <b>${r.name} declares war on us.</b>`; warBegins(m.rid,S.player,"revenge",summary); }
   return why+war; };
  if(Math.random()*100 < m.chance){
   const heirOurs = aiRulerDies(r, summary, "has been murdered");
@@ -2077,7 +2042,9 @@ function districtSeason(summary){
   if(d.unrest<4) continue;
   d.riots=(d.riots||0)+1; d.unrest=2;
   const why=[!n.developed&&"too little has been built there",!n.supplied&&"it is cut off from the capital's trade",tax&&"taxes are crushing",S.starving&&"the people are starving"].filter(Boolean).join(", ");
-  if(d.riots>2 && Math.random()<0.5){ breakAway(d, why, summary); continue; }
+  if(d.riots>2 && Math.random()<0.5){
+   if(d.tiles.some(i=>S.places[TOWNAT.get(i)]?.capital)){ const g=Math.round(S.gold*0.15); S.gold-=g; d.riots=1; d.unrest=1; bump(-6); summary.push(`<b>The capital rises.</b> The mob breaks the palace gate and gets as far as the great stair before the guard holds it (${why}). ${g} gold is carried off, and all Europe hears of it (−6 renown).`); log("The capital rises against us, and is put down.", true); continue; }
+   breakAway(d, why, summary); continue; }
   const burn=d.tiles.filter(i=>hasDevs(i) && !devsAt(i).village); if(burn.length){ const i=pick(burn); delDev(i, Object.keys(devsAt(i))[0]); }
   let died=0; for(const i of d.tiles) if(TOWNAT.has(i)){ const p=S.places[TOWNAT.get(i)], k=Math.min(Math.round(p.pop*0.03), Math.max(0,p.pop-MIN_TOWN_PEOPLE)); p.pop-=k; died+=k; }
   summary.push(`<b>Riots in ${d.name}!</b> ${why[0].toUpperCase()+why.slice(1)}. ${burn.length?"A farmstead is burned, and ":""}${died} people die in the streets.${d.riots>2?" <b>The district is close to open revolt.</b>":d.riots===2?" One more riot and it may revolt.":""}`);
@@ -2085,8 +2052,8 @@ function districtSeason(summary){
 }
 function breakAway(d, why, summary, leader){
  leader ??= living(person(d.duke)) && opinion(person(d.duke))<0 ? person(d.duke) : null;
+ { const cap=d.tiles.find(i=>S.places[TOWNAT.get(i)]?.capital); if(cap!=null){ const keep=d.tiles.filter(i=>i===cap||NEI[cap].includes(i)); d={...d, tiles:d.tiles.filter(i=>!keep.includes(i))}; const D0=S.districts.find(x=>x.id===d.id); if(D0){ D0.tiles=keep; if(D0.duke&&leader&&D0.duke===leader.id) D0.duke=null; } if(!d.tiles.length) return; } else S.districts=S.districts.filter(x=>x.id!==d.id); }   // the capital itself never breaks away
  const towns=d.tiles.filter(i=>TOWNAT.has(i)).map(i=>S.places[TOWNAT.get(i)]);
- S.districts=S.districts.filter(x=>x!==d);
  if(!towns.length){ for(const i of d.tiles){ S.tiles[i]=null; delDev(i); } summary.push(`<b>${d.name} rises in revolt and throws off our rule.</b> Its ${d.tiles.length} lands fall to lawlessness (${why}).`); log(`${d.name} revolts: its lands are lost.`, true); return; }
  const id="rebel"+(S.nextId++), hue=Math.floor(Math.random()*360), color=hslHex(hue,45,45);
  S.realms[id]={id, name:d.name, color, gold:120, food:80, res:60, alive:true, atWar:[S.player], truce:{}, warStart:{[S.player]:S.year}, lost:{}, ruler:randomRuler(), knights:Array.from({length:KNIGHT_SLOTS},()=>newKnight()), might:0.8, temper:1.2, rel:-60, routes:[]};
@@ -2750,40 +2717,6 @@ function canAct(){ return S.ap>0 && !S.over; }
 function after(){ syncTowns(); save(); render(); }
 function actImprove(p){ const c=TOWNCOST.develop(p); if(S.over||!canPay(c.g,c.r,"develop")||!useAP()) return; payCost(c.g,c.r,"develop"); p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; log(`${p.name} prospers: new markets and guildhalls (development ${p.dev}).`); after(); }
 function actFortify(p){ const c=TOWNCOST.fortify(p); if(S.over||p.fort>=4||!canPay(c.g,c.r,"fortify")||!useAP()) return; payCost(c.g,c.r,"fortify"); p.fort++; log(`The walls of ${p.name} are raised higher (fortification ${p.fort}).`); after(); }
-function actAttack(p){
- if(!atWar(S.player,p.owner)||!reachable(S.player,p)||!useAP()) return;
- const foe = S.realms[p.owner].name, res = battle(S.player,p);
- log(res.win?`Victory! ${p.name} taken from ${foe}. ${res.aDead} of ours fell.`:`Our assault on ${p.name} was repulsed. ${res.aDead} of ours fell.`, true);
- if(res.annexed){ modal({title:`${foe} Is Conquered`, body:`<p>${p.name}, the last city of ${foe}, falls to our army. The kingdom of ${foe} is no more: ${res.lands>1?`all ${res.lands} of its lands are ours`:"its capital, all that was left of it, is ours"}. Conquered land must be integrated into districts.</p>`}); log(`We conquer ${foe}.`, true); after(); return; }
- if(res.surrender){ modal({title:`${foe} Surrenders`, body:`<p>With ${p.name}, their last city, stormed, ${foe} surrenders. We keep the ${res.terms.kept} lands we hold and receive ${res.terms.tribute} gold. The war is over, and a truce of five years begins.</p>`}); log(`${foe} surrenders: we keep ${res.terms.kept} lands and ${res.terms.tribute} gold.`, true); after(); return; }
- modal({title: res.win?`${p.name} is ours!`:`Repulsed at ${p.name}`, body:`<p>${res.win?"Our banners fly over the walls. We hold the city until the war is settled.":"The defenders held the walls."}</p><div class="row"><span>Our dead</span><span>${res.aDead.toLocaleString()}</span></div><div class="row"><span>${foe}'s dead, soldiers and townsfolk</span><span>${res.dDead.toLocaleString()}</span></div>`});
- if(res.win) selected = p.id; after();
-}
-function actDeclare(rid){
- if(truce(S.player,rid)||atWar(S.player,rid)||S.allies[rid]||!useAP()) return;
- S.realms[rid].rel = clamp((S.realms[rid].rel||0)-40-(napActive(rid)?40:0),-100,100);
- if(napActive(rid)){ treatyOf(rid).nap=0; log(`We break our pact with ${S.realms[rid].name}. Every court takes note.`, true); for(const o of Object.values(S.realms)) if(o.id!==S.player && o.id!==rid) o.rel=clamp((o.rel||0)-5,-100,100); }
- addOp(foreignRuler(rid),S.rulerId,-35,"you made war on us",60);
- if((S.treaties||{})[rid]?.routes) S.treaties[rid].routes=false;
- setWar(S.player,rid); log(`War is declared upon ${S.realms[rid].name}!`, true); after();
-}
-function peaceChance(rid){
- const e=S.realms[rid], me=pr();
- return clamp(Math.round(30 + warScore(S.player,rid)/3 + (e.rel||0)/5 + (e.lost[S.player]||0)*15 - (me.lost[rid]||0)*12 + (strength(S.player)>strength(rid)?15:-10) + (S.year-(e.warStart[S.player]||S.year))*5), 5, 95);
-}
-function peaceTerms(rid){ const sc=warScore(S.player,rid), base=peaceChance(rid), ours=occupiedBy(S.player,rid).length, theirs=occupiedBy(rid,S.player).length, pay=clamp(Math.round(sc*3),40,250);
- const T=[{k:"white", label:"White peace", sub:`all occupied land handed back: we return ${ours}, they return ${theirs}`, keeper:"none", chance:base}];
- if(ours) T.push({k:"keep", label:"Keep the lands we hold", sub:`${ours} land${ours>1?"s":""}; they recover theirs`, keeper:S.player, chance:clamp(base-25+sc/2,3,95)});
- if(ours && sc>=40) T.push({k:"tribute", label:`Keep our gains and take ${pay} gold`, sub:"a victor's peace", keeper:S.player, pay, chance:clamp(base-40+sc/2,3,95)});
- if(theirs) T.push({k:"concede", label:"Concede the lands they hold", sub:`${theirs} land${theirs>1?"s":""} go to ${S.realms[rid].name}`, keeper:rid, chance:clamp(base+35,5,98)});
- return T; }
-function actPeace(rid){
- if(!canAct() || !atWar(S.player,rid)) return; const r=S.realms[rid], sc=warScore(S.player,rid);
- modal({title:`Terms for ${r.name}`, body:`<p>Our envoys ride to ${r.name} under a white flag. What do we ask?</p><div class="row"><span>War score</span><span>${sc>0?"+":""}${sc}</span></div><div class="row"><span>Relations</span><span>${relName(r)}</span></div>`,
-  choices:[...peaceTerms(rid).map(t=>({label:t.label, sub:`${t.sub} · ${Math.round(t.chance)}% they accept · 1 deed`, fn:()=>{ if(!useAP()) return;
-   if(Math.random()*100<t.chance){ const st=settleWar(S.player,rid,t.keeper,t.pay||0,t.pay?rid:null); log(`Peace is signed with ${r.name}: ${t.label.toLowerCase()}${st.tribute?` (${st.tribute} gold)`:""}. A truce of five years begins.`, true); }
-   else { log(`${r.name} rejects our terms. The war goes on.`); toast(`${r.name} rejects our terms.`); } }})), {label:"Not now"}]});
-}
 const canPay = (g,r,kind="build") => S.gold>=g && hasGoods(goodsCost(r,kind));
 function payCost(g,r,kind="build"){ S.gold-=g; spendGoods(goodsCost(r,kind)); }
 function actBuild(i,t){
@@ -2819,19 +2752,6 @@ function foundCity(i, name){
  selected = S.places[S.places.length-1].id; after();
 }
 function actRaze(i,t){ if(S.tiles[i]!==S.player || !devsAt(i)[t]) return; delDev(i,t); toast(`The ${DEV[t].name.toLowerCase()} is torn down.`); after(); }
-function actOccupy(i){
- const o=S.tiles[i];
- if(!o || !atWar(S.player,o) || TOWNAT.has(i) || !tileAdj(S.player,i) || S.marches<1) return;
- S.marches--; const foe=S.realms[o].name, home=S.places[S.homes[i]], where=home && home.owner===o ?`the fields outside ${home.name}`:`the borderlands of ${foe}`;
- const cutBefore=updateSupply(o), win=tileSkirmish(S.player,o), F=LASTFIGHT; if(win) seize(i, S.player); const cutAfter=updateSupply(o);
- log(win?`Battle in ${where}: we defeat ${foe} and occupy the land.`:`Battle in ${where}: ${foe} drives our army back.`);
- modal({title: win?"Victory in the Field":"Our Army Is Driven Back", body:`<p>Our soldiers march into ${where}, and ${foe} meets them in battle.</p>
-  <div class="row"><span>Our army</span><span>${F.aT.toLocaleString()} men</span></div><div class="row"><span>${foe}'s army</span><span>${F.dT.toLocaleString()} men</span></div>
-  <div class="row"><span>Our dead</span><span>${F.a.toLocaleString()}</span></div><div class="row"><span>Their dead</span><span>${F.d.toLocaleString()}</span></div>
-  <div class="row"><span>War score</span><span>${warScore(S.player,o)>0?"+":""}${warScore(S.player,o)}</span></div>
-  <p class="note">${win?"The land is ours to hold for now. Whether we keep it will be decided when the war is settled.":"The land stays in enemy hands."}</p>${win && cutAfter>cutBefore ? `<p><b>We have severed ${foe}'s trade routes.</b> ${Math.round(cutAfter*100)}% of its people are now cut off from their capital: their taxes and soldiers no longer reach it, its cut-off cities defend at two-thirds strength, and they will starve if their own farms cannot feed them.</p>`:""}`});
- after();
-}
 /* Every tile can be reached: land that borders ours is claimed overland; coastal land on another shore can be settled by sea from one of our ports. */
 const seaClaim = i => isCoastal(i) && !tileAdj(S.player,i) && owned(S.player).some(p=>p.port && Math.hypot(p.x-CELLC[i][0], p.y-CELLC[i][1]) <= SEA_RANGE*(hasInv("airplane")?2:1));
 function actClaim(i){
@@ -2884,40 +2804,15 @@ function endSeason(){
    const vil=Object.keys(S.devs).filter(k=>S.devs[k].village && S.tiles[+k]===r.id); if(vil.length) delDev(+pick(vil),"village"); }
   else r.starving=0;
   starveCutNets(r.id, EA.nets); updateSupply(r.id);
-  for(const e of [...r.atWar]){
-   if(!S.realms[e]?.alive || !r.alive) continue;
-   if(r.ap>0 && Math.random()<(winter?0.05:0.10+0.10*T)){ r.ap--;
-    const targets = owned(e).filter(p=>reachable(r.id,p)).sort((a,b)=>defenseOf(a)-defenseOf(b));
-    if(targets.length){ const t=targets[0], res=battle(r.id,t);
-     if(res.annexed){ if(told(r.id,e)) news.push(`<b>${r.name} has conquered ${S.realms[e].name}.</b>`); }
-     else if(e===S.player && res.surrender){ summary.push(`<b>${r.name} stormed ${t.name}, our last city.</b> We were forced to surrender: they keep the ${res.terms.kept} lands they hold, and we paid ${res.terms.tribute} gold. The war is over.`); log(`${r.name} forces our surrender at ${t.name}.`, true); }
-     else if(e===S.player){ summary.push(res.win?`<b>${r.name} captured ${t.name}!</b> ${res.dDead.toLocaleString()} of our people died.`:`${r.name} assaulted ${t.name}, but our walls held. ${res.dDead.toLocaleString()} of ours fell, and ${res.aDead.toLocaleString()} of theirs.`); if(res.win) log(`${r.name} captured ${t.name}!`, true); }
-     else if(res.win && res.surrender){ log(`${S.realms[e].name} surrenders to ${r.name} after the fall of ${t.name}.`); if(told(r.id,e)) news.push(`${S.realms[e].name} surrenders to ${r.name}: the war is settled.`); }
-     else if(res.win){ log(`${r.name} seized ${t.name} from ${S.realms[e].name}.`); if(told(r.id,e)) news.push(`${r.name} seized ${t.name} from ${S.realms[e].name}.`); if(!S.realms[e].alive && told(e)) news.push(`<b>${S.realms[e].name} has fallen to ${r.name}.</b>`); } }
-   }
-   const yrs = S.year - (r.warStart[e]||S.year);
-   if(S.realms[e]?.alive && atWar(r.id,e)){
-    if(e!==S.player && yrs>=2 && Math.random()<0.05+0.03*yrs+0.05*((r.lost[e]||0)+(S.realms[e].lost[r.id]||0))){ const sc=warScore(r.id,e), win=sc>=10?r.id:sc<=-10?e:null, st=settleWar(r.id,e, win||"none"); const txt=win?`${S.realms[win].name} keeps ${st.kept} lands it took`:`all occupied land is returned`; log(`${r.name} and ${S.realms[e].name} make peace: ${txt}.`); if(told(r.id,e)) news.push(`${r.name} and ${S.realms[e].name} make peace: ${txt}.`); }
-    else if(e===S.player && yrs>=1 && Math.random()<0.10+0.03*yrs){ const sc=warScore(S.player,r.id);
-     S.events.push({kind:"peaceOffer", realm:r.id, score:sc, pay: sc>=15 ? Math.min(Math.round(Math.max(0,r.gold)), RI(60,160)) : 0}); }
-   }
-  }
-  { const front=[], wild=[];
-    for(let i=0;i<S.tiles.length;i++){ const t=S.tiles[i]; if(t===r.id || TOWNAT.has(i) || !tileAdj(r.id,i)) continue; if(t===null) wild.push(i); else if(atWar(r.id,t)) front.push(i); }
-    let lostHere=0; const tries = winter ? 0 : 1 + (Math.random()<0.5?1:0) + (M>=1.12?1:0);
-    const onRoute = i => liveRoutes(S.tiles[i]).some(([a,b])=>a===i||b===i);   // armies go for the enemy's trade routes first
-    let fellHere=0; for(let n=0;n<tries && front.length && marches>0;n++){ marches--; const rt=front.filter(onRoute), i = rt.length && Math.random()<0.6 ? (front.splice(front.indexOf(pick(rt)),1)[0]) : front.splice(Math.floor(Math.random()*front.length),1)[0], d=S.tiles[i]; const w=tileSkirmish(r.id,d); if(d===S.player) fellHere+=LASTFIGHT.d; if(w){ seize(i, r.id); if(d===S.player) lostHere++; } }
-    if(lostHere || fellHere) summary.push(`${lostHere?`${r.name} occupied ${lostHere} of our lands. `:`We held our borders against ${r.name}. `}${fellHere} of our people died in the fighting.`);
+  aiPeace(r,summary,news); aiWarSeason(r,summary); if(!r.alive) continue;
+  { const wild=[];
+    for(let i=0;i<S.tiles.length;i++){ const t=S.tiles[i]; if(t===r.id || TOWNAT.has(i) || !tileAdj(r.id,i)) continue; if(t===null) wild.push(i); }
     let grab = (winter?0.3:1)*(0.10+0.18*M); while(wild.length && marches>0 && r.gold>=10 && Math.random()<grab){ S.tiles[wild.splice(Math.floor(Math.random()*wild.length),1)[0]]=r.id; marches--; r.gold-=10; grab*=0.5; }
     aiCityWorks(r);
     for(let k=0;k<DEEDS_PER_SEASON && r.ap>0 && Math.random()<0.55+0.15*M;k++) if(!aiDevelop(r)) break; }
-  if(!winter && (r.atWar.length===0 || (r.atWar.length===1 && M>=1.4)) && Math.random()<0.03*T*M*(r.atWar.length?0.4:1)){
-   const opts = neighbours(r.id).filter(o=>!atWar(r.id,o) && !truce(r.id,o) && !(o===S.player && (S.allies[r.id] || napActive(r.id) || (r.rel||0)>=40 || Math.random()<(r.rel||0)/80)) && strength(o) < strength(r.id)*(o===S.player?0.85:0.95)).sort((a,b)=>strength(a)-strength(b));
-   if(opts.length){ const t = Math.random()<0.6 ? opts[0] : pick(opts); setWar(r.id,t);
-    if(t===S.player){ r.rel=clamp((r.rel||0)-20,-100,100); summary.push(`<b>${r.name} has declared war upon us!</b>`); log(`${r.name} declares war upon us!`, true); callAllies(r.id, summary); }
-    else { if(S.allies[t] && !atWar(S.player,r.id)) S.events.push({kind:"allyCall", ally:t, foe:r.id}); log(`${r.name} declares war on ${S.realms[t].name}.`); if(told(r.id,t)) news.push(`${r.name} declares war on ${S.realms[t].name}.`); } }
-  }
+  aiDeclare(r,summary,news,winter);
  }
+ aiDiplomacy(summary,news); warSeason(summary,news); if(!S.over&&!owned(S.player).length) gameOver(`The last town of ${pr().name} is lost, and with it the crown of House ${S.dynasty}.`); if(S.over){ save(); render(); return; }
  news.push(...ABROAD.splice(0));
  if(news.length) summary.push(`<b>Abroad:</b> ${news.slice(0,5).join(" ")}${news.length>5?` And ${news.length-5} more in the Chronicle.`:""}`);
  const endedLabel = when();
@@ -2930,7 +2825,7 @@ function endSeason(){
  resolveExpeditions(summary); resolveDiplomats(summary); resolveSpies(summary); resolvePlot(summary); courtSeasonOfficers(summary);
  for(const r of Object.values(S.realms)) if(r.rel||r.feel){ r.rel ??= 0; if(S.allies[r.id] && r.rel<50) r.rel++; else if(r.id!==S.player) r.rel += Math.sign((r.feel||0)-r.rel); }
  if(!winter && Math.random()<0.3) S.events.push({kind:pick(["plague","harvest","envoy"])});
- S.ap = apMax(); S.marches = maxMarches();
+ S.ap = apMax(); S.marches = maxMarches(); for(const a of armies()) a.mv=armyMoves(a.rid); marchOn();
  if(S.year>=1950 && !S.over) gameOver(`The year 1950 dawns, and the chroniclers close their book on House ${S.dynasty}.`);
  S.popDelta = economy(S.player).people - popBefore;
  const notable = summary.length>0;
@@ -2980,7 +2875,7 @@ function render(){
  $("ap").innerHTML = Array.from({length:apMax()},(_,i)=>`<i class="${i<S.ap?"":"used"}"></i>`).join("");
  $("mar").innerHTML = Array.from({length:maxMarches()},(_,i)=>`<i class="${i<S.marches?"":"used"}"></i>`).join("");
  $("endyear").disabled = S.over;
- renderCells(); renderAllyBorders(); renderDistricts(); renderRoutes(); renderDevs(); renderPlaces(); renderRealmLabels(); renderLegend(); renderNotches(); renderPanel(); renderCard(); renderCity();
+ renderCells(); renderAllyBorders(); renderDistricts(); renderRoutes(); renderDevs(); renderPlaces(); renderArmies(); paintReach(); renderRealmLabels(); renderLegend(); renderNotches(); renderPanel(); renderCard(); renderCity();
 }
 const DEVICON = {
  farm:`<circle r="5" fill="#3a2a10" stroke="#e2c46a" stroke-width=".8"/><path d="M-2.6 2.6V-1.2M0 2.6V-2.4M2.6 2.6V-1.2" stroke="#f1d27a" stroke-width=".9"/><ellipse cx="-2.6" cy="-1.8" rx=".8" ry="1.3" fill="#f1d27a"/><ellipse cx="0" cy="-3" rx=".8" ry="1.3" fill="#f1d27a"/><ellipse cx="2.6" cy="-1.8" rx=".8" ry="1.3" fill="#f1d27a"/>`,
@@ -3066,6 +2961,7 @@ const ICON = {
  cities:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34 V20 h4 v-3 h2 v3 h3 V12 l4-5 4 5 v8 h3 v-3 h2 v3 h3 v-6 h2 v-2 h2 v2 h2 V34Z" fill="#d8c08a" stroke="#2a1808" stroke-width="1.3" stroke-linejoin="round"/><path d="M17 7 V3 l4 1.5 -4 1.5" fill="#a3302a" stroke="#2a1808" stroke-width=".8"/><path d="M15 34 v-6 a2 2 0 0 1 4 0 v6 M7 25 h2 M30 22 h2 M24 26 h2" stroke="#2a1808" stroke-width="1.1" fill="none"/></svg>`,
  social:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20 L9 9 M20 20 L32 10 M20 20 L8 30 M20 20 L31 31 M9 9 L32 10 M8 30 L31 31" stroke="#3a240e" stroke-width="1.5" fill="none"/><circle cx="20" cy="20" r="5.5" fill="#d9a83a" stroke="#2a1808" stroke-width="1.2"/><circle cx="9" cy="9" r="4" fill="#ead6a6" stroke="#2a1808" stroke-width="1.1"/><circle cx="32" cy="10" r="4" fill="#c9414a" stroke="#2a1808" stroke-width="1.1"/><circle cx="8" cy="30" r="4" fill="#5a8a4a" stroke="#2a1808" stroke-width="1.1"/><circle cx="31" cy="31" r="4" fill="#4a6a9a" stroke="#2a1808" stroke-width="1.1"/></svg>`,
  nations:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="#5f8fb0" stroke="#2a1808" stroke-width="1.3"/><path d="M11 13 q4 -2 6 2 t5 4 q-1 5 -5 4 t-4 4 M24 9 q5 3 3 7 t4 7" fill="#7aa35a" stroke="#2a1808" stroke-width=".9"/><path d="M6 20 h28 M20 6 q-8 14 0 28 M20 6 q8 14 0 28" fill="none" stroke="#2a1808" stroke-width=".7" opacity=".5"/><path d="M27 29 l5 6 M13 29 l-5 6" stroke="#3a240e" stroke-width="2.4" stroke-linecap="round"/><path d="M24 30 h11 M5 30 h11" stroke="#c99a3f" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+ armies:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 36V4" stroke="#5a3b18" stroke-width="2.600"/><path d="M9 5H33L27 12L33 19H9Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.200"/><path d="M15 36Q15 25 21 25T27 36Z" fill="#8c949c" stroke="#2a1808" stroke-width="1.200"/><circle cx="21" cy="21.500" r="4" fill="#8c949c" stroke="#2a1808" stroke-width="1.200"/><path d="M27 36Q27 28 31 28T35 36Z" fill="#a9b0b6" stroke="#2a1808"/><circle cx="31" cy="25.500" r="3" fill="#a9b0b6" stroke="#2a1808"/></svg>`,
  palace:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 35V15H10V19H15V11H25V19H30V15H35V35Z" fill="#c9b48c" stroke="#2a1808" stroke-width="1.400"/><path d="M13 11L20 4L27 11Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.200"/><path d="M4 15L7.500 9L11 15ZM29 15L32.500 9L36 15Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.200"/><path d="M16.500 35V28A3.500 3.500 0 0 1 23.500 28V35Z" fill="#4a2c12" stroke="#2a1808"/><path d="M18 15h4v5h-4ZM8 22h4v5H8ZM28 22h4v5h-4Z" fill="#ffd76a" stroke="#2a1808" stroke-width=".8"/></svg>`,
  people:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 35 Q5 24 14 23 Q23 24 24 35Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.2"/><circle cx="14" cy="15" r="6" fill="#e8c09a" stroke="#2a1808" stroke-width="1.2"/><path d="M18 36 Q19 25 27 24 Q36 25 37 36Z" fill="#2d4f9e" stroke="#2a1808" stroke-width="1.2"/><circle cx="27" cy="16" r="6" fill="#d9a77e" stroke="#2a1808" stroke-width="1.2"/><path d="M21 15 Q22 8 28 9 Q34 10 33 17 Q30 12 21 15Z" fill="#4a2c17"/><path d="M8 13 L8 7 L11 9.5 L14 5.5 L17 9.5 L20 7 L20 13Z" fill="#e2b93b" stroke="#2a1808" stroke-width=".9"/></svg>`,
  inventions:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="10" fill="#f6e49a" stroke="#2a1808" stroke-width="1.4"/><rect x="15" y="26" width="10" height="7" rx="1" fill="#8a8a8a" stroke="#2a1808" stroke-width="1.1"/><path d="M16 18 Q20 9 24 18" fill="none" stroke="#c46a1a" stroke-width="1.6"/><path d="M6 8 l3 3 M34 8 l-3 3 M4 18 h4 M36 18 h-4" stroke="#b8892d" stroke-width="1.5"/></svg>`,
@@ -3073,8 +2969,8 @@ const ICON = {
  empty:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="rivet" cx="20" cy="20" r="3.2" fill="#7a5c34"/><path d="M20 12v3M20 25v3M12 20h3M25 20h3" stroke="#7a5c34" stroke-width="1" opacity=".45"/></svg>`
 };
 const NOTCHES = [
- {k:"explore", label:"Explore"}, {k:"war", label:"War"}, {k:"romance", label:"Romance"}, {k:"knights", label:"Knights"}, {k:"family", label:"Family tree"}, {k:"treasury", label:"Treasury"},
- {k:"districts", label:"Districts"}, {k:"cities", label:"Cities"}, {k:"social", label:"Social web"}, {k:"nations", label:"International relations"}, {k:"court", label:"Royal court"}, {k:"inventions", label:"Inventions"}, {k:"palace", label:"The palace"}, {k:"people", label:"Characters"}, null,
+ {k:"explore", label:"Explore"}, {k:"war", label:"War"}, {k:"armies", label:"Armies"}, {k:"romance", label:"Romance"}, {k:"knights", label:"Knights"}, {k:"family", label:"Family tree"}, {k:"treasury", label:"Treasury"},
+ {k:"districts", label:"Districts"}, {k:"cities", label:"Cities"}, {k:"social", label:"Social web"}, {k:"nations", label:"International relations"}, {k:"court", label:"Royal court"}, {k:"inventions", label:"Inventions"}, {k:"palace", label:"The palace"}, {k:"people", label:"Characters"},
  {k:"chronicle", label:"Chronicle"}
 ];
 function renderNotches(){
@@ -3109,26 +3005,8 @@ function renderPanel(){
     h += btn(`Send a diplomat to ${r.name}`, away?"A diplomat is on the way":`${rulerOf(r.id)} · relations ${relName(r)}`, ()=>actDiplomat(r.id), !ap||away||S.gold<DIPLOMAT_COST); } }
   h += `<h4>The map</h4><p class="note">Click one of our cities to walk its streets, or a foreign town to assault it. Click a land tile to claim wild land or, in wartime, occupy enemy land using marches.</p>`;
  }
- if(page==="war"){
-  { const A=armyOf(S.player); h += `<h2>War Council</h2><div class="row"><span>Our militants</span><span>${A.troops.toLocaleString()} of ${A.max.toLocaleString()} who could serve</span></div><div class="row"><span>Fighting quality</span><span>×${A.quality.toFixed(2)} · strength ${A.strength.toLocaleString()}</span></div>`; }
-  h += `<p class="note">Declare war, then march into bordering enemy lands (outlined red) to give battle. Enemy trade routes show as red dashes: occupying land they cross cuts them off from their capital, so their cut-off towns pay no taxes, send few soldiers, defend weakly and may starve. Then assault towns ringed in red with deeds. Land taken is only occupied until the war is settled: the peace treaty decides who keeps what. A kingdom down to its last city fights hardest for it and surrenders when it falls, unless we have overrun it: if nothing is left to it but its capital, or we have a war score of 60 or more and hold as much of its land as it still holds, taking the last city conquers the kingdom.</p>`;
-  const NB = neighbours(S.player);
-  const others = Object.values(S.realms).filter(o=>o.alive && o.id!==S.player && known(o.id)).sort((a,b)=>owned(b.id).length-owned(a.id).length);
-  if(!others.length) h += `<p class="note">Your scouts have found no other realm yet.</p>`;
-  for(const o of others){
-   const w=atWar(S.player,o.id), t=truce(S.player,o.id), nb=NB.includes(o.id);
-   const st = w?"<b style='color:#8a1f1f'>AT WAR</b>":S.allies[o.id]?"<b style='color:#2f5a1a'>Ally</b>":t?`Truce until ${S.realms[S.player].truce[o.id]}`:"At peace";
-   h += `<div class="person"><b style="color:${o.color}">●</b> <b>${o.name}</b> <span class="meta">· ${powerName(o)} · ${owned(o.id).length} towns, ${tileCount(o.id)} lands · ${st}${nb?"":" · out of reach"}</span><div class="meta">${rulerOf(o.id)} · about ${armyOf(o.id).troops.toLocaleString()} militants</div>`;
-   if(o.atWar.length) h += `<div class="meta">Fighting: ${o.atWar.map(x=>S.realms[x].name).join(", ")}</div>`;
-   h += `</div>`;
-   if(w && owned(o.id).length===1){ const oc=occupiedBy(S.player,o.id).length, rem=tileCount(o.id), sc=warScore(S.player,o.id); h += `<div class="meta">${canAnnex(S.player,o.id)?`<b style="color:#2f5a1a">If their last city falls, ${o.name} is conquered.</b>`:`Down to its last city: storming it forces a surrender. To conquer ${o.name} outright, take every land around its capital, or win a war score of ${ANNEX_SCORE} (now ${sc}) while holding at least as much of its land as it still holds (we hold ${oc}, it holds ${rem}).`}</div>`; }
-   if(w && cutShareOf(o.id)>0) h += `<div class="meta" style="color:#2f5a1a">Their trade routes are severed: ${Math.round(cutShareOf(o.id)*100)}% of their people are cut off from their capital.</div>`;
-   h += `<div class="meta">Relations: ${relName(o)}${w?` · war score ${warScore(S.player,o.id)>0?"+":""}${warScore(S.player,o.id)} · we occupy ${occupiedBy(S.player,o.id).length} of their lands, they occupy ${occupiedBy(o.id,S.player).length} of ours`:""}</div>`;
-   if(w) h += btn(`Offer terms of peace to ${o.name}`, "Choose the terms · 1 deed", ()=>actPeace(o.id), !ap);
-   else if(S.allies[o.id]) h += `<p class="note">Our ally${(S.treaties||{})[o.id]?.alliance?" by treaty":" by marriage"}: ${kinWith(o.id)?"we share blood, and ":""}they may take up arms when we are attacked, and will call on us in turn.</p>`;
-   else if(!t && nb) h += btn(`Declare war on ${o.name}`, `1 deed · their ruler will not forget it${napActive(o.id)?" · breaks our pact":""}`, ()=>actDeclare(o.id), !ap, true);
-  }
- }
+ if(page==="war") h += renderWar();
+ if(page==="armies") h += renderArmiesPage();
  if(page==="romance"){
   h += renderRomance();
  }
@@ -3178,11 +3056,12 @@ function renderCard(){
     h += btn("Set sail", `1 deed · ${sea} season${sea>1?"s":""} at sea · 8% risk of loss`, ()=>actSendColony(i, ($("colname")?.value||"").trim()||sug), !canAct());
     h += btn("Choose another shore", "", ()=>{ selected=null; render(); }); }
    c.innerHTML=h; c.style.display="block"; return; } }
+ if(armyById(ARMY)){ c.innerHTML=armyCard(armyById(ARMY)); c.style.display="block"; return; }
  if(selected && String(selected).startsWith("fog:")){ const i=+selected.slice(4), ap=canAct(), pl=planExplore(i);
   const ow=S.tiles[i], adj=tileAdj(S.player,i), mv=S.marches>0&&!S.over;
   let h = `<button class="x" aria-label="Close">×</button><h3>${ow?"Lands of "+S.realms[ow].name:"Unclaimed wilds"}</h3><div class="sub">${ow?`<b style="color:${S.realms[ow].color}">●</b> `:""}Unexplored</div><p class="note">Nobody at court knows what has been built here. Explorers will chart about a fifth of this unexplored region.</p>`;
   if(!ow) h += btn("Claim this land", adj?"1 march · 10 gold":"Must border our lands", ()=>actClaim(i), !mv||!adj||S.gold<10);
-  else if(ow!==S.player && atWar(S.player,ow)) h += btn("March in and give battle", adj?"1 march":"Must border lands we hold", ()=>actOccupy(i), !mv||!adj, true);
+  else if(ow!==S.player && atWar(S.player,ow)) h += sendArmyBtn(i);
   if(!pl.ok) h += `<p class="note"><b>${pl.why}</b></p>`;
   else h += btn(pl.sea?`Send a ship from ${pl.port.name}`:"Send scouts overland", pl.sea?`${pl.cost} gold · ${pl.seasons} seasons: sail out, map the coast, sail home · back by ${when(turn()+pl.seasons)}`:`${pl.cost} gold · reports by the end of this season`, ()=>actExplore(i), !ap||S.gold<pl.cost);
   c.innerHTML=h; c.style.display="block"; return; }
@@ -3231,8 +3110,8 @@ function renderCard(){
    }
   }
   else if(atWar(S.player,o)){ const nr=liveRoutes(o).filter(([a,b])=>a===i||b===i).length; if(nr) h += `<p class="note">${S.realms[o].name}'s trade route runs through here (red dashes). Taking this land cuts it.</p>`;
-   h += btn("Occupy this land", adj?"1 march":"Must border lands we hold", ()=>actOccupy(i), !ap||!adj, true); }
-  else h += `<p class="note">We are at peace with ${S.realms[o].name}.</p>`;
+   h += foeHere(i)+sendArmyBtn(i); }
+  else h += foeHere(i)+`<p class="note">We are at peace with ${S.realms[o].name}.</p>`;
   c.innerHTML=h; c.style.display="block"; return; }
  const p=S.places.find(x=>x.id===selected);
  if(!p){ c.style.display="none"; return; }
@@ -3244,8 +3123,7 @@ function renderCard(){
  if(mine){
   h += btn("Walk the streets", "Build, develop and fortify in the city", ()=>{ selected=null; openCity(p.id); render(); });
  } else if(atWar(S.player,p.owner)){
-  const rch=reachable(S.player,p);
-  h += btn("Assault the town", rch?"1 deed":"Out of reach: too far from our lands or ports", ()=>actAttack(p), !ap||!rch, true);
+  h += `<div class="row"><span>Garrison</span><span>${S.seen[p.tile]?`about ${Math.round(garrison(p)/10)*10}`:"unknown"}</span></div>`+foeHere(p.tile)+sendArmyBtn(p.tile);
  } else h += `<p class="note">We are at peace with ${o.name}. Declare war from the War page (crossed swords).</p>`;
  c.innerHTML = h; c.style.display="block";
 }
@@ -3317,6 +3195,7 @@ function buildMap(){
   <path id="routes" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"/>
  <g id="devs"></g>
  <g id="places"></g>
+ <g id="armies"></g>
  <g id="rlabels" pointer-events="none"></g>
  <rect x="-500" y="-500" width="2000" height="1800" fill="url(#vig)" pointer-events="none"/>`;
  CELLEL=[]; LODK=-1;
@@ -3354,7 +3233,7 @@ function applyLive(){
  svg.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;
 }
 function setVBsoon(delay=170){ applyLive(); clearTimeout(commitT); if(delay>=0) commitT=setTimeout(setVB, delay); }
-function setVB(){ clearTimeout(commitT); setLOD(); vbC={...vb}; $("map").classList.toggle("far", vb.w>FAR_W); $("map").style.transform=""; $("map").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k=PS(); for(const g of document.querySelectorAll("#places .place, #devs .dv")) g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${k})`); $("dlabels")?.setAttribute("font-size", (8*k).toFixed(2)); }
+function setVB(){ clearTimeout(commitT); setLOD(); vbC={...vb}; $("map").classList.toggle("far", vb.w>FAR_W); $("map").style.transform=""; $("map").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k=PS(); for(const g of document.querySelectorAll("#places .place, #devs .dv, #armies .army")) g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${k})`); $("dlabels")?.setAttribute("font-size", (8*k).toFixed(2)); }
 function aspect(){ const r=$("map").getBoundingClientRect(); return (r.width>10&&r.height>10)? r.width/r.height : 1.25; }
 const maxW = () => Math.max(1000, MAP_H*aspect());
 function clampBox(b){ if(b.w>=1300) b.x=(1000-b.w)/2; else b.x=clamp(b.x,-150,1150-b.w); if(b.h>=MAP_H+200) b.y=(MAP_H-b.h)/2; else b.y=clamp(b.y,-100,MAP_H+100-b.h); return b; }
@@ -3393,7 +3272,10 @@ function bindMap(){
   const dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy)); if(moved>4){ svg.classList.add("drag"); vb.x=drag.vx-dx*s; vb.y=drag.vy-dy*s; clampVB(); setVBsoon(-1); } });
  window.addEventListener("pointerup", e=>{ if(drag && moved>4) setVB(); if(drag && moved<=4){ const g=e.target.closest&&e.target.closest(".place"); const cl=e.target.closest&&e.target.closest(".cell"); const mineTown = id => { const q=S.places.find(x=>x.id===id); return q && q.owner===S.player; };
  const rtile = g ? S.places.find(x=>x.id===g.dataset.id)?.tile : cl ? +cl.dataset.i : null;
- if(DEDIT && rtile!=null && S.tiles[rtile]===S.player){ actDistrictTile(rtile); }
+ const ga=e.target.closest&&e.target.closest(".army"), A0=armyById(ARMY);
+ if(ga && !DEDIT && !ROUTE && !COLONY_PICK){ const x=armyById(ga.dataset.aid); if(x.rid===S.player) pickArmy(x.id); else if(A0) orderArmy(A0,x.tile); else { selected="tile:"+x.tile; render(); } }
+ else if(A0 && rtile!=null && !DEDIT && !ROUTE && !COLONY_PICK){ orderArmy(A0,rtile); }
+ else if(DEDIT && rtile!=null && S.tiles[rtile]===S.player){ actDistrictTile(rtile); }
  else if(ROUTE && rtile!=null && routeOK(S.player,rtile)){ actLayRoute(rtile); }
  else if(g){ if(mineTown(g.dataset.id)){ selected=null; openCity(g.dataset.id); render(); } else { selected=g.dataset.id; render(); } } else if(cl){ const ci=+cl.dataset.i; if(COLONY_PICK && colonyTarget(ci)) selected="col:"+ci; else if(fogged(ci)) selected="fog:"+ci; else if(TOWNAT.has(ci)){ const id=S.places[TOWNAT.get(ci)].id; if(mineTown(id)){ selected=null; openCity(id); } else selected=id; } else selected="tile:"+ci; render(); } } drag=null; svg.classList.remove("drag"); });
  { /* the eye cycles: everything shown → icons hidden → icons and all writing hidden (borders and colours only) */
@@ -3616,16 +3498,16 @@ function ensureCast(){
  atCourt().forEach(p=>{ flesh(p); if(age(p)<18&&p.tr.some(t=>GROWN.includes(t))) p.tr=p.tr.filter(t=>!GROWN.includes(t)); });
 }
 function family(){ const r=ruler(), B=[...bloodOf(r)].map(person).filter(p=>living(p)&&p!==r&&!p.foreign); return [...new Set([...B, ...[r,...B].flatMap(p=>p.spouses.map(person)).filter(p=>living(p)&&p!==r&&!p.left)])]; }
-function atCourt(){ const L=new Set(); const add=p=>{ if(living(p) && p.id!==S.rulerId && !p.gone && !p.exiled) L.add(p); };
+function atCourt(){ const L=new Set(); const add=p=>{ if(living(p) && p.id!==S.rulerId && !p.gone && !p.exiled && !p.captive) L.add(p); };
  family().forEach(add); for(const k in OFFICES) add(officer(k)); for(const d of S.districts||[]) add(person(d.duke)); for(const k of S.knights) if(k) add(person(k.pid)); (S.courtiers||[]).forEach(i=>add(person(i))); (S.prison||[]).forEach(i=>add(person(i))); bondsOf(ruler()).forEach(b=>add(other(b,ruler())));
- for(const p of [...L]) if(realmOfRuler(p)) L.delete(p); return [...L]; }
+ for(const p of [...L]) if(realmOfRuler(p)&&!jailed(p)) L.delete(p); return [...L]; }
 const adultsAtCourt = () => atCourt().filter(p=>age(p)>=16 && !jailed(p));
 const foreignPeople = () => Object.values(S.realms).filter(r=>r.alive&&r.id!==S.player&&known(r.id)).flatMap(r=>[foreignRuler(r.id),foreignHeir(r.id)]).filter(Boolean);
 function rolesOf(p){ const L=[], r=ruler(); if(p===r) return [`${rulerTitle()} of ${pr().name}`]; const R0=realmOfRuler(p);
  if(R0) L.push(`${p.gender==="f"?"Queen":"King"} of ${R0.name}`); else if(p.foreign && p.realm && S.realms[p.realm]?.alive && !p.spouses.some(x=>person(x)?.house===S.dynasty)) L.push(foreignHeir(p.realm)===p?`heir to ${S.realms[p.realm].name}`:`of the house of ${S.realms[p.realm].name}`);
  if(p.id===S.spouseId) L.push(p.gender==="f"?"queen consort":"consort"); else { const k=relLabel(p); if(k && k!=="kin") L.push(k); }
  if(p.bastard) L.push(p.legit?"legitimised":"bastard"); const o=officeOf(p); if(o) L.push(OFFICES[o].name.toLowerCase()); const d=dukeOf(p); if(d) L.push(`${dukeTitle(p).toLowerCase()} of ${d.name}`); if(knightOf(p)) L.push("knight");
- if(p.jail) L.push("prisoner"); if(p.hostage) L.push("hostage"); if(p.exiled) L.push("exile"); if(!L.length) L.push(p.noble||p.origin==="noble"?"courtier":"noble"); return L; }
+ if(p.jail) L.push("prisoner"); if(p.hostage) L.push("hostage"); if(p.captive) L.push(p.captive.hostage?`hostage in ${S.realms[p.captive.by]?.name}`:`prisoner of ${S.realms[p.captive.by]?.name}`); if(p.exiled) L.push("exile"); if(!L.length) L.push(p.noble||p.origin==="noble"?"courtier":"noble"); return L; }
 const figRole = p => p.id===S.rulerId||realmOfRuler(p)?"monarch":p.id===S.spouseId?"consort":officeOf(p)||(heir()===p?"heir":dukeOf(p)?"duke":knightOf(p)||p.knight?"knight":"court");
 const fullName = p => { const R0=realmOfRuler(p); return R0?rulerOf(R0.id):`${p.name}${p.knight?"":` ${p.house===S.dynasty?"of House ":""}${p.house}`}`; };
 function whisper(t){ (S.whispers ||= []).unshift({at:turn(),t}); if(S.whispers.length>40) S.whispers.length=40; }
@@ -3733,10 +3615,10 @@ function interBtn(k,p){ const I=INTER[k], g=typeof I.gold==="function"?I.gold(p)
 
 /* ---------- the longer dealings ---------- */
 const skillFor = (p,k) => p ? sk(p, SKILL_FOR[k]||"dip") : 0;
-function dies(p, how){ if(!living(p)) return; if(p.id===S.rulerId) return; p.died=S.year; p.jail=null; S.prison=(S.prison||[]).filter(x=>x!==p.id); const k=S.knights.findIndex(x=>x&&x.pid===p.id); if(k>=0) S.knights[k]=null; for(const o in S.court||{}) if(S.court[o]===p.id) S.court[o]=null; for(const d of S.districts||[]) if(d.duke===p.id) d.duke=null; if(p.id===S.spouseId){ S.spouseId=null; S.spouseAff=0; }
- log(`${p.name}, ${rolesOf(p)[0]}, ${how}, aged ${age(p)}.`, true); for(const b of bondsOfAny(p)) { const q=other(b,p); if(living(q)&&q.id!==S.rulerId&&["friend","lover"].includes(b.k)&&Math.random()<0.4) gainTrait(flesh(q),"gloomy"); } }
+function dies(p, how){ if(!living(p)) return; if(p.id===S.rulerId) return; const RR=realmOfRuler(p); p.died=S.year; p.jail=null; S.prison=(S.prison||[]).filter(x=>x!==p.id); const k=S.knights.findIndex(x=>x&&x.pid===p.id); if(k>=0) S.knights[k]=null; for(const o in S.court||{}) if(S.court[o]===p.id) S.court[o]=null; for(const d of S.districts||[]) if(d.duke===p.id) d.duke=null; if(p.id===S.spouseId){ S.spouseId=null; S.spouseAff=0; }
+ log(`${p.name}, ${rolesOf(p)[0]}, ${how}, aged ${age(p)}.`, true); for(const b of bondsOfAny(p)) { const q=other(b,p); if(living(q)&&q.id!==S.rulerId&&["friend","lover"].includes(b.k)&&Math.random()<0.4) gainTrait(flesh(q),"gloomy"); }  if(RR){ if(p.ruled) p.ruled[1]=S.year; aiRulerDies(RR,[],how); } }
 const bondsOfAny = p => (S.bonds||[]).filter(b=>b.a===p.id||b.b===p.id);
-function release(p){ p.jail=null; S.prison=(S.prison||[]).filter(x=>x!==p.id); if(p.foreign&&!p.hostage) p.gone=true; else if(!family().includes(p) && !(S.courtiers||[]).includes(p.id)) S.courtiers.push(p.id); }
+function release(p){ p.jail=null; S.prison=(S.prison||[]).filter(x=>x!==p.id); if(realmOfRuler(p)){ p.gone=false; return; } if(p.foreign&&!p.hostage) p.gone=true; else if(!family().includes(p) && !(S.courtiers||[]).includes(p.id)) S.courtiers.push(p.id); }
 function strip(p){ const D=dukeOf(p); if(D) D.duke=null; const o=officeOf(p); if(o) S.court[o]=null; const k=S.knights.findIndex(x=>x&&x.pid===p.id); if(k>=0) S.knights[k]=null; }
 function imprison(p, why){ strip(p); p.jail={t:turn(),why}; if(!S.prison.includes(p.id)) S.prison.push(p.id); }
 function banish(p){ strip(p); release(p); p.exiled=S.year; p.gone=true; S.courtiers=S.courtiers.filter(x=>x!==p.id); for(const x of S.schemes) x.mem=x.mem.filter(y=>y!==p.id); S.schemes=S.schemes.filter(x=>x.by!==p.id); if(p.house===S.dynasty) (S.disinherited ||= {})[p.id]=S.year; const host=pick(Object.values(S.realms).filter(r=>r.alive&&r.id!==S.player&&known(r.id)&&(r.rel||0)<20)); if(host){ p.host=host.id; whisper(`${p.name} has found shelter at the court of ${host.name}.`); } log(`${p.name} is banished.`, true); }
@@ -4284,10 +4166,308 @@ function personHere(p){ const G=Object.keys(GROUPS), v=opinion(p); let h=`<div c
 function palaceSeason(summary){ S.palace ||= {}; const r=ruler(); if(palaceLvl("throne")>=3) S.renown=clamp(S.renown+0.6,-100,100); if(palaceLvl("gardens")>=3&&S.season===0) bump(3); S.tyr=clamp((S.tyr||0)-0.3*palaceLvl("chapel"),0,100); if(palaceLvl("bed")>=1&&S.spouseId) S.spouseAff=clamp(S.spouseAff+0.6,0,100); if(palaceLvl("bed")>=2&&(r.hurt||0)>turn()) r.hurt--;
  if(S.loan&&turn()>S.loan.due){ const L=S.loan; if(S.gold>=L.owe){ S.gold-=L.owe; S.loan=null; summary.push(`The bankers have taken their ${L.owe} gold.`); } else { L.owe=Math.round(L.owe*1.15); L.due=turn()+2; bump(-8); summary.push(`<b>We could not repay the bankers.</b> The debt grows to ${L.owe} gold and all Europe hears of it (−8 renown).`); } } }
 
+/* ===== src/parts/30-war.js ===== */
+/* =====================================================================
+   WAR. Armies are bodies of men with a commander, standing on the map. They walk from land to land, live off
+   what reaches them, fight what they meet, and sit down in front of walls. The same rules bind every kingdom.
+   S.armies = [{id, rid, tile, men, cmd, mor, mv, merc?, q?, name, siege?:{prog,mode,t}, dest?}]
+   ===================================================================== */
+const W_TERR = {p:1,c:1,f:1.15,m:1.35,a:1.2,s:1.25}, W_COST = {m:2,a:2,s:2}, MEN_PER_SHIP = 150;
+const armies = () => (S.armies ||= []);
+const armiesOf = rid => armies().filter(a=>a.rid===rid);
+const armyById = id => armies().find(a=>a.id===+id);
+const armiesAt = i => armies().filter(a=>a.tile===i);
+const exh = rid => (S.exh ||= {})[rid]||0;
+const addExh = (rid,v) => { (S.exh ||= {})[rid]=clamp(exh(rid)+v,0,100); };
+const alliesOf = rid => rid===S.player ? Object.keys(S.allies||{}).filter(x=>S.realms[x]?.alive) : [...Object.keys(S.realms[rid]?.allies||{}), ...(S.allies?.[rid]?[S.player]:[])].filter(x=>S.realms[x]?.alive);
+const vassalsOf = rid => Object.values(S.realms).filter(r=>r.alive&&r.vassal===rid).map(r=>r.id);
+const friendly = (a,b) => a===b || alliesOf(a).includes(b) || S.realms[a]?.vassal===b || S.realms[b]?.vassal===a;
+const armyMoves = rid => (S.season===3?3:5) + (rid===S.player?(hasInv("railway")?1:0)+(hasInv("automobile")?1:0)+(planOn("march")?1:0):0);
+let RQ={};
+function realmArmy(rid){ const k=turn()+"|"+rid; if(rid!==S.player&&RQ[k]) return RQ[k]; const A0=armyOf(rid), o={levy:A0.troops, max:A0.max, q:A0.quality*(rid===S.player?palaceMight():(S.realms[rid].might??1)), people:A0.people}; if(rid!==S.player){ if(Object.keys(RQ).length>400) RQ={}; RQ[k]=o; } return o; }
+const fielded = rid => armiesOf(rid).filter(a=>!a.merc).reduce((s,a)=>s+a.men,0);
+const pool = rid => Math.max(0, realmArmy(rid).levy-fielded(rid));
+const cmdOf = a => { const p=person(a.cmd); return living(p)&&!p.jail&&!p.captive?p:null; };
+const upkeep = a => Math.ceil(a.men/100*(a.merc?18:7));
+/* what an army is worth in a fight */
+function eff(a){ const c=cmdOf(a), q=a.merc?(a.q||1.6):realmArmy(a.rid).q; return a.men*q*(0.5+a.mor/160)*(1+0.045*((c?sk(c,"mar"):3)-4))*(a.hungry?0.8:1); }
+const canEnter = (rid,i) => { const o=S.tiles[i]; return !o || o===rid || atWar(rid,o) || friendly(rid,o); };
+const hostileAt = (rid,i) => armiesAt(i).filter(a=>atWar(rid,a.rid));
+const enemyTown = (rid,i) => { const t=TOWNAT.get(i); return t!=null && atWar(rid,S.places[t].owner) ? S.places[t] : null; };
+const stepCost = i => W_COST[TERRAIN[i]]||1;
+/* everywhere an army can walk, with the cost of getting there; armies and hostile towns stop the way */
+function walk(rid, from, max=999, thru=false){ const D=new Map([[from,0]]), P=new Map(); let ring=[[from]]; for(let d=0;d<=max&&d<ring.length;d++){ for(const i of ring[d]||[]){ if(D.get(i)!==d) continue; if(i!==from&&!thru&&(hostileSet.has(rid+"|"+i)||enemyTown(rid,i))) continue; for(const j of NEI[i]){ if(!canEnter(rid,j)) continue; const n=d+stepCost(j); if(n>max) continue; if(!D.has(j)||n<D.get(j)){ D.set(j,n); P.set(j,i); (ring[n] ||= []).push(j); } } } } return {D,P}; }
+let hostileSet=new Set();
+function markHostile(rid){ hostileSet=new Set(armies().filter(a=>atWar(rid,a.rid)).map(a=>rid+"|"+a.tile)); }
+function pathTo(P,from,to){ const L=[]; let i=to; while(i!==from){ L.unshift(i); i=P.get(i); if(i==null) return null; } return L; }
+const nearestOwnTown = (rid,i) => owned(rid).sort((a,b)=>Math.hypot(a.x-CELLC[i][0],a.y-CELLC[i][1])-Math.hypot(b.x-CELLC[i][0],b.y-CELLC[i][1]))[0];
+const warKey = (a,b) => wkey(a,b);
+const goalOf = (a,b) => (S.wars||{})[warKey(a,b)]||null;
+const placeName = i => { const t=TOWNAT.get(i); if(t!=null) return S.places[t].name; const h=S.places[S.homes?.[i]]; return `the ${{p:"plains",f:"forest",m:"hills",c:"shore",a:"marshes",s:"swamps"}[TERRAIN[i]]||"fields"} near ${h?h.name:"the border"}`; };
+const ORD = ["First","Second","Third","Fourth","Fifth","Sixth","Seventh","Eighth","Ninth"];
+function armyName(rid){ const used=armiesOf(rid).map(a=>a.name); return `The ${ORD.find(o=>!used.includes(`The ${o} Army`))||"Last"} Army`; }
+
+/* ---------- raising, paying and disbanding ---------- */
+function raiseArmy(rid, p, men, cmd){ men=Math.round(Math.min(men,pool(rid))); if(men<20) return null; const a={id:S.nextId++, rid, tile:p.tile, men, cmd:cmd||null, mor:70, mv:rid===S.player?armyMoves(rid):armyMoves(rid), name:armyName(rid)}; armies().push(a); return a; }
+function aiGeneral(rid){ const r=S.realms[rid], busy=new Set(armies().map(a=>a.cmd)), ok=p=>living(p)&&!busy.has(p.id)&&!p.jail&&!p.captive&&age(p)>=18&&age(p)<68&&(p.hurt||0)<=turn(); const ru=foreignRuler(rid); if(ok(ru)&&(has(ru,"brave")||sk(ru,"mar")>=7)&&Math.random()<0.45) return ru; const h=foreignHeir(rid); if(ok(h)&&sk(h,"mar")>=6&&Math.random()<0.4) return h; const g=person(r.gen); if(ok(g)) return g; const p=newPerson({name:pick(MALE), gender:"m", born:S.year-RI(24,50), house:pick(HOUSES), origin:rid, realm:rid, foreign:true, general:rid}); flesh(p); p.sk.mar=clamp(RI(4,9),1,10); r.gen=p.id; return p; }
+const ourCommanders = () => { const busy=new Set(armies().map(a=>a.cmd)); return [...new Set([ruler(),...adultsAtCourt()])].filter(p=>age(p)>=16&&!busy.has(p.id)&&(p.hurt||0)<=turn()&&!p.jail&&!p.captive&&!p.hostage&&p.id!==S.spouseId&&(knightOf(p)||dukeOf(p)||p===ruler()||p.house===S.dynasty||sk(p,"mar")>=5)).sort((a,b)=>sk(b,"mar")-sk(a,"mar")); };
+const COMPANIES = ["The Company of the Black Sash","The Grey Lances","The Sons of the Mule","The Free Company of Ostmark","The Broken Oar","The Ravens of Saint Orme","The Long Pikes","The Company of the Hanged Fox"];
+function mercs(){ if(S.mercs?.y!==S.year) S.mercs={y:S.year, L:[0,1,2].map(k=>{ const n=RI(12,45)*10, q=+(R(1.35,2.1)).toFixed(2); return {n:COMPANIES[(S.year*3+k*2+k)%COMPANIES.length], men:n, q, g:Math.round(n*q*0.55)}; })}; return S.mercs.L; }
+function disband(a){ S.armies=armies().filter(x=>x!==a); }
+
+/* ---------- what becomes of commanders ---------- */
+function kingFalls(how){ const sum=[]; succession(sum,how); if(S.over) return; if(DEATH_EVT){ showDeathScreen(DEATH_EVT); DEATH_EVT=null; } }
+function cmdFate(a, won, by, late){ const p=cmdOf(a); if(!p) return null; const x=Math.random()*100, brave=has(p,"brave")?1.4:has(p,"craven")?0.5:1, k=(won?3:10)*brave, c=(won?0:17)*(has(p,"craven")?1.5:1), w=(won?7:13)*brave, mine=a.rid===S.player, R0=S.realms[a.rid];
+ if(x<k){ a.cmd=null; if(p.id===S.rulerId){ late.push(()=>kingFalls("fell in battle")); return {p,k:"killed",t:`${p.name}, the sovereign, was killed`}; } if(realmOfRuler(p)){ aiRulerDies(R0,[], "has fallen in battle"); if(living(p)){ p.died=S.year; } } else if(mine){ dies(p,"fell in battle"); ripple(p,-6,`${p.name} died in your war`,30); } else p.died=S.year; return {p,k:"killed",t:`${p.name} was killed`}; }
+ if(x<k+c){ a.cmd=null; if(by===S.player){ p.jail={t:turn(),why:"taken in battle"}; if(!S.prison.includes(p.id)) S.prison.push(p.id); addScore(S.player,a.rid,realmOfRuler(p)?35:8); } else if(mine){ if(p.id===S.rulerId){ late.push(()=>modal(()=>EVENTS.kingTaken({by}))); return {p,k:"captured",t:`${p.name}, the sovereign, was taken prisoner`}; } strip(p); p.captive={by,t:turn(),g:60+power(p)*10}; addScore(by,S.player,6); S.events.push({kind:"captive",id:p.id}); } else { p.captive={by,t:turn(),g:0}; if(realmOfRuler(p)){ addScore(by,a.rid,35); p.captive=null; } } return {p,k:"captured",t:`${p.name} was captured`}; }
+ if(x<k+c+w){ p.hurt=turn()+RI(2,5); return {p,k:"wounded",t:`${p.name} was wounded`}; }
+ return {p,k:"well",t:`${p.name} came through unhurt`}; }
+
+/* ---------- battle in the field ---------- */
+const TACTICS = {
+ steady:{n:"Advance in good order", d:"no surprises: the commander's skill and the numbers decide", m:()=>1, own:1, foe:1},
+ charge:{n:"Charge at once", d:"best with brave commanders and high spirits · bloody for both sides", m:(a)=>0.94+(has(cmdOf(a),"brave")?0.12:0)+(a.mor-60)/250, own:1.35, foe:1.35},
+ flank:{n:"Come at them from the side", d:"best in woods, hills and marsh, and with a cunning commander · if it fails, it fails badly", m:(a,i)=>0.9+({f:0.14,m:0.12,a:0.08,s:0.08}[TERRAIN[i]]||0)+((cmdOf(a)?sk(cmdOf(a),"int"):3)-5)*0.025, own:1.1, foe:1.2}
+};
+const defPower = (D,i) => D.reduce((s,d)=>s+eff(d),0)*(W_TERR[TERRAIN[i]]||1)*(TOWNAT.has(i)&&S.places[TOWNAT.get(i)].owner===D[0].rid?1.2:1)*(D[0].rid===S.player&&planOn("defend")?1.15:1);
+const attPower = (a,i,tac="steady") => eff(a)*TACTICS[tac].m(a,i)*(a.rid===S.player&&planOn("attack")?1.12:1);
+/* the chance that x·luck beats y·luck, luck running from 0.75 to 1.25 on each side */
+function oddsOf(x,y){ let n=0; for(let i=0;i<20;i++) for(let j=0;j<20;j++) if(x*(0.7625+i*0.025)>y*(0.7625+j*0.025)) n++; return clamp(Math.round(n/4),2,98); }
+function lose(a, share){ const n=Math.min(a.men,Math.round(a.men*share)); a.men-=n; if(!a.merc) killPeople(a.rid,n); return n; }
+function moments(w,l,i,win,tac,A){ const T=TERRAIN[i], c=cmdOf(w), d=cmdOf(l), P=[]; if(c){ if(has(c,"brave")) P.push(`${c.name} rode at the front, and their line broke where ${he(c)} struck it.`); if(has(c,"clever")||sk(c,"int")>=8) P.push(`${c.name} let their centre win. By the time they noticed, both wings were behind them.`); if(sk(c,"mar")>=8) P.push(`${c.name} held back the reserve until the last hour, and then did not hold it back.`); if(has(c,"wrathful")) P.push(`${c.name} would not hear the trumpets call a halt, and no one dared to stop first.`); }
+ if(d){ if(has(d,"craven")) P.push(`${d.name}'s standard was seen going the wrong way, and the rest followed it.`); if(has(d,"proud")) P.push(`${d.name} refused to give ground until there was no one left to refuse with.`); if(sk(d,"mar")<=3) P.push(`${d.name} drew up facing the sun, in mud, below a hill.`); }
+ if(!d) P.push("There was no one to give the losing side an order after noon."); if(T==="m") P.push("The pass was narrow. Numbers counted for less than nerve."); if(T==="f") P.push("Men came out of the trees from three sides at once."); if(T==="a"||T==="s") P.push("Half their horse went into the bog and did not come out."); if(l.mor<45) P.push("Their men had been waiting for a reason to run."); if(l.hungry) P.push("The losers had not eaten for two days."); if(tac==="flank"&&A===w) P.push("The flanking column arrived exactly when it had promised to."); if(tac==="flank"&&A===l) P.push("The flanking column got lost, and arrived to surrender."); if(tac==="charge"&&A===w) P.push("The first charge did it. The second was not needed."); if(S.season===3) P.push("Snow hid the ditch until the front rank was in it."); P.push("A line that had held all morning let go all at once."); return pick(P.slice(0,Math.max(3,P.length-1))); }
+function fieldBattle(a, D, i, tac="steady"){
+ const d=D.slice().sort((x,y)=>y.men-x.men)[0], late=[], T=TACTICS[tac]; const x=attPower(a,i,tac)*R(0.75,1.25), y=defPower(D,i)*R(0.75,1.25), win=x>y, q=Math.min(x,y)/Math.max(x,y,1), am=a.men, dm=D.reduce((s,z)=>s+z.men,0);
+ const res={i, where:placeName(i), terr:terrainOf(i), a:{rid:a.rid,men:am,name:a.name,cmd:cmdOf(a)?.id,merc:a.merc}, d:{rid:d.rid,men:dm,name:d.name,cmd:cmdOf(d)?.id,merc:d.merc}, win, tac, t:turn()};
+ res.moment=moments(win?a:d, win?d:a, i, win, tac, a);
+ const L=0.13+0.2*(1-q), W=0.035+0.075*q; res.ad=lose(a,(win?W:L)*T.own*R(.85,1.15)); res.dd=0; for(const z of D) res.dd+=lose(z,(win?L:W)*T.foe*R(.85,1.15));
+ a.mor=clamp(a.mor+(win?14:-28),5,100); for(const z of D) z.mor=clamp(z.mor+(win?-28:14),5,100);
+ res.fa=cmdFate(a,win,d.rid,late); res.fd=cmdFate(d,!win,a.rid,late);
+ addScore(a.rid,d.rid,(win?1:-1)*clamp(Math.round(5+14*Math.min(1,(win?dm:am)/Math.max(100,realmArmy(win?d.rid:a.rid).levy))),5,20)); for(const s of [a.rid,d.rid]) addExh(s, 35*(s===a.rid?res.ad:res.dd)/Math.max(200,realmArmy(s).max));
+ for(const [z,won] of [[a,win],[d,!win]]){ if(z.rid!==S.player) continue; bump(won?4:-4); const c=res[z===a?"fa":"fd"]?.p; if(living(c)&&c!==ruler()){ if(won){ addOp(c,S.rulerId,8,"victory under your banner",40); const k=knightOf(c); if(k) k.pop=Math.min(10,k.pop+1); } else { const k=knightOf(c); if(k) k.pop=Math.max(1,k.pop-1); } for(const q2 of adultsAtCourt()) if(q2!==c&&(bond(q2,c,"rival")||bond(q2,c,"nemesis"))) addOp(q2,S.rulerId,won?-4:4,won?`glory for ${c.name}`:`the shame of ${c.name}`,16); } for(const p of adultsAtCourt()) if(p.amb==="war"||has(p,"brave")) addOp(p,S.rulerId,won?4:-2,won?"victories":"defeats",20); }
+ for(const [z,won] of [[a,win],[d,!win]]) if(!won&&z.rid!==S.player&&(a.rid===S.player||d.rid===S.player)) addOp(foreignRuler(z.rid)||0,S.rulerId,-5,"beaten by you in the field",40);
+ if(!win) retreat(a); else for(const z of D) retreat(z); res.late=late;
+ const big=`${S.realms[win?a.rid:d.rid].name} defeats ${S.realms[win?d.rid:a.rid].name} at ${res.where}`; if(a.rid===S.player||d.rid===S.player) log(`Battle at ${res.where}: ${win===(a.rid===S.player)?"victory over":"defeat by"} ${S.realms[a.rid===S.player?d.rid:a.rid].name}.${[res.fa,res.fd].filter(f=>f&&["killed","captured"].includes(f.k)).map(f=>" "+f.t+".").join("")}`,true); else if(known(a.rid)&&known(d.rid)&&(am+dm>500||[res.fa,res.fd].some(f=>f?.k==="killed"))) log(big+"."); tidyArmies(); return res; }
+function retreat(a){ a.siege=null; a.dest=null; a.mv=0; if(a.men<25){ disband(a); return; } const seen=new Set([a.tile]); let q=NEI[a.tile].slice(), n=0; while(q.length&&n<140){ n++; const i=q.shift(); if(seen.has(i)) continue; seen.add(i); if(!canEnter(a.rid,i)) continue; if(!hostileAt(a.rid,i).length&&!enemyTown(a.rid,i)&&(S.tiles[i]===a.rid||!S.tiles[i]||friendly(a.rid,S.tiles[i])||n>14)){ a.tile=i; return; } q.push(...NEI[i]); } const t=nearestOwnTown(a.rid,a.tile); if(t&&!hostileAt(a.rid,t.tile).length){ a.tile=t.tile; lose(a,0.15); } else disband(a); }
+function tidyArmies(){ S.armies=armies().filter(a=>S.realms[a.rid]?.alive&&a.men>=15); for(const a of S.armies){ if(!canEnter(a.rid,a.tile)){ const t=nearestOwnTown(a.rid,a.tile); if(t){ a.tile=t.tile; a.siege=null; a.dest=null; } else a.men=0; } if(a.siege&&!enemyTown(a.rid,a.tile)) a.siege=null; if(!a.siege&&enemyTown(a.rid,a.tile)) a.siege={prog:0,mode:"blockade",t:turn()}; } S.armies=S.armies.filter(a=>a.men>=15); if(ARMY!=null&&!armyById(ARMY)) ARMY=null; }
+
+/* ---------- marching ---------- */
+/* one step into a neighbouring land; the caller has already dealt with anyone standing in it */
+function stepInto(a,i){ const o=S.tiles[i]; a.tile=i; a.mv=Math.max(0,a.mv-stepCost(i)); a.siege=null; const t=enemyTown(a.rid,i); if(t){ a.siege={prog:0,mode:"blockade",t:turn()}; a.mv=0; a.dest=null; return "siege"; } if(o&&o!==a.rid&&atWar(a.rid,o)){ seize(i,a.rid); addScore(a.rid,o,2); lose(a,0.006); updateSupply(o); return "taken"; } return "moved"; }
+
+/* ---------- sieges ---------- */
+const garrison = p => Math.round(((p.pop??600)*0.09+45*p.fort+(p.capital?70:0)+(p.bld?.castle?CASTLE[p.bld.castle].def*0.22:0))*(unsupplied(p)?0.7:1)*(owned(p.owner).length===1?1.35:1)*Math.sqrt(p.owner===S.player?1:(S.realms[p.owner].might??1)));
+const walls = p => 1+0.32*p.fort+(p.bld?.castle||0)*0.12+(p.bld?.watchtower?0.12:0);
+const siegeNeed = p => 45+28*p.fort+(p.bld?.castle||0)*10+(p.capital?15:0);
+const townPower = (p,s) => garrison(p)*walls(p)*(1-0.55*Math.min(1,(s?.prog||0)/siegeNeed(p)))*(p.owner===S.player&&planOn("defend")?1.15:1);
+const blockaded = p => !p.port || (p.owner===S.player ? ships(S.player)<1 : ((S.blockade||{})[p.owner]||0)>turn()) || !p.port;
+function siegeStep(a,p){ return Math.round(24*clamp(a.men/Math.max(40,garrison(p)*1.6),0.35,1.5)*(p.port&&!blockaded(p)?0.55:1)*(S.season===3?0.8:1)*(a.merc?0.9:1)); }
+const assaultOdds = (a,p) => oddsOf(attPower(a,p.tile), townPower(p,a.siege));
+function takeTown(att, place, how, sack){ const def=place.owner; const dead=killPeople(def, place.pop*(sack?R(.18,.28):R(.02,.05)), place); S.realms[def].lost[att]=(S.realms[def].lost[att]||0)+1; let out={win:true,place:place.name,def,how,dDead:dead};
+ if(owned(def).length<=1 && canAnnex(att,def)){ const n=tileCount(def)+occupiedBy(att,def).length; addScore(att,def,30); seize(place.tile,att); place.capital=false; for(const k of Object.keys(S.occ||{})) if(S.occ[k]===def) delete S.occ[k]; destroyRealm(def,att); if(S.wscore) delete S.wscore[wkey(att,def)]; Object.assign(out,{annexed:true,lands:n}); }
+ else if(owned(def).length<=1){ addScore(att,def,30); const pay=Math.round(Math.min(300,60+40*(S.realms[def]?.lost?.[att]||1))); out.terms=settleWar(att,def,att,pay,def); out.surrender=true; if(warVassal(att,def)) out.vassal=true; }
+ else { if(place.bld?.castle===undefined||true) place.fort=Math.max(1,place.fort-1); const wasCap=place.capital; place.capital=false; seize(place.tile,att); addScore(att,def,wasCap?30:20); if(wasCap){ const rest=owned(def); if(rest.length) rest.sort((a,b)=>b.dev-a.dev)[0].capital=true; } }
+ addExh(def,8); tidyArmies(); return out; }
+/* a kingdom stripped to its last city and beaten kneels, if the winner is strong enough to keep it */
+function warVassal(att,def){ const D=S.realms[def]; if(!D?.alive||def===S.player||S.realms[att].vassal===def) return false; if(goalOf(att,def)?.goal==="vassal"||Math.random()<0.35){ D.vassal=att; if(S.allies&&att!==S.player) delete S.allies[def]; return true; } return false; }
+function assault(a){ const p=enemyTown(a.rid,a.tile); if(!p) return null; const x=attPower(a,p.tile)*R(.75,1.25), y=townPower(p,a.siege)*R(.75,1.25), win=x>y, q=Math.min(x,y)/Math.max(x,y,1), late=[], am=a.men, g=garrison(p), def=p.owner, res={town:p.name, i:p.tile, where:p.name, terr:"walls", win, a:{rid:a.rid,men:am,name:a.name,cmd:cmdOf(a)?.id,merc:a.merc}, d:{rid:def,men:g,name:`the garrison of ${p.name}`}, tac:"assault"};
+ res.ad=lose(a,win?0.06+0.12*q:0.16+0.14*(1-q)); res.dd=killPeople(def,g*(win?0.5:0.12),p); res.fa=cmdFate(a,win,def,late); res.moment=pick(win?["The gate was mined for nine nights. On the tenth it leaned, and then it lay down.","A baker's boy knew of a drain. By dawn it was full of soldiers.","They took the wall twice. The second time they kept it."]:["The ladders were a yard too short.","Boiling sand came over the wall, and after that nobody would touch a ladder.","The breach was wide enough. It was also full of barrels."]); a.mor=clamp(a.mor+(win?12:-22),5,100); addExh(a.rid,35*res.ad/Math.max(200,realmArmy(a.rid).max)); if(!win){ addScore(a.rid,def,-6); if(a.siege) a.siege.prog=Math.max(0,a.siege.prog-6); } else res.town2=takeTown(a.rid,p,"by storm",a.rid!==S.player&&Math.random()<0.3); res.late=late; if(a.men<15) tidyArmies(); return res; }
+
+/* ---------- the sea ---------- */
+const ships = rid => rid===S.player ? owned(rid).reduce((n,p)=>n+(p.fleet||0),0) : (S.realms[rid].ships ??= Math.round(owned(rid).filter(p=>p.port).length*1.5*(S.realms[rid].might??1)));
+function sink(rid,n){ if(rid!==S.player){ S.realms[rid].ships=Math.max(0,ships(rid)-n); return; } for(const p of owned(rid).sort((a,b)=>(b.fleet||0)-(a.fleet||0))){ const k=Math.min(n,p.fleet||0); p.fleet-=k; n-=k; if(!n) break; } }
+function seaFight(rid,foe,adm){ const A=ships(rid), B=ships(foe), m=adm?sk(adm,"mar"):4, x=A*(1+0.05*(m-4))*R(.7,1.3), y=B*R(.7,1.3)*(S.realms[foe].might??1), win=x>y, q=Math.min(x,y)/Math.max(x,y,1), sa=Math.min(A,Math.round(A*(win?0.1+0.25*q:0.35+0.4*(1-q)))), sb=Math.min(B,Math.max(win?1:0,Math.round(B*(win?0.45+0.4*(1-q):0.1+0.2*q)))); sink(rid,sa); sink(foe,sb); addScore(rid,foe,win?8:-8); return {win,A,B,sa,sb}; }
+
+/* ---------- war, and who is dragged into it ---------- */
+const GOALS = {
+ conquest:{n:"Conquest", d:"take their land and keep it · land costs less at the table · −4 renown, and every crown thinks worse of you", when:()=>true},
+ claim:{n:"Press a claim", d:"put your claimant on their throne: at war score 50 their crown bows to your blood", when:rid=>!!claimantFor(rid), why:"No one of your blood has a claim to their crown"},
+ revenge:{n:"Revenge", d:"for an old wrong · humbling them costs nothing at the table · +4 renown", when:rid=>{ const p=foreignRuler(rid); return !!(bond(p,ruler(),"nemesis")||bond(p,ruler(),"rival")||opinion(ruler(),p)<-20||(S.realms[S.player].lost?.[rid]||0)>0||(S.grudge||{})[rid]); }, why:"They have not wronged you enough"},
+ holy:{n:"Holy war", d:"the pious rejoice (+12) and land costs a little less · other pious rulers approve", when:rid=>{ const p=foreignRuler(rid); return has(p,"cynical")||knownSecrets(p).some(s=>s.k==="heresy")||has(ruler(),"pious"); }, why:"Only against a godless ruler, or by a pious one"},
+ vassal:{n:"Make them kneel", d:"their ruler keeps the crown and pays you a fifth of their income", when:rid=>strength(rid)<strength(S.player)*0.9, why:"They are too strong to be made to kneel"},
+ independence:{n:"Independence", d:"throw off your overlord", when:rid=>pr().vassal===rid, why:"They are not your overlord"}
+};
+function claimantFor(rid){ return Object.values(S.people).filter(p=>living(p)&&(p.house===S.dynasty||p.id===S.rulerId)&&!p.captive&&(p.claims||[]).includes(rid)).sort((a,b)=>a.born-b.born)[0]||(spouse()?.realm===rid&&living(spouse())?spouse():null); }
+/* called after setWar: remembers why, and calls the friends of the attacked */
+function warBegins(att,def,goal,out=[]){ (S.wars ||= {})[warKey(att,def)]={goal,by:att,t:turn()}; for(const v of vassalsOf(att)) if(v!==S.player&&!atWar(v,def)&&v!==def&&Math.random()<(att===S.player?0.45+opinion(foreignRuler(v))/200:0.6)){ setWar(v,def); out.push(`${S.realms[v].name} marches with its overlord.`); }
+ for(const f of alliesOf(def).concat(S.realms[def].vassal&&S.realms[def].vassal!==att?[S.realms[def].vassal]:[])){ if(f===att||atWar(f,att)||f===S.player||friendly(f,att)&&f!==S.realms[def].vassal) continue; if(def===S.player){ const p=foreignRuler(f), o=clamp(45+opinion(p)*0.45+(has(p,"honest")?20:0)-(has(p,"craven")?25:0)-exh(f)*0.4-(strength(att)>strength(f)*2?20:0),5,96); if(luck(o)){ setWar(f,att); addOp(ruler(),p,20,"stood by us in war",60); out.push(`<b>Our ally ${S.realms[f].name} honours the alliance</b> and takes up arms against ${S.realms[att].name}.`); } else { delete S.allies[f]; if(S.treaties?.[f]) S.treaties[f].alliance=false; addOp(ruler(),p,-40,"abandoned us in war",80); (S.grudge ||= {})[f]=turn(); out.push(`<b>${S.realms[f].name} betrays the alliance.</b> ${p.name} sends regrets, and no soldiers.`); log(`${S.realms[f].name} abandons us when we are attacked.`,true); } }
+  else if(luck(55-exh(f)*0.4)){ setWar(f,att); if(known(f)) out.push(`${S.realms[f].name} joins ${S.realms[def].name} against ${S.realms[att].name}.`); } else if(S.realms[f].allies) { delete S.realms[f].allies[def]; delete S.realms[def].allies?.[f]; } }
+ if(S.allies?.[def]&&!atWar(S.player,att)&&att!==S.player&&def!==S.player) S.events.push({kind:"allyCall", ally:def, foe:att}); return out; }
+function declareWar(rid, goal){ if(truce(S.player,rid)||atWar(S.player,rid)||S.allies[rid]||!useAP()) return; const p=foreignRuler(rid), r=S.realms[rid]; r.rel=clamp((r.rel||0)-40-(napActive(rid)?40:0),-100,100); if(napActive(rid)){ treatyOf(rid).nap=0; bump(-8); log(`We break our pact with ${r.name}. Every court takes note.`,true); for(const o of Object.values(S.realms)) if(o.alive&&o.id!==S.player&&o.id!==rid&&known(o.id)) addOp(foreignRuler(o.id),S.rulerId,-10,"breaks pacts",60); } addOp(p,S.rulerId,-35,"you made war on us",60); if((S.treaties||{})[rid]?.routes) S.treaties[rid].routes=false; if(r.vassal===S.player) r.vassal=null;
+ if(goal==="conquest"){ bump(-4); for(const o of neighbours(rid)) if(o!==S.player&&known(o)&&!S.allies[o]) addOp(foreignRuler(o),S.rulerId,-6,"hungry for land",40); } if(goal==="revenge") bump(4); if(goal==="holy"){ for(const q of adultsAtCourt()) if(has(q,"pious")) addOp(q,S.rulerId,12,"a holy war",40); for(const o of Object.values(S.realms)) if(o.alive&&o.id!==S.player&&o.id!==rid&&known(o.id)&&has(foreignRuler(o.id),"pious")) addOp(foreignRuler(o.id),S.rulerId,8,"a holy war",40); } if(goal==="independence") pr().vassal=null;
+ setWar(S.player,rid); const out=warBegins(S.player,rid,goal); log(`War is declared upon ${r.name}: ${GOALS[goal].n.toLowerCase()}.`,true); modal({title:`War with ${r.name}`, body:`<p>The heralds ride at dawn. ${GOALS[goal].n}, they will say, when anyone asks.</p>${out.map(x=>`<p>${x}</p>`).join("")}<p class="note">${armiesOf(S.player).length?"Your armies are waiting for orders on the map.":"You have no army in the field. Raise one on the Armies page."}</p>`, choices:[{label:"To the armies",fn:()=>{ page="armies"; }},{label:"Continue"}]}); after(); }
+
+/* ---------- peace ---------- */
+const landShare = (holder,from) => { const n=occupiedBy(holder,from).length; return n/Math.max(8,n+tileCount(from)); };
+const theirChild = rid => { const p=foreignRuler(rid); return p?.children.map(person).filter(c=>living(c)&&!c.ruledRealm&&!c.hostage&&!c.captive&&single(c)).sort((a,b)=>a.born-b.born)[0]||null; };
+function talksMatch(rid){ const p=foreignRuler(rid), T=(p?.children||[]).map(person).filter(c=>living(c)&&age(c)>=18&&single(c)&&!c.betrothed&&!c.ruledRealm&&!c.captive&&!c.jail), O=[ruler(),...ruler().children.map(person)].filter(c=>living(c)&&age(c)>=18&&single(c)&&!c.betrothed&&!c.captive); for(const t of T) for(const o of O) if(o.gender!==t.gender&&!closeKin(o,t)&&Math.abs(age(o)-age(t))<=20) return [o,t]; return null; }
+const G = (rid,a,b) => goalOf(S.player,rid)?.by===S.player&&goalOf(S.player,rid).goal===a?b:1;
+const DEM = {
+ land:{side:"ask", n:rid=>`Keep the ${occupiedBy(S.player,rid).length} lands we hold`, when:rid=>occupiedBy(S.player,rid).length>0, c:rid=>Math.round((6+85*landShare(S.player,rid))*G(rid,"conquest",0.75)*G(rid,"holy",0.85))},
+ gold1:{side:"ask", n:()=>"150 gold", when:()=>true, c:()=>9},
+ gold2:{side:"ask", n:()=>"400 gold more", when:()=>true, c:()=>24},
+ hostage:{side:"ask", n:rid=>`${theirChild(rid)?.name||"A child"} as a hostage`, d:"lives at your court: their ruler will hardly dare attack you", when:rid=>!!theirChild(rid), c:()=>14},
+ marriage:{side:"ask", n:rid=>{ const m=talksMatch(rid); return m?`${m[1].name} to wed ${m[0].name===ruler().name?"you":m[0].name}`:"A marriage"; }, d:"peace sealed at the altar, and an alliance", when:rid=>!!talksMatch(rid), c:()=>10},
+ humble:{side:"ask", n:rid=>`${foreignRuler(rid)?.name} kneels before your court`, d:"+10 renown · they will never forget it", when:()=>true, c:rid=>Math.round(13*G(rid,"revenge",0))},
+ vassal:{side:"ask", n:()=>"They become your vassal", d:"a fifth of their income every season", when:rid=>!S.realms[rid].vassal||S.realms[rid].vassal!==S.player, c:rid=>Math.round((34+34*clamp(strength(rid)/Math.max(1,strength(S.player)),0.2,1.6))*G(rid,"vassal",0.7))},
+ throne:{side:"ask", n:rid=>`${claimantFor(rid)?.name||"Your claimant"} takes their throne`, d:"they become your blood's kingdom, your ally and vassal", when:rid=>goalOf(S.player,rid)?.goal==="claim"&&!!claimantFor(rid), c:()=>50},
+ cede:{side:"give", n:rid=>`They keep the ${occupiedBy(rid,S.player).length} lands they hold`, when:rid=>occupiedBy(rid,S.player).length>0, c:rid=>-Math.round(8+85*landShare(rid,S.player))},
+ pay1:{side:"give", n:()=>"We pay 100 gold", when:()=>S.gold>=100, c:()=>-8},
+ pay2:{side:"give", n:()=>"We pay 300 gold more", when:()=>S.gold>=400, c:()=>-22},
+ ours:{side:"give", n:()=>`${ourHostage()?.name||"A child"} goes to them as a hostage`, d:"safe, as long as the peace is", when:()=>!!ourHostage(), c:()=>-14},
+ kneel:{side:"give", n:rid=>`We become vassals of ${S.realms[rid].name}`, d:"you keep your crown and pay a fifth of your income", when:()=>!pr().vassal, c:()=>-65}
+};
+const ourHostage = () => ruler().children.map(person).filter(c=>living(c)&&age(c)>=5&&age(c)<30&&!c.captive&&!c.jail&&c.house===S.dynasty&&single(c)).sort((a,b)=>b.born-a.born)[0]||null;
+const heldKing = rid => { const p=foreignRuler(rid); return p?.jail?p:null; };
+function peaceWill(rid, on){ const sc=warScore(S.player,rid), rr=clamp(strength(S.player)/Math.max(1,strength(rid)),0.3,3), p=foreignRuler(rid); let cost=0; for(const k in on) if(on[k]) cost+=DEM[k].c(rid); if(!on.land&&occupiedBy(S.player,rid).length) cost-=6+60*landShare(S.player,rid); if(!on.cede&&occupiedBy(rid,S.player).length) cost+=8+70*landShare(rid,S.player);
+ const will=sc*0.85+exh(rid)*0.32-exh(S.player)*0.12+(rr-1)*9+opinion(p)*0.06+(heldKing(rid)?35:0)+(has(p,"proud")?-6:0)+(has(p,"craven")?8:0)-(S.year-(S.realms[rid].warStart[S.player]||S.year)<1?14:0); return {cost,will,pct:clamp(Math.round(42+(will-cost)*2.3),2,97)}; }
+function payTo(from,to,g){ const have=Math.max(0,from===S.player?S.gold:S.realms[from].gold), n=Math.round(Math.min(g,have)); if(from===S.player) S.gold-=n; else S.realms[from].gold-=n; if(to===S.player) S.gold+=n; else S.realms[to].gold+=n; return n; }
+function sealPeace(rid, on){ const T=[], r=S.realms[rid], p=foreignRuler(rid), cl=claimantFor(rid); const keeper=on.land&&on.cede?"both":on.land?S.player:on.cede?rid:"none"; const m=on.marriage?talksMatch(rid):null, hc=on.hostage?theirChild(rid):null, oh=on.ours?ourHostage():null; const st=settleWar(S.player,rid,keeper); if(on.land) T.push(`we keep ${st.kept} lands`); if(on.cede) T.push(`they keep the lands they hold`); if(keeper==="none") T.push("all occupied land is handed back");
+ const g=(on.gold1?150:0)+(on.gold2?400:0); if(g){ const n=payTo(rid,S.player,g); T.push(`they pay ${n} gold${n<g?`, all they have`:""}`); if(n<g) r.debt=(r.debt||0)+g-n; } const o=(on.pay1?100:0)+(on.pay2?300:0); if(o) T.push(`we pay ${payTo(S.player,rid,o)} gold`);
+ if(hc){ hc.hostage=true; hc.gone=false; if(!S.courtiers.includes(hc.id)) S.courtiers.push(hc.id); flesh(hc); addOp(p,S.rulerId,-10,`you hold ${hc.name}`,0); T.push(`${hc.name} comes to our court as a hostage`); } if(oh){ oh.captive={by:rid,t:turn(),hostage:true,g:0}; addOp(oh,S.rulerId,-20,"you gave me away",0); T.push(`${oh.name} goes to ${r.name} as a hostage`); }
+ if(m){ const [a,b]=m; a.spouses.push(b.id); b.spouses.push(a.id); a.wed=b.wed=S.year; b.realm=rid; b.rel=b.gender==="f"?"daughter":"son"; b.married=true; if(a===ruler()){ S.spouseId=b.id; S.spouseAff=30; S.suitors=[]; } S.allies[rid]=true; T.push(`${b.name} weds ${a.name}`); }
+ if(on.humble){ bump(10); addOp(p,S.rulerId,-30,"you made me kneel",0); T.push(`${p.name} kneels before our court`); } if(on.throne&&cl){ const dead=r.ruler; p.ruled&&(p.ruled[1]=S.year); p.ruledRealm=null; p.gone=true; cl.ruledRealm=rid; cl.ruled=[S.year,null]; strip(cl); r.ruler={name:cl.name,gender:cl.gender,epithet:"",house:cl.house,age:age(cl),pid:cl.id}; if(cl.id===S.spouseId){ S.spouseId=null; S.spouseAff=0; } cl.foreign=true; if(cl.house===S.dynasty) (S.disinherited ||= {})[cl.id]=S.year; r.vassal=S.player; S.allies[rid]=true; r.rel=70; addOp(cl,S.rulerId,45,"you won me a crown",0); T.push(`${cl.name} is crowned in ${r.name}`); void dead; } else if(on.vassal){ r.vassal=S.player; if(r.allies) r.allies={}; T.push(`${r.name} becomes our vassal`); } if(on.kneel){ pr().vassal=rid; bump(-12); T.push(`we become vassals of ${r.name}`); } if(goalOf(S.player,rid)?.goal==="independence"||r.vassalOf) pr().vassal=on.kneel?rid:null;
+ if(!on.humble&&!on.throne) addOp(p,S.rulerId,6,"the peace between us",30); log(`Peace with ${r.name}: ${T.join(", ")}.`,true); if(S.wars) delete S.wars[warKey(S.player,rid)]; return T; }
+/* setPeace calls this: prisoners go home and armies leave */
+function afterPeace(a,b){ for(const id of [...(S.prison||[])]){ const p=person(id); if(p?.jail?.why==="taken in battle"&&[a,b].includes(p.realm||p.general||p.ruledRealm)&&[a,b].includes(S.player)){ release(p); p.gone=!realmOfRuler(p); } } for(const p of Object.values(S.people)) if(p.captive&&!p.captive.hostage&&[a,b].includes(p.captive.by)){ const mine=!p.foreign; if(mine&&![a,b].includes(S.player)) continue; p.captive=null; if(mine&&living(p)){ if(!family().includes(p)&&!S.courtiers.includes(p.id)) S.courtiers.push(p.id); whisper(`${p.name} has come home from captivity.`); } } if(S.wars) delete S.wars[warKey(a,b)]; for(const x of armies()) if([a,b].includes(x.rid)){ x.siege=null; x.dest=null; } tidyArmies(); }
+
+/* ---------- how other kingdoms fight ---------- */
+function aiFight(r, a, i, out){ const D=hostileAt(r.id,i); if(!D.length) return true; const res=fieldBattle(a,D,i,has(cmdOf(a),"brave")&&a.mor>65?"charge":"steady"); told3(res,out); return res.win&&armies().includes(a); }
+function told3(res,out){ if(res.a.rid===S.player||res.d.rid===S.player) S.events.push({kind:"report",res}); res.late?.forEach(f=>f()); if(res.late) delete res.late; }
+function aiWarSeason(r, out){ const foes=r.atWar.filter(x=>S.realms[x]?.alive); let L=armiesOf(r.id); if(!foes.length){ if(L.length) S.armies=armies().filter(a=>a.rid!==r.id); return; }
+ markHostile(r.id); const home=owned(r.id); if(!home.length) return; const pl=pool(r.id), cap=home.find(p=>p.capital)||home[0];
+ if(!L.length&&pl>=60&&exh(r.id)<94){ const foe=foes.map(f=>owned(f)[0]).filter(Boolean)[0]; const at=home.filter(p=>!hostileAt(r.id,p.tile).length).sort((a,b)=>foe?dist(a,foe)-dist(b,foe):0)[0]; if(at){ const men=pl*0.92, two=men>900&&home.length>2; for(let k=0;k<(two?2:1);k++) raiseArmy(r.id,k?cap:at,two?men/2:men,aiGeneral(r.id).id); L=armiesOf(r.id); } }
+ else for(const a of L) if(!a.siege&&S.tiles[a.tile]===r.id&&!S.occ?.[a.tile]){ const n=Math.min(pool(r.id),Math.round(realmArmy(r.id).levy*0.22)); if(n>10){ a.men+=n; a.mor=Math.min(100,a.mor+3); } if(!cmdOf(a)) a.cmd=aiGeneral(r.id).id; }
+ for(const a of [...L]){ if(!armies().includes(a)) continue; a.mv=armyMoves(r.id); let guard=0; while(a.mv>0&&armies().includes(a)&&guard++<7){ markHostile(r.id);
+   const {D,P}=walk(r.id,a.tile,40), me=eff(a);
+   // an enemy army close by: fight it, or get out of its way
+   const near=armies().filter(e=>atWar(r.id,e.rid)&&D.has(e.tile)&&D.get(e.tile)<=a.mv+1).map(e=>[e,me/Math.max(1,defPower(armiesAt(e.tile).filter(z=>atWar(r.id,z.rid)),e.tile)),D.get(e.tile)]).sort((x,y)=>y[1]-x[1]);
+   const prey=near.find(n=>n[1]>1.12), threat=near.find(n=>n[1]<0.6&&n[2]<=2); if(prey&&(!a.siege||prey[2]<=2)){ const path=pathTo(P,a.tile,prey[0].tile); let stop=false; for(const i of path||[]){ if(hostileAt(r.id,i).length){ if(!aiFight(r,a,i,out)){ stop=true; break; } } if(a.mv<=0||enemyTown(r.id,i)&&i!==path[path.length-1]) { stop=true; break; } stepInto(a,i); } if(stop||!path) break; continue; }
+   if(threat){ const t=home.filter(p=>D.has(p.tile)&&!hostileAt(r.id,p.tile).length).sort((x,y)=>D.get(x.tile)-D.get(y.tile))[0]; if(t&&t.tile!==a.tile&&D.get(t.tile)<=8){ for(const i of pathTo(P,a.tile,t.tile)||[]){ if(a.mv<=0||hostileAt(r.id,i).length) break; stepInto(a,i); } } break; }
+   if(a.siege){ const p=enemyTown(r.id,a.tile), o=assaultOdds(a,p); if(o>=74||(a.siege.prog>siegeNeed(p)*0.5&&o>=58)){ const res=assault(a); if(res){ if(res.win) aiTook(r,res,out); else if(res.d.rid===S.player) out.push(`${r.name} stormed the walls of ${res.town}, and we threw them back. ${res.ad.toLocaleString()} of theirs died.`); res.late?.forEach(f=>f()); } } break; }
+   // a town of ours under siege, else the easiest town of theirs
+   const help=armies().filter(e=>e.siege&&atWar(r.id,e.rid)&&S.places[TOWNAT.get(e.tile)]?.owner===r.id&&D.has(e.tile)&&me/Math.max(1,eff(e))>0.9)[0]; const T=foes.flatMap(f=>owned(f)).filter(p=>D.has(p.tile)); let goal=help?help.tile:null; if(goal==null&&T.length) goal=T.map(p=>[p.tile,D.get(p.tile)+7*townPower(p)/Math.max(1,me)+(armiesAt(p.tile).some(z=>friendly(z.rid,r.id))?5:0)]).sort((x,y)=>x[1]-y[1])[0][0];
+   if(goal==null||a.mor<30&&S.tiles[a.tile]===r.id){ if(goal==null&&!T.length) aiSail(r,a,foes,out); break; }
+   const path=pathTo(P,a.tile,goal); if(!path||!path.length) break; let moved=false; for(const i of path){ if(a.mv<=0) break; if(hostileAt(r.id,i).length){ if(me/Math.max(1,defPower(hostileAt(r.id,i),i))<0.95) break; if(!aiFight(r,a,i,out)) break; } if(!armies().includes(a)) break; stepInto(a,i); moved=true; if(a.siege) break; } if(!moved) break; } } }
+function aiTook(r,res,out){ const T=res.town2, d=res.d.rid; if(d===S.player){ if(T.surrender) out.push(`<b>${r.name} stormed ${T.place}, our last city.</b> We were forced to surrender: they keep the ${T.terms.kept} lands they hold, and we paid ${T.terms.tribute} gold.`); else if(!T.annexed) out.push(`<b>${r.name} has taken ${T.place}</b> ${T.how}. ${T.dDead.toLocaleString()} townspeople died.`); log(`${r.name} takes ${T.place}.`,true); } else if(known(r.id)||known(d)) ABROAD.push(T.annexed?`<b>${r.name} has conquered ${S.realms[d].name}.</b>`:T.surrender?`${S.realms[d].name} surrenders to ${r.name}${T.vassal?" and becomes its vassal":""}.`:`${r.name} took ${T.place} from ${S.realms[d].name}.`); if(!T.annexed&&d!==S.player) log(`${r.name} takes ${T.place} from ${S.realms[d].name}.`); }
+/* no way there on foot: take ship, if the sea is ours to cross */
+function aiSail(r,a,foes,out){ if(Math.random()>0.4||S.season===3||ships(r.id)<1) return; const ports=owned(r.id).filter(p=>p.port); if(!ports.length) return; const T=foes.filter(f=>((S.blockade||{})[r.id]||0)<=turn()||f!==S.player).flatMap(f=>owned(f)).filter(p=>eff(a)>townPower(p)*0.9&&ports.some(q=>dist(q,p)<=SEA_RANGE*0.7)).sort((x,y)=>townPower(x)-townPower(y)); if(!T.length) return; const p=T[0], shore=NEI[p.tile].filter(i=>isCoastal(i)&&canEnter(r.id,i)&&!hostileAt(r.id,i).length&&!TOWNAT.has(i))[0]; if(shore==null) return; if(p.owner===S.player&&ships(S.player)>0&&luck(25+35*Math.min(1.5,ships(S.player)/Math.max(1,ships(r.id))))){ const f=seaFight(S.player,r.id,null); if(f.win){ lose(a,0.4); a.mor-=20; out.push(`<b>Our ships met the fleet of ${r.name} at sea</b> and turned it back. ${f.sb} of their ships were sunk and ${f.sa} of ours.`); log(`Our fleet defeats ${r.name} at sea.`,true); tidyArmies(); return; } out.push(`Our ships could not stop the fleet of ${r.name}: ${f.sa} of ours were sunk.`); } a.tile=ports[0].tile; stepInto(a,shore); a.mv=0; if(p.owner===S.player){ out.push(`<b>${r.name} has landed an army near ${p.name}.</b>`); log(`${r.name} lands an army near ${p.name}.`,true); } }
+/* choosing a war: weak, disliked, distracted neighbours first; never a fight that cannot be won */
+function aiDeclare(r, out, news, winter){ if(winter||r.vassal) { if(r.vassal) rebel(r,out,news); return; } const T=r.temper??1, M=r.might??1; if(r.atWar.length>=(M>=1.4?2:1)||exh(r.id)>25) return; const peaceful=person(r.ruler?.pid)?.amb==="peace"||has(person(r.ruler?.pid),"craven")?0.4:has(person(r.ruler?.pid),"wrathful")||has(person(r.ruler?.pid),"ambitious")?1.5:1; if(Math.random()>0.045*T*M*peaceful*(r.atWar.length?0.4:1)) return;
+ const mine=strength(r.id)+alliesOf(r.id).reduce((s,x)=>s+strength(x)*0.25,0), land=new Set(neighboursByLand(r.id)), my=tileCount(r.id); const O=neighbours(r.id).filter(o=>S.realms[o].alive&&!atWar(r.id,o)&&!truce(r.id,o)&&!friendly(r.id,o)&&(land.has(o)||Math.random()<0.2)&&!(S.realms[o].vassal&&strength(S.realms[o].vassal)>mine)).map(o=>{ const th=strength(o)+alliesOf(o).reduce((s,x)=>s+strength(x)*0.5,0), adv=mine/Math.max(1,th); let w=(adv-1.05)*(1+0.6*S.realms[o].atWar.length)*(tileCount(o)>my*1.8?1.6:1); if(o===S.player){ if(turn()<6000+8&&S.year<1502||napActive(r.id)||Object.values(S.people).some(p=>p.hostage&&living(p)&&p.realm===r.id)&&Math.random()<0.85) return [o,-1]; w*=clamp(1-(r.rel||0)/45,0,2.2)*0.7*Math.pow(0.35,pr().atWar.length); if(vassalsOf(S.player).includes(r.id)) w=-1; } return [o,w]; }).filter(x=>x[1]>0.08).sort((a,b)=>b[1]-a[1]); if(!O.length) return; const t=O[Math.random()<0.7?0:Math.floor(Math.random()*Math.min(3,O.length))][0]; setWar(r.id,t); const g=Math.random()<0.55?"conquest":pick(["revenge","holy","vassal"]);
+ if(t===S.player){ r.rel=clamp((r.rel||0)-20,-100,100); addOp(ruler(),foreignRuler(r.id),-25,"made war on us",60); (S.grudge ||= {})[r.id]=turn(); const why={conquest:"They want our land.",revenge:"They speak of old wrongs.",holy:"Their priests call it holy.",vassal:"They mean to make us kneel."}[g]; out.push(`<b>${r.name} has declared war upon us!</b> ${why}`); log(`${r.name} declares war upon us!`,true); warBegins(r.id,t,g,out); } else { log(`${r.name} declares war on ${S.realms[t].name}.`); const x=warBegins(r.id,t,g,[]); if(known(r.id)||known(t)) news.push(`${r.name} declares war on ${S.realms[t].name}.${x.length?" "+x.join(" "):""}`); } }
+function rebel(r,out,news){ const L=r.vassal, lord=S.realms[L]; if(!lord?.alive){ r.vassal=null; return; } if(atWar(r.id,L)||r.atWar.length) return; const p=foreignRuler(r.id), op=L===S.player?opinion(p):-10; if(strength(r.id)>strength(L)*(lord.atWar.length?0.45:0.85)&&Math.random()<0.03+(op<-25?0.05:0)-(op>30?0.03:0)){ r.vassal=null; setWar(r.id,L); warBegins(r.id,L,"independence",[]); if(L===S.player){ out.push(`<b>${r.name} throws off our overlordship</b> and takes up arms. ${p.name} has stopped using your title.`); log(`Our vassal ${r.name} rebels.`,true); } else if(known(r.id)) news.push(`${r.name} rebels against ${lord.name}.`); } }
+/* peace between others, and offers to us */
+function aiPeace(r, out, news){ for(const e of [...r.atWar]){ if(!S.realms[e]?.alive||!atWar(r.id,e)) continue; const yrs=S.year-(r.warStart[e]||S.year), sc=warScore(r.id,e); if(e===S.player){ if((S.lastOffer?.[r.id]||-9)>turn()-4) continue; const ch=(yrs>=1||Math.abs(sc)>=45?0.05:0)+exh(r.id)/420+(sc<-30?0.12:0)+(sc>40?0.08:0); if(Math.random()<ch){ (S.lastOffer ||= {})[r.id]=turn(); S.events.push({kind:"peaceOffer",realm:r.id}); } continue; }
+  if(r.id>e&&!(sc>70||sc<-70)) continue; if(yrs<1&&Math.abs(sc)<60) continue; if(Math.random()<0.03+0.02*yrs+Math.max(exh(r.id),exh(e))/380+(Math.abs(sc)>=60?0.14:0)){ const w=sc>=12?r.id:sc<=-12?e:null, l=w===r.id?e:r.id, st=settleWar(r.id,e,w||"none",Math.abs(sc)>=40?120:0,w?l:null); let v=""; if(w&&Math.abs(sc)>=55&&S.realms[l].alive&&!S.realms[l].vassal&&S.realms[w].vassal!==l&&Math.random()<0.45){ S.realms[l].vassal=w; v=` and ${S.realms[l].name} becomes its vassal`; } const txt=w?`${S.realms[w].name} keeps ${st.kept} lands it took${v}`:"all occupied land is returned"; log(`${r.name} and ${S.realms[e].name} make peace: ${txt}.`); if(known(r.id)||known(e)) news.push(`${r.name} and ${S.realms[e].name} make peace: ${txt}.`); } } }
+/* once a year: friendships between crowns, and leagues against whoever grows too large */
+function aiDiplomacy(out,news){ if(S.season!==0) return; const L=Object.values(S.realms).filter(r=>r.alive), n={}; for(const t of S.tiles) if(t) n[t]=(n[t]||0)+1; const s=L.map(r=>n[r.id]||0).sort((a,b)=>a-b), med=s[s.length>>1]||20, big=L.sort((a,b)=>(n[b.id]||0)-(n[a.id]||0))[0];
+ for(const r of L){ if(r.id===S.player) continue; r.allies ||= {}; for(const x in r.allies) if(!S.realms[x]?.alive||atWar(r.id,x)||Math.random()<0.06){ delete r.allies[x]; delete S.realms[x]?.allies?.[r.id]; } if(Object.keys(r.allies).length<2&&Math.random()<0.10){ const N=neighbours(r.id).filter(o=>o!==S.player&&!atWar(r.id,o)&&!r.allies[o]&&S.realms[o].vassal!==r.id&&r.vassal!==o&&(S.realms[o].atWar.some(z=>r.atWar.includes(z))||neighbours(o).includes(big.id)||Math.random()<0.3)); const o=pick(N); if(o){ r.allies[o]=1; (S.realms[o].allies ||= {})[r.id]=1; if(known(r.id)&&known(o)) news.push(`${r.name} and ${S.realms[o].name} have sworn an alliance.`); } } if(ships(r.id)<owned(r.id).filter(p=>p.port).length*2&&r.gold>150&&Math.random()<0.4){ r.ships++; r.gold-=60; } }
+ if(big&&(n[big.id]||0)>med*2.8&&(n[big.id]||0)>110&&turn()-(S.leagueT??-99)>=48&&Math.random()<0.3){ const N=neighboursByLand(big.id).filter(o=>S.realms[o]?.alive&&!friendly(o,big.id)&&!truce(o,big.id)&&!atWar(o,big.id)&&(o!==S.player)&&exh(o)<40); if(N.length>=3&&N.reduce((q,o)=>q+strength(o),0)>strength(big.id)*0.9){ S.leagueT=turn(); const M=N.sort((a,b)=>strength(b)-strength(a)).slice(0,5); M.forEach(o=>setWar(o,big.id)); (S.wars ||= {}); M.forEach(o=>S.wars[warKey(o,big.id)]={goal:"conquest",by:o,t:turn()}); const t=`A league is sworn against ${big.name}: ${M.map(o=>S.realms[o].name).join(", ")}.`; log(t,true); (big.id===S.player?out:news).push(big.id===S.player?`<b>${t}</b> We have grown too large for their comfort.`:t); if(big.id===S.player){ bump(6); for(const f of alliesOf(S.player)) if(luck(50+opinion(foreignRuler(f))*0.4)) M.forEach(o=>{ if(f!==o&&!atWar(f,o)) setWar(f,o); }); } } } }
+
+/* ---------- every season ---------- */
+function supplied(a){ if(S.tiles[a.tile]===a.rid&&!S.occ?.[a.tile]||friendly(a.rid,S.tiles[a.tile]||a.rid)&&S.tiles[a.tile]) return true; const seen=new Set([a.tile]); let ring=[a.tile]; for(let d=0;d<4;d++){ const n=[]; for(const i of ring) for(const j of NEI[i]) if(!seen.has(j)){ seen.add(j); const o=S.tiles[j]; if(o===a.rid&&!S.occ?.[j]) return true; if((o===a.rid||!o)&&!hostileAt(a.rid,j).length) n.push(j); } ring=n; } return isCoastal(a.tile)&&ships(a.rid)>0; }
+function warSeason(out,news){ // sieges first, then hunger, pay and spirits
+ for(const a of [...armies()]){ if(!armies().includes(a)||!a.siege) continue; const p=enemyTown(a.rid,a.tile); if(!p){ a.siege=null; continue; } const st=siegeStep(a,p); a.siege.prog+=st; const need=siegeNeed(p); p.pop=Math.max(MIN_TOWN_PEOPLE,Math.round(p.pop*0.985)); lose(a,0.012); const mine=a.rid===S.player, ours=p.owner===S.player; if(a.siege.prog>=need){ const def=p.owner, T=takeTown(a.rid,p,"by starvation",false); if(mine) S.events.push({kind:"townTaken",T,pid:p.id}); else aiTook(S.realms[a.rid],{town2:T,d:{rid:def}},out); } else if(mine) out.push(`The siege of ${p.name} goes on: ${Math.round(100*a.siege.prog/need)}% of the way to surrender.`); else if(ours) out.push(`<b>${p.name} is under siege</b> by ${S.realms[a.rid].name}: its stores are ${Math.round(100*a.siege.prog/need)}% gone.`); }
+ let owe=0; for(const a of [...armies()]){ a.hungry=!supplied(a); let at=0; const own=S.tiles[a.tile]===a.rid&&!S.occ?.[a.tile]; if(a.hungry) at+=0.05; if(S.season===3&&!own) at+=0.05; if(!own&&["m","a","s"].includes(TERRAIN[a.tile])) at+=0.015; if(at){ const n=lose(a,at); if(a.rid===S.player&&n>8) out.push(`${n} men of ${a.name} are lost to ${a.hungry?"hunger":"the cold"}${a.hungry?": it is too far from home to be fed":""}.`); } a.mor=clamp(a.mor+(own?9:a.hungry?-9:-1)-(exh(a.rid)>60?3:0)+(cmdOf(a)&&sk(cmdOf(a),"dip")>=7?2:0),5,100);
+  if(a.rid===S.player) owe+=upkeep(a); else { const r=S.realms[a.rid]; r.gold-=upkeep(a)*0.5; if(r.gold<0){ r.gold=0; a.men=Math.round(a.men*0.96); } } }
+ if(owe){ if(S.gold>=owe){ S.gold-=owe; out.push(`The army costs ${owe} gold this season.`); } else { S.gold=0; for(const a of armiesOf(S.player)){ if(a.merc){ out.push(`<b>${a.name} has not been paid</b>, and marches off to find someone who will.`); disband(a); } else { const n=Math.round(a.men*0.15); a.men-=n; a.mor=Math.max(5,a.mor-15); out.push(`<b>We could not pay ${a.name}.</b> ${n} men walk home.`); } } } }
+ for(const r of Object.values(S.realms)) if(r.alive) addExh(r.id, r.atWar.length?1.3+0.5*(r.atWar.length-1):-3.5);
+ for(const r of Object.values(S.realms)) if(r.alive&&r.vassal){ const L=S.realms[r.vassal]; if(!L?.alive||r.vassal===r.id){ r.vassal=null; continue; } if(atWar(r.id,r.vassal)) continue; const g=Math.round(economy(r.id,false).gold*0.2); if(r.id===S.player){ const n=payTo(S.player,r.vassal,g); out.push(`We pay ${n} gold to ${L.name}, our overlord.`); } else { const n=payTo(r.id,r.vassal,g); if(r.vassal===S.player) out.push(`${r.name} pays ${n} gold in tribute.`); } }
+ for(const r of Object.values(S.realms)) if(r.debt&&r.alive){ const n=payTo(r.id,S.player,Math.min(r.debt,50)); r.debt-=n; if(r.debt<5||atWar(S.player,r.id)) delete r.debt; }
+ if(exh(S.player)>55){ for(const d of S.districts||[]) if(Math.random()<0.12) d.unrest=(d.unrest||0)+1; if(Math.random()<0.3) out.push("The people are weary of war. Widows no longer curtsey."); }
+ for(const f of pr().atWar) if(S.realms[f].alive&&S.season!==3&&ships(f)>ships(S.player)&&owned(S.player).some(p=>p.port)&&Math.random()<0.07&&owned(f).some(p=>p.port&&owned(S.player).some(q=>q.port&&dist(p,q)<SEA_RANGE*0.7))){ const p=pick(owned(S.player).filter(p=>p.port)), g=Math.min(Math.round(S.gold*0.12),RI(15,60)); S.gold-=g; out.push(`Ships of ${S.realms[f].name} raid the harbour of ${p.name}: ${g} gold lost. A fleet of our own would keep them off.`); }
+ tidyArmies(); for(const a of armies()) a.mv=armyMoves(a.rid);
+}
+/* long marches go on by themselves until something is in the way */
+function marchOn(){ for(const a of armiesOf(S.player)) if(a.dest!=null) goTowards(a,a.dest,true); }
+
+/* ===== src/parts/31-war-ui.js ===== */
+/* ---------- giving orders ---------- */
+let ARMY = null, SAIL = null, TALKS = null, RAISE = {men:1, cmd:null, town:null};
+const REACH = {k:"",D:null,P:null};
+function reachOf(a){ const k=a.id+"|"+a.tile+"|"+turn()+"|"+armies().length+"|"+pr().atWar.join(); if(REACH.k!==k){ markHostile(a.rid); Object.assign(REACH,{k,...walk(a.rid,a.tile,60)}); } return REACH; }
+function pickArmy(id){ ARMY=ARMY===id?null:id; SAIL=null; selected=null; ROUTE=null; page=null; render(); }
+/* walk towards a land; stops short of a fight unless the player chose it */
+function goTowards(a, i, auto){ markHostile(a.rid); const {D,P}=walk(a.rid,a.tile,60), path=pathTo(P,a.tile,i); a.dest=null; if(!path||!path.length) return "none"; for(const n of path){ if(a.mv<=0){ a.dest=i; return "later"; } if(hostileAt(a.rid,n).length){ if(auto){ a.dest=null; return "blocked"; } battlePrompt(a,n,i); return "battle"; } const o=S.tiles[n]; if(auto&&o&&o!==a.rid&&!friendly(a.rid,o)&&!atWar(a.rid,o)) return "blocked"; const cut=o&&atWar(a.rid,o)?updateSupply(o):0, w=stepInto(a,n); if(w==="taken"){ const c2=updateSupply(o); if(c2>cut+0.05) toast(`We have cut ${S.realms[o].name}'s trade routes: ${Math.round(c2*100)}% of its people are cut off from their capital.`); } if(w==="siege"){ const p=S.places[TOWNAT.get(n)]; log(`${a.name} lays siege to ${p.name}.`); if(!auto) toast(`${a.name} makes camp before ${p.name}.`); return "siege"; } } return "there"; }
+function orderArmy(a,i){ if(S.over||a.tile===i) return; if(SAIL===a.id){ doSail(a,i); return; } if(!canEnter(a.rid,i)){ toast(`We are at peace with ${S.realms[S.tiles[i]].name}: our army cannot enter.`); return; } const R1=reachOf(a); if(!R1.D.has(i)){ toast("There is no way there on foot. Armies can take ship from one of our ports."); return; } const w=goTowards(a,i); if(w==="later") toast(`${a.name} will keep marching next season.`); after(); }
+function battlePrompt(a,i,dest){ const D=hostileAt(a.rid,i), d=D.slice().sort((x,y)=>y.men-x.men)[0], c=cmdOf(d), dm=D.reduce((s,z)=>s+z.men,0), y=defPower(D,i); modal({title:"The Enemy Is Before Us", body:`<p>${d.name} of ${S.realms[d.rid].name}, about ${Math.round(dm/10)*10} men${c?` under ${c.name}`:""}, holds ${placeName(i)}. ${{m:"The ground is steep and favours them.",f:"There are woods on both sides.",a:"The ground is wet and slow.",s:"The ground is wet and slow."}[TERRAIN[i]]||"The ground is open."}</p>${versus(a,d,dm)}`, choices:[...Object.keys(TACTICS).map(k=>({label:`${TACTICS[k].n} <i class="odds">${oddsOf(attPower(a,i,k),y)}%</i>`, sub:TACTICS[k].d, red:k==="charge", fn:()=>{ const res=fieldBattle(a,hostileAt(a.rid,i),i,k); if(res.win&&armies().includes(a)&&a.mv>0) stepInto(a,i); showReport(res); after(); }})),{label:"Hold back"}]}); }
+const versus = (a,d,dm) => `<div class="versus">${sideCard(a.rid,cmdOf(a),a.name,a.men,a.mor)}<b>against</b>${sideCard(d.rid,cmdOf(d),d.name,dm,d.mor)}</div>`;
+function sideCard(rid,c,n,men,mor){ return `<div class="side">${c?figureSVG(flesh(c),figRole(c)==="court"?"knight":figRole(c)):`<div class="fig vacant" style="display:grid;place-items:center">${flagSVG(rid,40)}</div>`}<div><b>${n}</b><div class="meta">${S.realms[rid]?.name||"a fallen realm"}</div><div class="meta">${c?`${c.name} · martial ${sk(c,"mar")}`:"no commander"}</div><div class="meta">${men.toLocaleString()} men${mor!=null?` · spirits ${mor}`:""}</div></div></div>`; }
+
+/* ---------- the report ---------- */
+function battleArt(r){ const ca=S.realms[r.a.rid]?.color||"#777", cd=S.realms[r.d.rid]?.color||"#555", n=m=>clamp(Math.round(m/28),3,26), T={plains:"#9aa65a",forest:"#5f7a3c",mountain:"#8d8674",coastal:"#c9b980",marsh:"#7d8450",swamp:"#66704a",walls:"#9aa65a"}[r.terr]||"#9aa65a", w3=S.season===3; const man=(x,y,c,dn,k)=>dn?`<path d="M${x-7} ${y}h14" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".8"/>`:`<g class="pfight" style="animation-delay:-${(k%7)*0.15}s"><path d="M${x} ${y}v-13" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="${x}" cy="${y-19}" r="4" fill="#e8c09a"/><path d="M${x-4} ${y-21}q4 -6 8 0" fill="#7d858d"/><path d="M${x+6} ${y-2}v-28" stroke="#5a3b18" stroke-width="1.500"/></g>`; const row=(m,dead,x0,dir,c)=>{ let s=""; const N=n(m), dN=Math.round(N*dead/Math.max(1,m)); for(let k=0;k<N;k++){ const x=x0+dir*((k%9)*20+((k/9|0)%2)*9), y=112+(k/9|0)*20; s+=man(x,y,c,k<dN,k); } return s; };
+ return `<svg class="pal battle" viewBox="0 0 600 170"><rect width="600" height="170" fill="${A.sky()[0]}"/><path d="M0 70Q150 40 300 66T600 58V170H0Z" fill="${w3?"#eef2f5":T}"/>${r.terr==="mountain"?`<path d="M40 70l50 -56 40 40 40 -48 60 64ZM380 66l60 -58 50 54 30 -30 40 34Z" fill="#7a7466" stroke="${INK}"/>`:r.terr==="forest"?[30,70,110,490,530,570].map(x=>`<path d="M${x} 78l-18 0 18 -44 18 44Z" fill="#355a2a" stroke="${INK}"/>`).join(""):r.terr==="walls"?`<path d="M420 100V40h16v-8h12v8h30v-8h12v8h30v-8h12v8h30v-8h12v8h26V100Z" fill="#b9a988" stroke="${INK}" stroke-width="2"/><path d="M500 100V74q12 -14 24 0v26Z" fill="#3a2712"/>`:""}${row(r.a.men,r.ad,30,1,ca)}${r.terr==="walls"?`<g transform="translate(0,-14)">${row(r.d.men,r.dd,570,-1,cd)}</g>`:row(r.d.men,r.dd,570,-1,cd)}<path d="M292 96l18 -26M310 96l-18 -26" stroke="#a3302a" stroke-width="5" stroke-linecap="round"/></svg>`; }
+function reportBody(r){ const me=r.a.rid===S.player?"a":r.d.rid===S.player?"d":null, side=(s,x,dead,f)=>`<div class="side ${r.win===(s==="a")?"won":""}">${x.cmd&&person(x.cmd)?figureSVG(person(x.cmd),"knight",f?.k==="killed"?{dead:true}:{alive:true}):`<div class="fig vacant" style="display:grid;place-items:center">${S.realms[x.rid]?flagSVG(x.rid,40):""}</div>`}<div><b>${S.realms[x.rid]?.name||""}</b><div class="meta">${x.name}${x.cmd&&person(x.cmd)?`, under ${person(x.cmd).name}`:""}</div><div class="meta">${x.men.toLocaleString()} men · <b style="color:#8a1f1f">${dead.toLocaleString()} dead</b></div>${f&&f.k!=="well"?`<div class="meta"><b>${f.t}.</b></div>`:""}</div></div>`; return `${battleArt(r)}<div class="versus">${side("a",r.a,r.ad,r.fa)}<b>${r.town?"stormed":"attacked"}</b>${side("d",r.d,r.dd,r.fd)}</div><p class="moment">${r.moment}</p>${r.town2?`<p>${townText(r.town2)}</p>`:""}`; }
+function townText(T){ const foe=S.realms[T.def]?.name; return T.annexed?`${T.place}, the last city of ${foe}, has fallen. The kingdom of ${foe} is no more${T.lands>1?`: all ${T.lands} of its lands are ours`:""}. Conquered land must be integrated into districts.`:T.surrender?`With ${T.place}, their last city, taken, ${foe} surrenders. We keep the ${T.terms.kept} lands we hold and receive ${T.terms.tribute} gold${T.vassal?`, and ${foe} becomes our vassal`:""}.`:`${T.place} is ours to hold until the war is settled.`; }
+function showReport(r){ const mine=r.a.rid===S.player, won=r.win===mine, L=r.late||[]; delete r.late; modal({title:`${won?"Victory":"Defeat"} at ${r.where}`, body:reportBody(r), choices:[{label:won?"To God the glory":"Bury the dead"}]}); L.forEach(f=>f()); if(r.town2&&!r.town2.annexed&&!r.town2.surrender&&mine) sackOrSpare(r.town2,r.i); }
+function sackOrSpare(T,i){ const p=S.places[TOWNAT.get(i)]; if(!p||p.owner!==S.player) return; const g=Math.round(30+p.dev*25+p.pop*0.05), foe=foreignRuler(T.def); modal({title:`${T.place} Lies Open`, body:`<p>The gates are down and your soldiers are looking at you. By old custom a town that made you fight for it may be sacked for three days.</p>`, choices:[{label:"Spare the town", sub:"+4 renown · the townsfolk remember", fn:()=>{ bump(4); addOp(foe,S.rulerId,6,`you spared ${T.place}`,40); }},{label:"Take a ransom from its merchants", sub:`+${Math.round(g*0.6)} gold`, fn:()=>{ S.gold+=Math.round(g*0.6); }},{label:"Let them loose", red:true, sub:`+${g*2} gold, armies +12 spirits · one in four townspeople dies · −7 renown, +9 tyranny`, fn:()=>{ S.gold+=g*2; const d=killPeople(S.player,p.pop*0.25,p); bump(-7); tyrant(9); addOp(foe,S.rulerId,-35,`the sack of ${T.place}`,0); for(const a of armiesOf(S.player)) a.mor=Math.min(100,a.mor+12); for(const q of adultsAtCourt()) if(has(q,"kind")||has(q,"pious")) addOp(q,S.rulerId,-14,`the sack of ${T.place}`,60); log(`${T.place} is sacked. ${d.toLocaleString()} die.`,true); }}]}); }
+
+/* ---------- the army's own card on the map ---------- */
+function armyCard(a){ const c=cmdOf(a), p=enemyTown(S.player,a.tile), here=S.places[TOWNAT.get(a.tile)], port=here&&here.owner===S.player&&here.port, need=Math.ceil(a.men/MEN_PER_SHIP), sail=SAIL===a.id; let h=`<button class="x" aria-label="Close">×</button><h3>${a.name}</h3><div class="sub">${c?`led by ${nm(c)}`:"no commander"} · at ${placeName(a.tile)}</div>`;
+ h+=`<div class="row"><span>Men</span><span>${a.men.toLocaleString()}${a.merc?" hired":""}</span></div><div class="row"><span>Spirits</span><span>${a.mor} of 100</span></div><div class="row"><span>Strength</span><span>${Math.round(eff(a)).toLocaleString()}</span></div><div class="row"><span>Supply</span><span style="color:${supplied(a)?"inherit":"#8a1f1f"}">${supplied(a)?"fed from home":"cut off: 5% lost a season"}</span></div><div class="row"><span>Marching left</span><span>${a.mv} of ${armyMoves(S.player)}</span></div>`;
+ if(p){ const s=a.siege||{prog:0}, need2=siegeNeed(p), o=assaultOdds(a,p), left=Math.ceil((need2-s.prog)/Math.max(1,siegeStep(a,p))), bg=80+45*p.fort, sm=officer("spymaster"), bo=pct(16+ruleSk("int")*3+(sm?skillFor(sm,"spymaster")*3:0)+30*Math.min(1,s.prog/need2)); h+=`<h4>The siege of ${p.name}</h4><div class="invbar"><i style="width:${Math.min(100,100*s.prog/need2)}%"></i></div><div class="meta">Garrison about ${Math.round(garrison(p)/10)*10} · ${FORT_NAME[p.fort].toLowerCase()} · starves in about ${left} season${left===1?"":"s"}${p.port&&!blockaded(p)?" (slow: ships still feed it)":""}</div>`+btn(`Assault the walls <i class="odds">${o}%</i>`,"at once · bloody · a failed assault lets them breathe",()=>{ if(a.asT===turn()) return; a.asT=turn(); const r=assault(a); if(r) showReport(r); after(); },S.over||(a.asT===turn()?"One assault a season":a.men<30?"Too few men left":false),true)+btn(`Buy a gatekeeper <i class="odds">${bo}%</i>`,`${bg} gold · if it works, the gate opens in the night and almost no one dies`,()=>{ S.gold-=bg; a.brT=turn(); if(luck(bo)){ const T=takeTown(S.player,p,"by treachery",false); modal({title:`The Gate of ${p.name}`, body:`<p>A lantern swung twice at the postern, as agreed. By the time the bells rang, there was no one left to ring them for.</p><p>${townText(T)}</p>`}); log(`${p.name} is taken by treachery.`,true); if(!T.annexed&&!T.surrender) sackOrSpare(T,p.tile); } else { a.siege.prog=Math.max(0,a.siege.prog-5); toast("The gatekeeper took the gold and doubled the watch."); } after(); },S.over||S.gold<bg||(a.brT===turn()?"One attempt a season":false))+`<p class="note">Or simply wait. An army that stays keeps the blockade.</p>`; }
+ else h+=sail?`<p class="note">Click a shore outlined in white. ${pr().atWar.some(f=>ships(f)>0)?"Enemy fleets may be waiting.":""}</p>`+btn("Stay ashore","",()=>{ SAIL=null; render(); }):`<p class="note">Click any land to march there. Lands you can reach this season are outlined; farther ones take longer. Marching into enemy land takes it, marching into their town besieges it.</p>`;
+ if(a.dest!=null) h+=`<div class="row"><span>Marching to</span><span>${placeName(a.dest)}</span></div>`+btn("Halt here","",()=>{ a.dest=null; after(); });
+ if(port&&!sail) h+=btn("Take ship",`${need} ship${need>1?"s":""} needed, ${here.fleet||0} here · land on any shore in range`,()=>{ SAIL=a.id; render(); },S.over||((here.fleet||0)<need?"Not enough ships at this port: build them in the city":a.mv<armyMoves(S.player)?"Only an army that has not marched can sail":false));
+ const mates=armiesAt(a.tile).filter(x=>x.rid===S.player&&x!==a); if(mates.length) h+=btn("Join forces",`takes in ${mates.map(m=>m.name).join(", ")}`,()=>{ for(const m of mates){ if(!!m.merc!==!!a.merc) continue; a.mor=Math.round((a.mor*a.men+m.mor*m.men)/(a.men+m.men)); a.men+=m.men; a.mv=Math.min(a.mv,m.mv); if(!cmdOf(a)) a.cmd=m.cmd; disband(m); } after(); },mates.every(m=>!!m.merc!==!!a.merc)?"Hired men and levies will not share a camp":false);
+ h+=btn("Armies page","commanders, recruits and pay",()=>{ page="armies"; render(); }); return h; }
+function sailTo(a){ const p=S.places[TOWNAT.get(a.tile)], X=new Set(); if(!p) return X; for(let i=0;i<S.tiles.length;i++) if(isCoastal(i)&&canEnter(a.rid,i)&&!enemyTown(a.rid,i)&&!hostileAt(a.rid,i).length&&Math.hypot(p.x-CELLC[i][0],p.y-CELLC[i][1])<=SEA_RANGE*0.7) X.add(i); return X; }
+function doSail(a,i){ if(!sailTo(a).has(i)){ toast("Our ships cannot land there: it must be open shore, within range, and not neutral."); return; } SAIL=null; let msg=""; const foe=pr().atWar.filter(f=>ships(f)>0&&((S.blockade||{})[f]||0)<=turn()).sort((x,y)=>ships(y)-ships(x))[0]; if(foe&&luck(15+25*Math.min(1.5,ships(foe)/Math.max(1,ships(S.player))))){ const f=seaFight(S.player,foe,cmdOf(a)); seaReport(f,foe); if(!f.win){ const n=lose(a,0.3); a.mor=clamp(a.mor-15,5,100); a.mv=0; log(`${S.realms[foe].name} catches our transports at sea. ${n} men drown.`,true); after(); return; } } a.tile=i; a.mv=0; const o=S.tiles[i]; if(o&&atWar(a.rid,o)){ seize(i,a.rid); addScore(S.player,o,2); } log(`${a.name} lands at ${placeName(i)}.${msg}`); after(); }
+function shipArt(f,ca,cb){ const boat=(x,y,c,sunk,d)=>`<g transform="translate(${x} ${y}) scale(${d} 1)${sunk?" rotate(24)":""}" ${sunk?'opacity=".55"':'class="sway"'}><path d="M-30 0H30L22 14H-20Z" fill="#5a3818" stroke="${INK}"/><path d="M0 0V-44" stroke="#3a2712" stroke-width="3"/><path d="M2 -42Q28 -30 2 -8Z" fill="${c}" stroke="${INK}"/><path d="M-3 -38Q-22 -26 -3 -8Z" fill="#efe3c2" stroke="${INK}"/></g>`; const n=v=>clamp(v,1,6); return `<svg class="pal battle" viewBox="0 0 600 170"><rect width="600" height="170" fill="#9fc4d6"/><rect y="70" width="600" height="100" fill="#3f6f86"/>${[90,120,150].map(y=>`<path d="M0 ${y}q20 -8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#8fb8c8" stroke-width="2" fill="none" opacity=".6"/>`).join("")}${[...Array(n(f.A))].map((_,k)=>boat(50+(k%3)*78,92+(k/3|0)*44,ca,k<Math.round(n(f.A)*f.sa/Math.max(1,f.A)),1)).join("")}${[...Array(n(f.B))].map((_,k)=>boat(550-(k%3)*78,92+(k/3|0)*44,cb,k<Math.round(n(f.B)*f.sb/Math.max(1,f.B)),-1)).join("")}</svg>`; }
+function seaReport(f,foe){ modal({title:f.win?"Victory at Sea":"Defeat at Sea", body:`${shipArt(f,pr().color,S.realms[foe].color)}<div class="row"><span>Our ships</span><span>${f.A}, ${f.sa} sunk</span></div><div class="row"><span>${S.realms[foe].name}</span><span>${f.B}, ${f.sb} sunk</span></div><p class="moment">${f.win?pick(["The wind turned at noon, and for once it turned for us.","Their flagship burned to the waterline, and the rest remembered other business."]):pick(["They had the wind, and kept it all day.","Two of our captains steered for the same enemy, and met each other."])}</p>`}); log(`${f.win?"Victory":"Defeat"} at sea against ${S.realms[foe].name}.`,true); }
+function huntFleet(rid){ if(!useAP()) return; const adm=ourCommanders()[0], f=seaFight(S.player,rid,adm); if(f.win){ (S.blockade ||= {})[rid]=turn()+5; bump(4); } else bump(-3); seaReport(f,rid); after(); }
+
+/* ---------- on the map ---------- */
+function seesArmy(a){ return a.rid===S.player || friendly(a.rid,S.player) || S.seen[a.tile] || atWar(S.player,a.rid) || NEI[a.tile].some(j=>S.tiles[j]===S.player); }
+function renderArmies(){ const g=$("armies"); if(!g||!S) return; cellInit(); const k=PS(), at={}; g.innerHTML=armies().filter(seesArmy).sort((a,b)=>(a.rid===S.player)-(b.rid===S.player)).map(a=>{ const n=(at[a.tile]=(at[a.tile]||0)+1)-1, [x0,y0]=CELLC[a.tile], town=TOWNAT.has(a.tile), x=+x0, y=+y0, c=S.realms[a.rid].color, mine=a.rid===S.player; return `<g class="army${mine?" mine":""}${ARMY===a.id?" sel":""}" data-aid="${a.id}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k})"><title>${a.name} of ${S.realms[a.rid].name}: ${mine?a.men:Math.round(a.men/10)*10} men${cmdOf(a)?`, under ${cmdOf(a).name}`:""}${a.siege?", besieging":""}</title><g transform="translate(${(town?14:0)+n*12},${town?3:0}) scale(1.35)">${ARMY===a.id?`<circle r="11" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2"/>`:""}<ellipse cy="6.500" rx="6.500" ry="2" fill="#000" opacity=".3"/><path d="M-4.500 6V-9" stroke="#2a1808" stroke-width="1.300"/><path d="M-4.500 -9H6L3.600 -5.800 6 -2.600H-4.500Z" fill="${c}" stroke="${mine?"#fff":"#2a1808"}" stroke-width=".9"/><path d="M-1.500 6.500Q-1.500 0 1.500 0T4.500 6.500Z" fill="#8c949c" stroke="#2a1808" stroke-width=".7"/><circle cx="1.500" cy="-1" r="2.100" fill="#8c949c" stroke="#2a1808" stroke-width=".7"/>${a.siege?`<path d="M-9 6l3 -6 3 6Z" fill="#efe3c2" stroke="#2a1808" stroke-width=".7"/>`:""}<text y="13.500" text-anchor="middle" font-size="6.500">${mine?a.men:Math.round(a.men/10)*10}</text></g></g>`; }).join(""); }
+function paintReach(){ const a=armyById(ARMY); const els=CELLEL; let X=null, F=null; if(a&&SAIL===a.id) X=sailTo(a); else if(a&&a.mv>0){ const R1=reachOf(a); X=new Set(); for(const [i,d] of R1.D) if(i!==a.tile&&d-stepCost(i)<a.mv) X.add(i); } for(const el of els){ const i=+el.dataset.i; el.classList.toggle("mvto",!!X&&X.has(i)); el.classList.toggle("mvfoe",!!X&&X.has(i)&&!!S.tiles[i]&&atWar(S.player,S.tiles[i])); if(a) el.classList.remove("tgt"); } void F; }
+
+/* ---------- the Armies page ---------- */
+function renderArmiesPage(){ ensureCast(); const L=armiesOf(S.player), RA=realmArmy(S.player), P=pool(S.player), C=ourCommanders(), towns=owned(S.player).filter(p=>!hostileAt(S.player,p.tile).length); if(!towns.some(p=>p.id===RAISE.town)) RAISE.town=(towns.find(p=>p.capital)||towns[0])?.id; if(!C.some(p=>p.id===RAISE.cmd)) RAISE.cmd=(C.find(p=>p!==ruler())||C[0])?.id; const men=Math.round(P*RAISE.men);
+ let h=`<h2>Armies</h2><p class="note">Armies stand on the map. Raise one, give it a commander, then click it on the map and click where it should go. It takes enemy land by walking on it and enemy towns by siege.</p>`;
+ h+=`<div class="row"><span>Men your knights can call up</span><span>${RA.levy.toLocaleString()} of ${RA.max.toLocaleString()} who could serve</span></div><div class="row"><span>Still at home</span><span>${P.toLocaleString()}</span></div><div class="row"><span>Fighting quality</span><span>×${RA.q.toFixed(2)}</span></div><div class="row"><span>Pay this season</span><span>${L.reduce((s,a)=>s+upkeep(a),0)} gold</span></div><div class="row"><span>Weariness of war</span><span style="color:${exh(S.player)>55?"#8a1f1f":"inherit"}">${Math.round(exh(S.player))} of 100</span></div>`;
+ h+=`<h4>In the field</h4>`+(L.length?L.map(a=>{ const c=cmdOf(a), s=supplied(a); return `<div class="person withfig">${c?figureSVG(flesh(c),figRole(c)==="court"?"knight":figRole(c)):figureSVG(null)}<div class="pinfo"><b>${a.name}</b> <span class="meta">· ${a.men.toLocaleString()} men${a.merc?" for hire":""} · at ${placeName(a.tile)}${a.siege&&enemyTown(S.player,a.tile)?` · besieging, ${Math.round(100*a.siege.prog/siegeNeed(enemyTown(S.player,a.tile)))}%`:""}</span><div class="meta">${c?`${nm(c)}, martial ${sk(c,"mar")} ${traitChips(c)}`:"No commander: they fight a good deal worse"}</div><div class="meta">Spirits ${a.mor} · strength ${Math.round(eff(a)).toLocaleString()} · pay ${upkeep(a)} gold · ${s?"well fed":"<b style='color:#8a1f1f'>cut off from supply</b>"}</div><div class="aff"><i style="width:${a.mor}%"></i></div><div class="btnrow" style="margin-top:6px">${btn("Show on the map","give it orders",()=>{ ARMY=a.id; selected=null; page=null; const [x,y]=CELLC[a.tile], w=Math.min(vb.w,420), hh=w/aspect(); render(); animateTo(clampBox({x:x-w/2,y:y-hh/2,w,h:hh})); })}${btn(c?"Change commander":"Give it a commander",C.length?"choose from knights, dukes, family and yourself":"",()=>commanderModal(a),C.length?false:"No one fit to command is free")}${btn("Recruit from home",`+${Math.min(P,Math.max(20,Math.round(RA.levy*0.25)))} men · 1 deed`,()=>{ const n=Math.min(pool(S.player),Math.max(20,Math.round(RA.levy*0.25))); if(!useAP()) return; a.mor=Math.round((a.mor*a.men+60*n)/(a.men+n)); a.men+=n; after(); },a.merc?"Hired companies find their own men":S.tiles[a.tile]!==S.player||S.occ?.[a.tile]?"Only on our own land":P<20?"No one is left to call up":!canAct()?"No deeds left this season":false)}${btn("Split in two","half the men march separately",()=>{ const n=Math.floor(a.men/2); a.men-=n; armies().push({id:S.nextId++,rid:S.player,tile:a.tile,men:n,cmd:null,mor:a.mor,mv:a.mv,name:a.merc?a.name+" (part)":armyName(S.player),merc:a.merc,q:a.q}); after(); },a.men<80?"Too few men to split":!!a.siege?"Not during a siege":false)}${btn(a.merc?"Dismiss":"Send them home",a.merc?"no more pay":"the men go back to their fields and can be called again",()=>{ disband(a); after(); },S.over,true)}</div></div></div>`; }).join(""):`<p class="note">No army is in the field.</p>`);
+ const chip=(on,t,fn,dis)=>btn(t,"",fn,dis).replace('class="btn"',`class="btn chip${on?" on":""}"`);
+ h+=`<h4>Raise an army</h4><div class="chips"><span class="meta">How many</span>${[[0.25,"A quarter"],[0.5,"Half"],[1,"Everyone"]].map(([v,t])=>chip(RAISE.men===v,`${t} (${Math.round(P*v)})`,()=>{ RAISE.men=v; render(); })).join("")}</div><div class="chips"><span class="meta">Where</span>${towns.map(p=>chip(RAISE.town===p.id,p.name,()=>{ RAISE.town=p.id; render(); })).join("")}</div><div class="chips"><span class="meta">Under whom</span>${C.slice(0,9).map(p=>chip(RAISE.cmd===p.id,`${p===ruler()?"Yourself":p.name} · ${sk(p,"mar")}`,()=>{ RAISE.cmd=p.id; render(); })).join("")||"<span class='meta'>no one is free to command</span>"}</div>`;
+ const rc=Math.round(men*0.12); h+=btn(`Raise ${men.toLocaleString()} men`,`1 deed · ${rc} gold to arm them, then about ${Math.ceil(men*0.07)} gold a season${RAISE.cmd===S.rulerId?" · you ride at their head: you may be killed or captured":""}`,()=>{ if(S.gold<rc||!useAP()) return; S.gold-=rc; const a=raiseArmy(S.player,S.places.find(p=>p.id===RAISE.town),men,RAISE.cmd); if(a){ log(`${a.name} is raised at ${placeName(a.tile)}: ${a.men} men${cmdOf(a)?` under ${cmdOf(a).name}`:""}.`); const c=cmdOf(a); if(c&&c!==ruler()) addOp(c,S.rulerId,6,"given an army",24); ARMY=a.id; } after(); },S.over||(men<20?"Too few men at home":!towns.length?"Every town is under siege":false)||!canAct()||S.gold<rc);
+ h+=`<h4>Companies for hire</h4><p class="note">They cost a great deal, need none of your people, and leave the day you cannot pay. New companies come each year.</p><div class="btnrow">${mercs().map((m,k)=>btn(m.n,`${m.men} men, quality ×${m.q} · 1 deed · ${m.g} gold now, ${Math.ceil(m.men*0.18)} a season`,()=>{ if(m.gone||S.gold<m.g||!useAP()) return; S.gold-=m.g; m.gone=true; const p=S.places.find(p=>p.id===RAISE.town), a={id:S.nextId++,rid:S.player,tile:p.tile,men:m.men,cmd:C[0]&&RAISE.cmd||null,mor:75,mv:armyMoves(S.player),merc:true,q:m.q,name:m.n}; if(armies().some(x=>x.cmd===a.cmd)) a.cmd=null; armies().push(a); ARMY=a.id; log(`We hire ${m.n}: ${m.men} men.`); after(); },S.over||m.gone&&"Already hired"||!canAct()||S.gold<m.g)).join("")}</div>`;
+ const cap=Object.values(S.people).filter(p=>living(p)&&p.captive&&!p.foreign); if(cap.length) h+=`<h4>In enemy hands</h4>`+cap.map(p=>`<div class="person"><b>${nm(p)}</b> <span class="meta">· ${p.captive.hostage?"hostage":"prisoner"} of ${S.realms[p.captive.by]?.name}</span>${p.captive.hostage?"":btn(`Pay for ${p.name}`,`${p.captive.g} gold · they come home at once`,()=>freeCaptive(p),S.gold<p.captive.g)}</div>`).join("");
+ return h; }
+function commanderModal(a){ modal({title:`Who Leads ${a.name}?`, body:`<p class="note">Martial skill makes the whole army stronger. The brave win and die more often; the craven are captured.</p>`, choices:[...ourCommanders().slice(0,10).map(p=>({label:p===ruler()?"Yourself":p.name, sub:`${rolesOf(p)[0]} · martial ${sk(p,"mar")} · ${p.tr.map(t=>TRAITS[t].n.toLowerCase()).join(", ")}${p===ruler()?" · you may be killed or captured":""}`, fn:()=>{ const o=cmdOf(a); if(o&&o!==ruler()) addOp(o,S.rulerId,-8,"you took my command",24); a.cmd=p.id; if(p!==ruler()) addOp(p,S.rulerId,6,"given an army",24); after(); }})),{label:"Leave it as it is"}]}); }
+function freeCaptive(p){ if(S.gold<p.captive.g) return; S.gold-=p.captive.g; if(S.realms[p.captive.by]) S.realms[p.captive.by].gold+=p.captive.g; p.captive=null; if(!family().includes(p)&&!S.courtiers.includes(p.id)) S.courtiers.push(p.id); addOp(p,S.rulerId,35,"you paid for my freedom",0); log(`${p.name} is ransomed and comes home.`); after(); }
+
+/* ---------- the War page ---------- */
+function renderWar(){ const NB=neighbours(S.player), me=strength(S.player), foes=pr().atWar.filter(x=>S.realms[x]?.alive), O=Object.values(S.realms).filter(o=>o.alive&&o.id!==S.player&&known(o.id)); if(TALKS&&!atWar(S.player,TALKS.rid)) TALKS=null; if(TALKS) return renderTalks();
+ let h=`<h2>War Council</h2><div class="row"><span>Our strength</span><span>${me.toLocaleString()}</span></div><div class="row"><span>Our ships</span><span>${ships(S.player)}</span></div><div class="row"><span>Weariness of war</span><span>${Math.round(exh(S.player))} of 100</span></div>${btn("The Armies page","raise armies, hire companies, choose commanders",()=>{ page="armies"; render(); })}`;
+ if(pr().vassal&&S.realms[pr().vassal]) h+=`<div class="person"><b>We are vassals of ${S.realms[pr().vassal].name}</b><div class="meta">A fifth of our income goes to them every season. Only a war of independence will end it.</div></div>`;
+ h+=`<h4>Wars</h4>`; if(!foes.length) h+=`<p class="note">We are at peace.</p>`; for(const f of foes){ const o=S.realms[f], sc=warScore(S.player,f), g=goalOf(S.player,f), k=heldKing(f), bl=((S.blockade||{})[f]||0)>turn(), al=O.filter(x=>S.allies[x.id]&&atWar(x.id,f)), need=Object.keys(S.allies).filter(x=>S.realms[x]?.alive&&!atWar(x,f)&&x!==f); h+=`<div class="person"><b>${flagSVG(f,22)} War with ${o.name}</b> <span class="meta">· since ${o.warStart[S.player]}${g?` · ${g.by===S.player?"our":"their"} cause: ${GOALS[g.goal]?.n.toLowerCase()}`:""}</span><div class="opbar big" title="War score ${sc}"><i style="${sc>=0?`left:50%;width:${sc/2}%;background:#24581a`:`right:50%;width:${-sc/2}%;background:#8a1a14`}"></i></div><div class="meta">War score ${sc>0?"+":""}${sc} · we hold ${occupiedBy(S.player,f).length} of their lands, they hold ${occupiedBy(f,S.player).length} of ours · they are ${exh(f)>65?"exhausted":exh(f)>35?"tired":"fresh"} · strength ${strength(f).toLocaleString()} against our ${me.toLocaleString()}${cutShareOf(f)>0?` · ${Math.round(cutShareOf(f)*100)}% of their people cut off from trade`:""}</div>${k?`<div class="meta"><b>Their ruler, ${nm(k)}, is in your dungeon.</b> They will pay dearly for peace.</div>`:""}${al.length?`<div class="meta">Beside us: ${al.map(x=>x.name).join(", ")}</div>`:""}${owned(f).length===1?`<div class="meta">${canAnnex(S.player,f)?`<b style="color:#2f5a1a">If their last city falls, ${o.name} is conquered.</b>`:`Down to its last city: taking it forces a surrender. To conquer ${o.name} outright, first take every land around it, or reach war score ${ANNEX_SCORE} while holding as much of its land as it has left.`}</div>`:""}<div class="btnrow">${btn("Peace talks","see what they would accept",()=>{ TALKS={rid:f,on:{}}; render(); $("panel").scrollTop=0; })}${btn("Seek out their fleet",`1 deed · our ${ships(S.player)} ships against ${ships(f)} · a victory blockades their ports for five seasons${bl?" (blockaded now)":""}`,()=>huntFleet(f),ships(S.player)<1?"We have no ships: build them in a port city":ships(f)<1?"They have no fleet left":!canAct()?"No deeds left this season":false)}${btn("Call our allies",need.length?`1 deed · ask ${need.map(x=>S.realms[x].name).join(", ")} to join`:"",()=>callToArms(f),!need.length?"No ally is left to call":S.calledT?.[f]>turn()-4?"Asked too recently":!canAct()?"No deeds left this season":false)}</div></div>`; }
+ const V=vassalsOf(S.player); if(V.length) h+=`<h4>Vassals</h4>`+V.map(v=>{ const p=foreignRuler(v); return `<div class="person"><b>${flagSVG(v,20)} ${S.realms[v].name}</b> <span class="meta">· ${nm(p)} ${opTag(opinion(p))} · ${opinion(p)<-25?"<b style='color:#8a1f1f'>may rebel</b>":"loyal enough"}</span>${btn("Release them","+25 opinion, +5 renown · no more tribute",()=>{ S.realms[v].vassal=null; addOp(p,S.rulerId,25,"you set us free",0); bump(5); after(); },S.over)}</div>`; }).join("");
+ h+=`<h4>The powers of Europe</h4>`; if(!O.length) h+=`<p class="note">Your scouts have found no other realm yet.</p>`; for(const o of O.filter(o=>!atWar(S.player,o.id)).sort((a,b)=>NB.includes(b.id)-NB.includes(a.id)||strength(b.id)-strength(a.id))){ const nb=NB.includes(o.id), t=truce(S.player,o.id), st=strength(o.id), why=S.allies[o.id]?"They are our allies: end the alliance first":t?`Truce until ${pr().truce[o.id]}`:!nb?"Out of reach: no border, and no port in range":!canAct()?"No deeds left this season":false; h+=`<div class="person slim"><span><b>${flagSVG(o.id,20)} ${o.name}</b> <span class="meta">· ${owned(o.id).length} towns, ${tileCount(o.id)} lands · ${st>me*1.5?"far stronger than us":st>me*1.1?"stronger":st>me*0.85?"our equal":st>me*0.5?"weaker":"far weaker"}${S.allies[o.id]?" · <b style='color:#2f5a1a'>ally</b>":""}${o.vassal?` · vassal of ${S.realms[o.vassal]?.name}`:""}${napActive(o.id)?" · pact with us":""}${o.atWar.length?` · fighting ${o.atWar.map(x=>S.realms[x]?.name).join(", ")}`:""}</span></span>${btn("Declare war",nb&&!S.allies[o.id]&&!t?`1 deed · choose a cause${napActive(o.id)?" · breaks our pact":""}`:"",()=>goalModal(o.id),why,true)}</div>`; }
+ return h; }
+function goalModal(rid){ const o=S.realms[rid], al=alliesOf(rid).filter(x=>x!==S.player&&known(x)); modal({title:`A Cause for War`, body:`<p>Why are we going to war with ${o.name}? The answer decides what can be asked for at the end.</p>${al.length?`<p class="note">Sworn to defend them: ${al.map(x=>S.realms[x].name).join(", ")}.</p>`:""}${o.vassal&&o.vassal!==S.player?`<p class="note">Their overlord, ${S.realms[o.vassal].name}, will likely come too.</p>`:""}`, choices:[...Object.keys(GOALS).filter(k=>k!=="independence"||pr().vassal===rid).map(k=>{ const g=GOALS[k], ok=g.when(rid); return {label:g.n, sub:(ok?"":`<b class="whynot">${g.why}</b> · `)+g.d+(k==="claim"&&ok?` (${claimantFor(rid).name})`:""), disabled:!ok, red:true, fn:()=>declareWar(rid,k)}; }),{label:"Not today"}]}); }
+function callToArms(f){ if(!useAP()) return; (S.calledT ||= {})[f]=turn(); const T=[]; for(const x of Object.keys(S.allies)){ const r=S.realms[x]; if(!r?.alive||atWar(x,f)||x===f) continue; const p=foreignRuler(x), o=clamp(20+opinion(p)*0.6+ruleSk("dip")*2-exh(x)*0.4+(goalOf(S.player,f)?.by===f?25:0)-(S.allies[f]||friendly(x,f)?60:0),3,95); if(luck(o)){ setWar(x,f); T.push(`${r.name} marches with us.`); log(`${r.name} joins our war against ${S.realms[f].name}.`,true); } else { T.push(`${r.name} regrets that the harvest, the roads and the moon are all against it.`); addOp(p,S.rulerId,-4,"asked for too much",16); } } modal({title:"The Allies Answer", body:T.map(t=>`<p>${t}</p>`).join("")}); after(); }
+/* the table where a war ends */
+function renderTalks(){ const rid=TALKS.rid, o=S.realms[rid], on=TALKS.on, p=foreignRuler(rid); for(const k in on) if(on[k]&&!DEM[k].when(rid)) on[k]=false; const W=peaceWill(rid,on), row=side=>Object.keys(DEM).filter(k=>DEM[k].side===side&&DEM[k].when(rid)).map(k=>{ const D=DEM[k], c=D.c(rid); return btn(`${on[k]?"☑":"☐"} ${D.n(rid)}`, `${D.d?D.d+" · ":""}${c>0?`weighs ${c}`:c<0?`sweetens the deal by ${-c}`:"costs nothing: it is why we fought"}`, ()=>{ on[k]=!on[k]; if(k==="gold2"&&on[k]) on.gold1=true; if(k==="pay2"&&on[k]) on.pay1=true; if(k==="gold1"&&!on[k]) on.gold2=false; if(k==="pay1"&&!on[k]) on.pay2=false; render(); }, S.over).replace('class="btn"',`class="btn${on[k]?" on":""}"`); }).join("");
+ return `${btn("← War Council","",()=>{ TALKS=null; render(); }).replace('class="btn"','class="btn" style="width:auto"')}<h2>Peace Talks with ${o.name}</h2><div class="versus">${sideCard(S.player,ruler(),"You",Math.round(strength(S.player)),null)}<b>war score ${warScore(S.player,rid)>0?"+":""}${warScore(S.player,rid)}</b>${sideCard(rid,p,p.name,Math.round(strength(rid)),null)}</div><p class="note">Choose what to ask for and what to give. Land you occupy and do not ask for is handed back; land they occupy comes home unless you give it up.</p><div class="cols"><div><h4>We ask</h4>${row("ask")}</div><div><h4>We give</h4>${row("give")}</div></div><div class="row"><span>What they can bear</span><span>${Math.round(W.will)}</span></div><div class="row"><span>What this asks of them</span><span>${W.cost}</span></div>${btn(`Put it to them <i class="odds">${W.pct}%</i>`,"1 deed · if they refuse, they will be stiffer for two seasons",()=>{ if(!useAP()) return; if(luck(W.pct)){ TALKS=null; const T=sealPeace(rid,on); modal({title:"Peace", body:`<p>It is signed in three copies, sealed in red, and read aloud in two languages: ${T.join(", ")}.</p><p>A truce of five years begins.</p>`}); } else { TALKS.no=turn(); o.stiff=turn()+2; addScore(rid,S.player,2); log(`${o.name} rejects our terms.`); modal({title:"They Refuse", body:`<p>${p.name} reads it to the end, folds it once, and uses it to light a candle.</p>`}); } after(); },(o.stiff||0)>turn()?`They will not talk again until ${when(o.stiff)}`:!canAct()?"No deeds left this season":false)}`; }
+
+/* ---------- what war brings to your door ---------- */
+Object.assign(EVENTS, {
+ report:e=>{ const r=e.res, mine=r.a.rid===S.player?"a":"d", won=r.win===(mine==="a"); return {title:`${won?"Victory":"Defeat"} at ${r.where}`, body:reportBody(r), choices:[{label:won?"To God the glory":"Bury the dead"}]}; },
+ townTaken:e=>{ const T=e.T; setTimeout(()=>0); return {title:`${T.place} Opens Its Gates`, body:`<p>There is no bread left in ${T.place}, and then there are no rats. The keys are brought out on a cushion by a man who can hardly carry the cushion.</p><p>${townText(T)}</p>`, choices:[{label:"Take the keys", fn:()=>{ const p=S.places.find(x=>x.id===e.pid); if(p&&!T.annexed&&!T.surrender) sackOrSpare(T,p.tile); }}]}; },
+ captive:e=>{ const p=person(e.id); if(!living(p)||!p.captive) return null; const by=S.realms[p.captive.by], g=p.captive.g; return {title:`${p.name} Is Taken`, body:`<p>${by.name} holds ${p.name}, your ${rolesOf(p)[0]}. The letter asking for ${g} gold is very polite, and has one of ${his(p)} rings in it.</p>`, choices:[{label:`Pay ${g} gold`, sub:`${p.name} will never forget it`, disabled:S.gold<g, fn:()=>freeCaptive(p)},{label:"Not yet", sub:"they stay a prisoner until you pay or make peace · their friends grumble", fn:()=>{ addOp(p,S.rulerId,-15,"you left me in a cell",60); ripple(p,-8,`you left ${p.name} a prisoner`); }}]}; },
+ kingTaken:e=>{ const by=S.realms[e.by], r=ruler(), h=heir(), g=Math.max(250,Math.round(S.gold*0.6)); if(!by?.alive) return null; return {title:"The Sovereign Is Taken", body:`<p>You wake in a tent that is not yours. ${foreignRuler(e.by).name} of ${by.name} is there, being courteous, which is how you know what it will cost.</p>`, choices:[{label:`Pay ${g} gold`, sub:"you ride home in borrowed clothes · −8 renown", disabled:S.gold<g, fn:()=>{ payTo(S.player,e.by,g); bump(-8); addScore(e.by,S.player,15); log(`${r.name} is ransomed for ${g} gold.`,true); }},{label:"Sign their peace", sub:`they keep every land they hold · −10 renown`, fn:()=>{ settleWar(S.player,e.by,e.by); bump(-10); log(`${r.name} signs a prisoner's peace with ${by.name}.`,true); }},...(h&&age(h)>=0?[{label:`Send word: let ${h.name} rule`, sub:`you give up the crown and stay a prisoner · you play on as ${h.name}`, red:true, fn:()=>{ const o=ruler(); depose(h.id,"abdicated"); o.captive={by:e.by,t:turn(),g:120}; S.renown=5; S.tyr=0; log(`${o.name} gives up the crown from a prison tent. ${ruler().name} reigns.`,true); }}]:[])]}; },
+ peaceOffer:e=>{ const rid=e.realm, r=S.realms[rid]; if(!r?.alive||!atWar(S.player,rid)) return null; const p=foreignRuler(rid), sc=warScore(S.player,rid), on={}; if(sc>=12){ if(DEM.land.when(rid)) on.land=true; if(sc>=30) on.gold1=true; if(sc>=60&&DEM.hostage.when(rid)) on.hostage=true; } else if(sc<=-12){ if(DEM.cede.when(rid)) on.cede=true; if(sc<=-35&&S.gold>=100) on.pay1=true; if(sc<=-75&&strength(rid)>strength(S.player)*1.3&&!pr().vassal) on.kneel=true; } const L=Object.keys(on).map(k=>DEM[k].n(rid)); return {title:`${r.name} Offers Peace`, body:`<p>Envoys of ${nm(p)} come under a white flag. ${L.length?`Their terms: ${L.join("; ")}.`:"Their terms: every land goes back to whoever held it before."}</p><div class="row"><span>War score</span><span>${sc>0?"+":""}${sc} (${sc>=12?"we are winning":sc<=-12?"we are losing":"evenly matched"})</span></div><div class="row"><span>Weariness</span><span>theirs ${Math.round(exh(rid))}, ours ${Math.round(exh(S.player))}</span></div>`, choices:[{label:"Accept", fn:()=>{ sealPeace(rid,on); }},{label:"Name your own terms", sub:"to the table", fn:()=>{ page="war"; TALKS={rid,on:{...on}}; }},{label:"Fight on"}]}; }
+});
+function foeHere(i){ const L=armiesAt(i).filter(seesArmy); return L.map(a=>`<div class="row"><span>${flagSVG(a.rid,16)} ${a.name}</span><span>about ${Math.round(a.men/10)*10} men${cmdOf(a)?` under ${cmdOf(a).name}`:""}</span></div>`).join(""); }
+/* from a land's card: send whichever army can get there soonest */
+function sendArmyBtn(i){ const L=armiesOf(S.player); if(!L.length) return btn("Raise an army first","open the Armies page",()=>{ page="armies"; render(); }); const B=L.map(a=>{ markHostile(a.rid); return [a,walk(a.rid,a.tile,60).D.get(i)]; }).filter(x=>x[1]!=null).sort((x,y)=>x[1]-y[1])[0]; if(!B) return `<p class="note">None of our armies can walk there. They can take ship from one of our ports.</p>`; const [a,d]=B, n=Math.max(1,Math.ceil(d/armyMoves(S.player))); return btn(`Send ${a.name}`,`${a.men} men · ${d<=a.mv?"there this season":`about ${n} season${n>1?"s":""}' march`}${TOWNAT.has(i)?" · begins a siege":""}`,()=>{ ARMY=a.id; selected=null; orderArmy(a,i); },S.over,true); }
+
 /* ---------- wiring ---------- */
 $("notches").onclick = e=>{ const b=e.target.closest("button[data-p]"); if(!b || !S) return; page = page===b.dataset.p ? null : b.dataset.p; if(page==="people") CHAR=null; if(page==="palace"){ ROOM=null; PWHO=null; } render(); };
 $("pagex").onclick = () => { page=null; render(); };
-document.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest?.("[data-room],[data-pw]")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); return; } if(e.key!=="Escape" || $("modalbg").style.display==="flex") return; if(cityId){ closeCity(); return; } if(page){ page=null; render(); } });
+document.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest?.("[data-room],[data-pw]")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); return; } if(e.key!=="Escape" || $("modalbg").style.display==="flex") return; if(cityId){ closeCity(); return; } if(page){ page=null; render(); } else if(ARMY!=null){ ARMY=null; SAIL=null; render(); } });
 document.addEventListener("click", e=>{
  const pw=e.target.closest(".scene [data-pw]"); if(pw){ const id=pw.dataset.pw; if(id===S.rulerId) openChar(id); else { PWHO=PWHO===id?null:id; render(); } return; }
  const rm=e.target.closest("[data-room]"); if(rm){ ROOM=rm.dataset.room; PWHO=null; render(); $("panel").scrollTop=0; return; }
@@ -4295,7 +4475,7 @@ document.addEventListener("click", e=>{
  const b=e.target.closest("[data-b]"); if(b && BTN[b.dataset.b] && !b.disabled){ BTN[b.dataset.b](); return; }
  const wn=e.target.closest(".web .wn"); if(wn){ if(WEBDRAG){ WEBDRAG=false; return; } WEBFOCUS = WEBFOCUS===wn.dataset.id ? null : wn.dataset.id; render(); return; }
  const pc=e.target.closest("#ftree .pc[data-pid]"); if(pc){ if(FTDRAG){ FTDRAG=false; return; } FTFOCUS=pc.dataset.pid; FTMODE="person"; render(); return; }
- if(e.target.closest("#card .x")){ ROUTE=null; if(COLONY_PICK && !String(selected||"").startsWith("col:")) COLONY_PICK=null; selected=null; render(); }
+ if(e.target.closest("#card .x")){ ROUTE=null; ARMY=null; SAIL=null; if(COLONY_PICK && !String(selected||"").startsWith("col:")) COLONY_PICK=null; selected=null; render(); }
 });
 $("endyear").onclick = endSeason;
 (function paperTexture(){

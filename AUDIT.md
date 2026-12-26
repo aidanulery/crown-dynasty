@@ -26,7 +26,7 @@ Made by reading all of `src/game.src.html` and by opening every tab, land card a
 
 ## Buttons
 
-- [ ] ❌ Three tab buttons do nothing.
+- [x] ❌ Three tab buttons do nothing.
 - [x] ❓ A disabled button shows its cost but never says *why* it is disabled (no gold, no deeds, no stone?). True of almost every button in the game.
 - [x] ❓ No subtitle at all: Appoint, Replace, Dismiss (court and districts), Redraw on the map, Appoint a duke, Name heir, Disinherit, Show, Send away, Declare war (War tab), Treaties and marriages, food relief "None".
 - [x] 🟡 "Build a fishery" is offered, permanently disabled, on every inland tile.
@@ -39,18 +39,18 @@ Made by reading all of `src/game.src.html` and by opening every tab, land card a
 - [ ] 🟡 Secrets are flavour text: "a plot to depose the crown" and "forged coin" are the same +35%.
 - [x] 🟡 Suitor traits, officer skills and knight stats are three unrelated systems for describing a person.
 - [x] 🟡 Foreign rulers are replaced by a random stranger when they die: no heirs, no grudges, no family.
-- [ ] 🟡 Taking a town is a single roll. There are no sieges, commanders, captives or ransoms.
-- [ ] 🟡 Fleets only explore and settle. They never fight or carry soldiers.
-- [ ] 🟡 Peace terms are four presets.
+- [x] 🟡 Taking a town is a single roll. There are no sieges, commanders, captives or ransoms.
+- [x] 🟡 Fleets only explore and settle. They never fight or carry soldiers.
+- [x] 🟡 Peace terms are four presets.
 - [ ] 🟡 Events: 7 in all, and only three can fire at random (plague, harvest, envoy). None has a follow-up.
-- [ ] ❌ Leftover "HOOK … until an army system exists" placeholders in the code.
+- [x] ❌ Leftover "HOOK … until an army system exists" placeholders in the code.
 
 ## The player has it, the AI does not (or the reverse)
 
 - [ ] City buildings, castles, fleets, colonies, inventions, quarantine: player only.
 - [x] Spies, assassins, plots: player only. Nobody ever plots against you.
-- [ ] Treaties and alliances: only ever with the player, never between two AI kingdoms.
-- [ ] AI wars are fought one land and one town at a time with no plan; kingdoms never join against a strong one.
+- [x] Treaties and alliances: only ever with the player, never between two AI kingdoms.
+- [x] AI wars are fought one land and one town at a time with no plan; kingdoms never join against a strong one.
 
 ## Missing for a finished game
 

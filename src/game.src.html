@@ -101,7 +101,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .treebar .zb:hover{background:rgba(255,240,205,.85)}
 #map #rlabels text{font-family:'IM Fell English',serif;text-anchor:middle;dominant-baseline:middle;fill:#2a1a0a;stroke:rgba(255,240,205,.8);stroke-width:2.6px;paint-order:stroke;stroke-linejoin:round;opacity:.9}
 #map #rlabels text.me{fill:#5a0e0e}
-#map.far #places, #map.far #devs, #map.far #dlabels{display:none}
+#map.far .army:not(.mine),#map.far #places, #map.far #devs, #map.far #dlabels{display:none}
 #map:not(.far) #rlabels{display:none}
 .ped{display:flex;flex-direction:column;align-items:center;width:max-content;min-width:100%;padding:10px 20px 20px}
 .pnode{display:flex;flex-direction:column;align-items:center}
@@ -269,6 +269,12 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 @media(min-width:1000px){.roomgrid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}.page.full.listpage .roomgrid .acts .btnrow{grid-template-columns:1fr;gap:6px}.roomgrid .acts h4{margin-top:4px}.page.full.listpage .herebox .btnrow{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 .roomnav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-right:40px}.roomnav>.btn{width:auto;margin:0}.roomnav .chips{margin:0;flex:1}.btn.chip{font-size:13px;padding:4px 10px}.stars{color:#b8892d}.herebox{border:1px solid #6b4a1e;border-left:4px solid #8a1f1f;border-radius:8px;padding:4px 14px 10px;margin:10px 0;background:rgba(255,245,215,.35)}.herebox h3{margin:0;font:400 21px "IM Fell English",serif}.herebox .charhead{margin:8px 0}.herebox details{margin:4px 0}.herebox summary{cursor:pointer;font:400 16px "IM Fell English",serif;padding:4px 0}
 @media (max-width:820px){.page.full .roomnav .chips{flex-wrap:nowrap;overflow-x:auto}.scene{overflow-x:auto}.scene .pal{min-width:720px}}
+.army{cursor:pointer}.army text{font:700 6.500px Spectral,Georgia,serif;fill:#fff;paint-order:stroke;stroke:#1a0f05;stroke-width:1.800px}.army.sel>g>path{filter:drop-shadow(0 0 2px #fff)}#map.notext #armies{display:none}
+.cell.mvto{stroke:#fff;stroke-width:1.500;stroke-opacity:.85}.cell.mvfoe{stroke:#ff5a4a;stroke-width:2}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:10px 0}.versus>b{font:400 17px "IM Fell English",serif;color:var(--muted)}.side{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #6b4a1e66;border-radius:8px;background:rgba(255,245,215,.25)}.side.won{border-color:#b8892d;box-shadow:0 0 0 2px #b8892d66}
+.moment{font:400 19px/1.35 "IM Fell English",serif;text-align:center;margin:12px 8px;color:#5a1f14}.battle{border:1px solid #6b4a1e;border-radius:6px;margin:6px 0 10px}.pfight{animation:ffight .7s ease-in-out infinite alternate}@keyframes ffight{from{transform:translateX(0)}to{transform:translateX(2.500px)}}
+.opbar.big{height:12px}.person.slim{display:flex;gap:12px;align-items:center;justify-content:space-between}.person.slim>.btn{width:290px;flex:none;margin:0}.btn.on{box-shadow:inset 0 0 0 2px #8a1f1f;background:rgba(255,245,215,.6)}#modal .versus .fig{width:54px;height:64px}
+@media(max-width:700px){.versus{grid-template-columns:1fr}.versus>b{text-align:center}.person.slim{flex-direction:column;align-items:stretch}.person.slim>.btn{width:auto}}
 .said{margin:10px 0;padding:10px 14px;border-left:4px solid #8a1f1f;background:rgba(255,245,215,.45);font:400 18px/1.35 "IM Fell English",serif}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.igrp{font:400 15px "IM Fell English",serif;color:var(--muted);margin:10px 0 3px}
 @media(max-width:820px){.cols,.crowns{grid-template-columns:1fr}.charhead{flex-direction:column}}
@@ -386,9 +392,9 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Crown & Dynasty — core build.
    Kept: map, tiles, fog & exploration, ships, seasons, gold, towns, war.
    Removed for rebuilding: realm management, court & family, armies,
-   prestige, stability, colonies. Look for "HOOK:" comments.
+   prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.5";
+const VERSION = "pre-alpha v0.5.6";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -859,37 +865,10 @@ function setPeace(a,b){
  S.realms[a].atWar = S.realms[a].atWar.filter(x=>x!==b);
  S.realms[b].atWar = S.realms[b].atWar.filter(x=>x!==a);
  S.realms[a].truce[b] = S.realms[b].truce[a] = S.year + 5;
+ afterPeace(a,b);
 }
 const truce = (a,b) => (S.realms[a].truce[b]||0) > S.year;
-// a town defends with its walls, its size and a share of its realm's militants; an attacker needs a clear edge to take it
-const defenseOf = place => (place.bld?.watchtower ? 1.15 : 1)*(unsupplied(place) ? 0.65 : 1)*(owned(place.owner).length===1 ? 1.5 : 1)*(place.fort*250 + place.dev*60 + strength(place.owner)*0.75 + (place.capital?300:0) + (place.bld?.castle ? CASTLE[place.bld.castle].def : 0));   // a kingdom fights hardest for its last city
-function battle(att, place){
- const def = place.owner, A=armyOf(att), D=armyOf(def);
- const win = A.strength*(att===S.player?palaceMight("attack")/palaceMight():1)*R(0.75,1.25) > defenseOf(place)*(def===S.player?palaceMight("defend")/palaceMight():1)*R(0.8,1.2);
- knightFortune(att, win); knightFortune(def, !win);
- // the loser bleeds more; a sacked town also loses townsfolk
- const aDead = killPeople(att, A.troops*(win?R(0.04,0.09):R(0.10,0.18)));
- const dDead = killPeople(def, D.troops*(win?R(0.08,0.15):R(0.03,0.07)) + (win ? place.pop*R(0.03,0.07) : 0), place);
- if(win){
-  S.realms[def].lost[att] = (S.realms[def].lost[att]||0) + 1;
-  if(owned(def).length<=1 && canAnnex(att,def)){   // overrun: the kingdom is conquered and ends
-   const n=tileCount(def)+occupiedBy(att,def).length; addScore(att,def,30); seize(place.tile, att); place.capital=false;
-   for(const k of Object.keys(S.occ||{})) if(S.occ[k]===def) delete S.occ[k];
-   destroyRealm(def, att); if(S.wscore) delete S.wscore[wkey(att,def)];
-   return {win, place:place.name, aDead, dDead, annexed:true, lands:n};
-  }
-  if(owned(def).length<=1){   // the last city: the defender surrenders and the war is settled on the victor's terms
-   addScore(att,def,30); const pay=Math.round(Math.min(300, 60+40*(S.realms[def]?.lost?.[att]||1)));
-   const st=settleWar(att, def, att, pay, def);
-   return {win, place:place.name, aDead, dDead, surrender:true, terms:st};
-  }
-  place.fort = Math.max(1, place.fort-1); const wasCap = place.capital; place.capital = false;
-  seize(place.tile, att); addScore(att,def,20);
-  if(wasCap){ const rest = owned(def); if(rest.length) rest.sort((a,b)=>b.dev-a.dev)[0].capital = true; }
- } else addScore(att,def,-6);
- return {win, place:place.name, aDead, dDead};
-}
-let LASTFIGHT = {a:0, d:0};
+const defenseOf = place => townPower(place);   // what an army storming the town would face
 /* Wars are settled, not won in one stroke. Land taken during a war is only occupied (S.occ: tile -> owner before
    the war) and each pair at war keeps a war score; the peace treaty decides who keeps what. A kingdom down to its
    last city cannot be wiped out by assault: storming it forces a surrender on the victor's terms. */
@@ -918,14 +897,6 @@ function settleWar(a, b, keeper, tribute=0, payer=null){
  if(S.wscore) delete S.wscore[wkey(a,b)];
  setPeace(a,b); for(const r of [a,b]) if(r!==S.player && (a===S.player||b===S.player)) S.realms[r].rel=clamp((S.realms[r].rel||0)+10,-100,100);
  return {kept, back, tribute};
-}
-function tileSkirmish(att, def){
- if(!def){ LASTFIGHT={a:0,d:0}; return true; }
- const A=armyOf(att), D=armyOf(def), a=A.strength*(att===S.player?palaceMight("attack")/palaceMight():1)+1, d=D.strength*(def===S.player?palaceMight("defend")/palaceMight():1)+1;
- const win = Math.random() < clamp(0.55 + (a - d*0.6)/(a+d)*0.8, 0.15, 0.92);
- LASTFIGHT = { a: killPeople(att, A.troops*(win?R(0.005,0.015):R(0.015,0.035))), d: killPeople(def, D.troops*(win?R(0.015,0.035):R(0.005,0.015))), aT: Math.round(A.troops*R(0.15,0.3)), dT: Math.round(D.troops*R(0.15,0.3)) };
- addScore(att, def, win?5:-3);
- return win;
 }
 function destroyRealm(rid, by){
  const r = S.realms[rid]; r.alive = false;
@@ -1283,12 +1254,6 @@ function aiDevelop(r){
   const c=mine.filter(i=>sup.has(i) && !devsAt(i).village && !devsAt(i).mine); if(c.length && aiBuild(r,pick(c),"mine")) return true; }
  return false;
 }
-/* ---------- alliances ---------- */
-function callAllies(enemy, summary){
- for(const a in S.allies){ const r=S.realms[a]; if(!r?.alive || atWar(a,enemy) || a===enemy) continue;
-  if(Math.random()<0.5){ setWar(a,enemy); summary.push(`Our ally ${r.name} takes up arms against ${S.realms[enemy].name}.`); log(`${r.name} honours our alliance and joins the war.`); addOp(ruler(),foreignRuler(a),10,"stood by us in war",60); } }
-}
-
 /* ---------- suitors & romance ---------- */
 const LOVE_TRAITS = ["Romantic","Greedy","Merry","Shy","Proud","Pious"];
 const LOVE = {
@@ -1854,7 +1819,7 @@ function renderNations(){
   h += btn("Send a diplomat", away?"On the way":`${DIPLOMAT_COST} gold · 1 deed`, ()=>actDiplomat(r.id), !canAct()||away||S.gold<DIPLOMAT_COST);
   if(k){ const t=(S.trade||{})[r.id];
    { const tr=tradeRoute(r.id); h += t ? btn("End trade", `+${tradeValue(r.id)} gold a season now`, ()=>actEndTrade(r.id), S.over, true) : btn("Propose trade", tr?`${tr} · 80 gold · 1 deed · +${tradeValue(r.id)} gold a season${NATSECRET&&(S.secrets?.[r.id]||[]).length?" · a secret makes them agree":""}`:"No way to reach them: needs a shared border, an alliance, or a harbour city of ours at development 2+ and a port of theirs", ()=>actOpenTrade(r.id), S.over||w||!tr||!canAct()||S.gold<80); }
-   h += w ? btn("Offer terms of peace", "1 deed", ()=>actPeace(r.id), !canAct()) : btn("Declare war", truce(S.player,r.id)?"Truce in force":S.allies[r.id]?"They are our allies":!NB.has(r.id)?"Out of reach":napActive(r.id)?"Breaks our pact · 1 deed":"1 deed", ()=>actDeclare(r.id), !canAct()||truce(S.player,r.id)||!!S.allies[r.id]||!NB.has(r.id), true);
+   h += w ? btn("Peace talks", "see what they would accept", ()=>{ page="war"; TALKS={rid:r.id,on:{}}; render(); }) : btn("Declare war", truce(S.player,r.id)?"Truce in force":S.allies[r.id]?"They are our allies":!NB.has(r.id)?"Out of reach":napActive(r.id)?"Breaks our pact · 1 deed":"1 deed", ()=>goalModal(r.id), !canAct()||truce(S.player,r.id)||!!S.allies[r.id]||!NB.has(r.id), true);
    h += btn(open?"Close treaties and marriages":"Treaties and marriages…", open?"":"pacts, alliances, rights of passage, matches and broken promises", ()=>{ NATOPEN = open?null:r.id; render(); }); }
   h += `</div>`;
   if(open && k){
@@ -1900,7 +1865,7 @@ function resolvePlot(summary){ const m=S.plot; if(!m || turn()<m.eta) return; S.
  const title=`${r.ruler.gender==="f"?"Queen":"King"} ${r.ruler.name} of ${r.name}`, sk=a?skillFor(a,"assassin"):3, ally=!!S.allies[m.rid];
  const outrage = (rel, why) => { r.rel=clamp((r.rel||0)-rel,-100,100); if(ally){ delete S.allies[m.rid]; why+=` Our alliance with ${r.name} is broken.`; }
   for(const o of Object.values(S.realms)) if(o.alive && o.id!==S.player && o.id!==m.rid && known(o.id)) o.rel=clamp((o.rel||0)-8,-100,100);
-  let war=""; if(!atWar(S.player,m.rid) && Math.random()<0.6){ setWar(S.player, m.rid); war=` <b>${r.name} declares war on us.</b>`; callAllies(m.rid, summary); }
+  let war=""; if(!atWar(S.player,m.rid) && Math.random()<0.6){ setWar(S.player, m.rid); war=` <b>${r.name} declares war on us.</b>`; warBegins(m.rid,S.player,"revenge",summary); }
   return why+war; };
  if(Math.random()*100 < m.chance){
   const heirOurs = aiRulerDies(r, summary, "has been murdered");
@@ -2066,7 +2031,9 @@ function districtSeason(summary){
   if(d.unrest<4) continue;
   d.riots=(d.riots||0)+1; d.unrest=2;
   const why=[!n.developed&&"too little has been built there",!n.supplied&&"it is cut off from the capital's trade",tax&&"taxes are crushing",S.starving&&"the people are starving"].filter(Boolean).join(", ");
-  if(d.riots>2 && Math.random()<0.5){ breakAway(d, why, summary); continue; }
+  if(d.riots>2 && Math.random()<0.5){
+   if(d.tiles.some(i=>S.places[TOWNAT.get(i)]?.capital)){ const g=Math.round(S.gold*0.15); S.gold-=g; d.riots=1; d.unrest=1; bump(-6); summary.push(`<b>The capital rises.</b> The mob breaks the palace gate and gets as far as the great stair before the guard holds it (${why}). ${g} gold is carried off, and all Europe hears of it (−6 renown).`); log("The capital rises against us, and is put down.", true); continue; }
+   breakAway(d, why, summary); continue; }
   const burn=d.tiles.filter(i=>hasDevs(i) && !devsAt(i).village); if(burn.length){ const i=pick(burn); delDev(i, Object.keys(devsAt(i))[0]); }
   let died=0; for(const i of d.tiles) if(TOWNAT.has(i)){ const p=S.places[TOWNAT.get(i)], k=Math.min(Math.round(p.pop*0.03), Math.max(0,p.pop-MIN_TOWN_PEOPLE)); p.pop-=k; died+=k; }
   summary.push(`<b>Riots in ${d.name}!</b> ${why[0].toUpperCase()+why.slice(1)}. ${burn.length?"A farmstead is burned, and ":""}${died} people die in the streets.${d.riots>2?" <b>The district is close to open revolt.</b>":d.riots===2?" One more riot and it may revolt.":""}`);
@@ -2074,8 +2041,8 @@ function districtSeason(summary){
 }
 function breakAway(d, why, summary, leader){
  leader ??= living(person(d.duke)) && opinion(person(d.duke))<0 ? person(d.duke) : null;
+ { const cap=d.tiles.find(i=>S.places[TOWNAT.get(i)]?.capital); if(cap!=null){ const keep=d.tiles.filter(i=>i===cap||NEI[cap].includes(i)); d={...d, tiles:d.tiles.filter(i=>!keep.includes(i))}; const D0=S.districts.find(x=>x.id===d.id); if(D0){ D0.tiles=keep; if(D0.duke&&leader&&D0.duke===leader.id) D0.duke=null; } if(!d.tiles.length) return; } else S.districts=S.districts.filter(x=>x.id!==d.id); }   // the capital itself never breaks away
  const towns=d.tiles.filter(i=>TOWNAT.has(i)).map(i=>S.places[TOWNAT.get(i)]);
- S.districts=S.districts.filter(x=>x!==d);
  if(!towns.length){ for(const i of d.tiles){ S.tiles[i]=null; delDev(i); } summary.push(`<b>${d.name} rises in revolt and throws off our rule.</b> Its ${d.tiles.length} lands fall to lawlessness (${why}).`); log(`${d.name} revolts: its lands are lost.`, true); return; }
  const id="rebel"+(S.nextId++), hue=Math.floor(Math.random()*360), color=hslHex(hue,45,45);
  S.realms[id]={id, name:d.name, color, gold:120, food:80, res:60, alive:true, atWar:[S.player], truce:{}, warStart:{[S.player]:S.year}, lost:{}, ruler:randomRuler(), knights:Array.from({length:KNIGHT_SLOTS},()=>newKnight()), might:0.8, temper:1.2, rel:-60, routes:[]};
@@ -2739,40 +2706,6 @@ function canAct(){ return S.ap>0 && !S.over; }
 function after(){ syncTowns(); save(); render(); }
 function actImprove(p){ const c=TOWNCOST.develop(p); if(S.over||!canPay(c.g,c.r,"develop")||!useAP()) return; payCost(c.g,c.r,"develop"); p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; log(`${p.name} prospers: new markets and guildhalls (development ${p.dev}).`); after(); }
 function actFortify(p){ const c=TOWNCOST.fortify(p); if(S.over||p.fort>=4||!canPay(c.g,c.r,"fortify")||!useAP()) return; payCost(c.g,c.r,"fortify"); p.fort++; log(`The walls of ${p.name} are raised higher (fortification ${p.fort}).`); after(); }
-function actAttack(p){
- if(!atWar(S.player,p.owner)||!reachable(S.player,p)||!useAP()) return;
- const foe = S.realms[p.owner].name, res = battle(S.player,p);
- log(res.win?`Victory! ${p.name} taken from ${foe}. ${res.aDead} of ours fell.`:`Our assault on ${p.name} was repulsed. ${res.aDead} of ours fell.`, true);
- if(res.annexed){ modal({title:`${foe} Is Conquered`, body:`<p>${p.name}, the last city of ${foe}, falls to our army. The kingdom of ${foe} is no more: ${res.lands>1?`all ${res.lands} of its lands are ours`:"its capital, all that was left of it, is ours"}. Conquered land must be integrated into districts.</p>`}); log(`We conquer ${foe}.`, true); after(); return; }
- if(res.surrender){ modal({title:`${foe} Surrenders`, body:`<p>With ${p.name}, their last city, stormed, ${foe} surrenders. We keep the ${res.terms.kept} lands we hold and receive ${res.terms.tribute} gold. The war is over, and a truce of five years begins.</p>`}); log(`${foe} surrenders: we keep ${res.terms.kept} lands and ${res.terms.tribute} gold.`, true); after(); return; }
- modal({title: res.win?`${p.name} is ours!`:`Repulsed at ${p.name}`, body:`<p>${res.win?"Our banners fly over the walls. We hold the city until the war is settled.":"The defenders held the walls."}</p><div class="row"><span>Our dead</span><span>${res.aDead.toLocaleString()}</span></div><div class="row"><span>${foe}'s dead, soldiers and townsfolk</span><span>${res.dDead.toLocaleString()}</span></div>`});
- if(res.win) selected = p.id; after();
-}
-function actDeclare(rid){
- if(truce(S.player,rid)||atWar(S.player,rid)||S.allies[rid]||!useAP()) return;
- S.realms[rid].rel = clamp((S.realms[rid].rel||0)-40-(napActive(rid)?40:0),-100,100);
- if(napActive(rid)){ treatyOf(rid).nap=0; log(`We break our pact with ${S.realms[rid].name}. Every court takes note.`, true); for(const o of Object.values(S.realms)) if(o.id!==S.player && o.id!==rid) o.rel=clamp((o.rel||0)-5,-100,100); }
- addOp(foreignRuler(rid),S.rulerId,-35,"you made war on us",60);
- if((S.treaties||{})[rid]?.routes) S.treaties[rid].routes=false;
- setWar(S.player,rid); log(`War is declared upon ${S.realms[rid].name}!`, true); after();
-}
-function peaceChance(rid){
- const e=S.realms[rid], me=pr();
- return clamp(Math.round(30 + warScore(S.player,rid)/3 + (e.rel||0)/5 + (e.lost[S.player]||0)*15 - (me.lost[rid]||0)*12 + (strength(S.player)>strength(rid)?15:-10) + (S.year-(e.warStart[S.player]||S.year))*5), 5, 95);
-}
-function peaceTerms(rid){ const sc=warScore(S.player,rid), base=peaceChance(rid), ours=occupiedBy(S.player,rid).length, theirs=occupiedBy(rid,S.player).length, pay=clamp(Math.round(sc*3),40,250);
- const T=[{k:"white", label:"White peace", sub:`all occupied land handed back: we return ${ours}, they return ${theirs}`, keeper:"none", chance:base}];
- if(ours) T.push({k:"keep", label:"Keep the lands we hold", sub:`${ours} land${ours>1?"s":""}; they recover theirs`, keeper:S.player, chance:clamp(base-25+sc/2,3,95)});
- if(ours && sc>=40) T.push({k:"tribute", label:`Keep our gains and take ${pay} gold`, sub:"a victor's peace", keeper:S.player, pay, chance:clamp(base-40+sc/2,3,95)});
- if(theirs) T.push({k:"concede", label:"Concede the lands they hold", sub:`${theirs} land${theirs>1?"s":""} go to ${S.realms[rid].name}`, keeper:rid, chance:clamp(base+35,5,98)});
- return T; }
-function actPeace(rid){
- if(!canAct() || !atWar(S.player,rid)) return; const r=S.realms[rid], sc=warScore(S.player,rid);
- modal({title:`Terms for ${r.name}`, body:`<p>Our envoys ride to ${r.name} under a white flag. What do we ask?</p><div class="row"><span>War score</span><span>${sc>0?"+":""}${sc}</span></div><div class="row"><span>Relations</span><span>${relName(r)}</span></div>`,
-  choices:[...peaceTerms(rid).map(t=>({label:t.label, sub:`${t.sub} · ${Math.round(t.chance)}% they accept · 1 deed`, fn:()=>{ if(!useAP()) return;
-   if(Math.random()*100<t.chance){ const st=settleWar(S.player,rid,t.keeper,t.pay||0,t.pay?rid:null); log(`Peace is signed with ${r.name}: ${t.label.toLowerCase()}${st.tribute?` (${st.tribute} gold)`:""}. A truce of five years begins.`, true); }
-   else { log(`${r.name} rejects our terms. The war goes on.`); toast(`${r.name} rejects our terms.`); } }})), {label:"Not now"}]});
-}
 const canPay = (g,r,kind="build") => S.gold>=g && hasGoods(goodsCost(r,kind));
 function payCost(g,r,kind="build"){ S.gold-=g; spendGoods(goodsCost(r,kind)); }
 function actBuild(i,t){
@@ -2808,19 +2741,6 @@ function foundCity(i, name){
  selected = S.places[S.places.length-1].id; after();
 }
 function actRaze(i,t){ if(S.tiles[i]!==S.player || !devsAt(i)[t]) return; delDev(i,t); toast(`The ${DEV[t].name.toLowerCase()} is torn down.`); after(); }
-function actOccupy(i){
- const o=S.tiles[i];
- if(!o || !atWar(S.player,o) || TOWNAT.has(i) || !tileAdj(S.player,i) || S.marches<1) return;
- S.marches--; const foe=S.realms[o].name, home=S.places[S.homes[i]], where=home && home.owner===o ?`the fields outside ${home.name}`:`the borderlands of ${foe}`;
- const cutBefore=updateSupply(o), win=tileSkirmish(S.player,o), F=LASTFIGHT; if(win) seize(i, S.player); const cutAfter=updateSupply(o);
- log(win?`Battle in ${where}: we defeat ${foe} and occupy the land.`:`Battle in ${where}: ${foe} drives our army back.`);
- modal({title: win?"Victory in the Field":"Our Army Is Driven Back", body:`<p>Our soldiers march into ${where}, and ${foe} meets them in battle.</p>
-  <div class="row"><span>Our army</span><span>${F.aT.toLocaleString()} men</span></div><div class="row"><span>${foe}'s army</span><span>${F.dT.toLocaleString()} men</span></div>
-  <div class="row"><span>Our dead</span><span>${F.a.toLocaleString()}</span></div><div class="row"><span>Their dead</span><span>${F.d.toLocaleString()}</span></div>
-  <div class="row"><span>War score</span><span>${warScore(S.player,o)>0?"+":""}${warScore(S.player,o)}</span></div>
-  <p class="note">${win?"The land is ours to hold for now. Whether we keep it will be decided when the war is settled.":"The land stays in enemy hands."}</p>${win && cutAfter>cutBefore ? `<p><b>We have severed ${foe}'s trade routes.</b> ${Math.round(cutAfter*100)}% of its people are now cut off from their capital: their taxes and soldiers no longer reach it, its cut-off cities defend at two-thirds strength, and they will starve if their own farms cannot feed them.</p>`:""}`});
- after();
-}
 /* Every tile can be reached: land that borders ours is claimed overland; coastal land on another shore can be settled by sea from one of our ports. */
 const seaClaim = i => isCoastal(i) && !tileAdj(S.player,i) && owned(S.player).some(p=>p.port && Math.hypot(p.x-CELLC[i][0], p.y-CELLC[i][1]) <= SEA_RANGE*(hasInv("airplane")?2:1));
 function actClaim(i){
@@ -2873,40 +2793,15 @@ function endSeason(){
    const vil=Object.keys(S.devs).filter(k=>S.devs[k].village && S.tiles[+k]===r.id); if(vil.length) delDev(+pick(vil),"village"); }
   else r.starving=0;
   starveCutNets(r.id, EA.nets); updateSupply(r.id);
-  for(const e of [...r.atWar]){
-   if(!S.realms[e]?.alive || !r.alive) continue;
-   if(r.ap>0 && Math.random()<(winter?0.05:0.10+0.10*T)){ r.ap--;
-    const targets = owned(e).filter(p=>reachable(r.id,p)).sort((a,b)=>defenseOf(a)-defenseOf(b));
-    if(targets.length){ const t=targets[0], res=battle(r.id,t);
-     if(res.annexed){ if(told(r.id,e)) news.push(`<b>${r.name} has conquered ${S.realms[e].name}.</b>`); }
-     else if(e===S.player && res.surrender){ summary.push(`<b>${r.name} stormed ${t.name}, our last city.</b> We were forced to surrender: they keep the ${res.terms.kept} lands they hold, and we paid ${res.terms.tribute} gold. The war is over.`); log(`${r.name} forces our surrender at ${t.name}.`, true); }
-     else if(e===S.player){ summary.push(res.win?`<b>${r.name} captured ${t.name}!</b> ${res.dDead.toLocaleString()} of our people died.`:`${r.name} assaulted ${t.name}, but our walls held. ${res.dDead.toLocaleString()} of ours fell, and ${res.aDead.toLocaleString()} of theirs.`); if(res.win) log(`${r.name} captured ${t.name}!`, true); }
-     else if(res.win && res.surrender){ log(`${S.realms[e].name} surrenders to ${r.name} after the fall of ${t.name}.`); if(told(r.id,e)) news.push(`${S.realms[e].name} surrenders to ${r.name}: the war is settled.`); }
-     else if(res.win){ log(`${r.name} seized ${t.name} from ${S.realms[e].name}.`); if(told(r.id,e)) news.push(`${r.name} seized ${t.name} from ${S.realms[e].name}.`); if(!S.realms[e].alive && told(e)) news.push(`<b>${S.realms[e].name} has fallen to ${r.name}.</b>`); } }
-   }
-   const yrs = S.year - (r.warStart[e]||S.year);
-   if(S.realms[e]?.alive && atWar(r.id,e)){
-    if(e!==S.player && yrs>=2 && Math.random()<0.05+0.03*yrs+0.05*((r.lost[e]||0)+(S.realms[e].lost[r.id]||0))){ const sc=warScore(r.id,e), win=sc>=10?r.id:sc<=-10?e:null, st=settleWar(r.id,e, win||"none"); const txt=win?`${S.realms[win].name} keeps ${st.kept} lands it took`:`all occupied land is returned`; log(`${r.name} and ${S.realms[e].name} make peace: ${txt}.`); if(told(r.id,e)) news.push(`${r.name} and ${S.realms[e].name} make peace: ${txt}.`); }
-    else if(e===S.player && yrs>=1 && Math.random()<0.10+0.03*yrs){ const sc=warScore(S.player,r.id);
-     S.events.push({kind:"peaceOffer", realm:r.id, score:sc, pay: sc>=15 ? Math.min(Math.round(Math.max(0,r.gold)), RI(60,160)) : 0}); }
-   }
-  }
-  { const front=[], wild=[];
-    for(let i=0;i<S.tiles.length;i++){ const t=S.tiles[i]; if(t===r.id || TOWNAT.has(i) || !tileAdj(r.id,i)) continue; if(t===null) wild.push(i); else if(atWar(r.id,t)) front.push(i); }
-    let lostHere=0; const tries = winter ? 0 : 1 + (Math.random()<0.5?1:0) + (M>=1.12?1:0);
-    const onRoute = i => liveRoutes(S.tiles[i]).some(([a,b])=>a===i||b===i);   // armies go for the enemy's trade routes first
-    let fellHere=0; for(let n=0;n<tries && front.length && marches>0;n++){ marches--; const rt=front.filter(onRoute), i = rt.length && Math.random()<0.6 ? (front.splice(front.indexOf(pick(rt)),1)[0]) : front.splice(Math.floor(Math.random()*front.length),1)[0], d=S.tiles[i]; const w=tileSkirmish(r.id,d); if(d===S.player) fellHere+=LASTFIGHT.d; if(w){ seize(i, r.id); if(d===S.player) lostHere++; } }
-    if(lostHere || fellHere) summary.push(`${lostHere?`${r.name} occupied ${lostHere} of our lands. `:`We held our borders against ${r.name}. `}${fellHere} of our people died in the fighting.`);
+  aiPeace(r,summary,news); aiWarSeason(r,summary); if(!r.alive) continue;
+  { const wild=[];
+    for(let i=0;i<S.tiles.length;i++){ const t=S.tiles[i]; if(t===r.id || TOWNAT.has(i) || !tileAdj(r.id,i)) continue; if(t===null) wild.push(i); }
     let grab = (winter?0.3:1)*(0.10+0.18*M); while(wild.length && marches>0 && r.gold>=10 && Math.random()<grab){ S.tiles[wild.splice(Math.floor(Math.random()*wild.length),1)[0]]=r.id; marches--; r.gold-=10; grab*=0.5; }
     aiCityWorks(r);
     for(let k=0;k<DEEDS_PER_SEASON && r.ap>0 && Math.random()<0.55+0.15*M;k++) if(!aiDevelop(r)) break; }
-  if(!winter && (r.atWar.length===0 || (r.atWar.length===1 && M>=1.4)) && Math.random()<0.03*T*M*(r.atWar.length?0.4:1)){
-   const opts = neighbours(r.id).filter(o=>!atWar(r.id,o) && !truce(r.id,o) && !(o===S.player && (S.allies[r.id] || napActive(r.id) || (r.rel||0)>=40 || Math.random()<(r.rel||0)/80)) && strength(o) < strength(r.id)*(o===S.player?0.85:0.95)).sort((a,b)=>strength(a)-strength(b));
-   if(opts.length){ const t = Math.random()<0.6 ? opts[0] : pick(opts); setWar(r.id,t);
-    if(t===S.player){ r.rel=clamp((r.rel||0)-20,-100,100); summary.push(`<b>${r.name} has declared war upon us!</b>`); log(`${r.name} declares war upon us!`, true); callAllies(r.id, summary); }
-    else { if(S.allies[t] && !atWar(S.player,r.id)) S.events.push({kind:"allyCall", ally:t, foe:r.id}); log(`${r.name} declares war on ${S.realms[t].name}.`); if(told(r.id,t)) news.push(`${r.name} declares war on ${S.realms[t].name}.`); } }
-  }
+  aiDeclare(r,summary,news,winter);
  }
+ aiDiplomacy(summary,news); warSeason(summary,news); if(!S.over&&!owned(S.player).length) gameOver(`The last town of ${pr().name} is lost, and with it the crown of House ${S.dynasty}.`); if(S.over){ save(); render(); return; }
  news.push(...ABROAD.splice(0));
  if(news.length) summary.push(`<b>Abroad:</b> ${news.slice(0,5).join(" ")}${news.length>5?` And ${news.length-5} more in the Chronicle.`:""}`);
  const endedLabel = when();
@@ -2919,7 +2814,7 @@ function endSeason(){
  resolveExpeditions(summary); resolveDiplomats(summary); resolveSpies(summary); resolvePlot(summary); courtSeasonOfficers(summary);
  for(const r of Object.values(S.realms)) if(r.rel||r.feel){ r.rel ??= 0; if(S.allies[r.id] && r.rel<50) r.rel++; else if(r.id!==S.player) r.rel += Math.sign((r.feel||0)-r.rel); }
  if(!winter && Math.random()<0.3) S.events.push({kind:pick(["plague","harvest","envoy"])});
- S.ap = apMax(); S.marches = maxMarches();
+ S.ap = apMax(); S.marches = maxMarches(); for(const a of armies()) a.mv=armyMoves(a.rid); marchOn();
  if(S.year>=1950 && !S.over) gameOver(`The year 1950 dawns, and the chroniclers close their book on House ${S.dynasty}.`);
  S.popDelta = economy(S.player).people - popBefore;
  const notable = summary.length>0;
@@ -2969,7 +2864,7 @@ function render(){
  $("ap").innerHTML = Array.from({length:apMax()},(_,i)=>`<i class="${i<S.ap?"":"used"}"></i>`).join("");
  $("mar").innerHTML = Array.from({length:maxMarches()},(_,i)=>`<i class="${i<S.marches?"":"used"}"></i>`).join("");
  $("endyear").disabled = S.over;
- renderCells(); renderAllyBorders(); renderDistricts(); renderRoutes(); renderDevs(); renderPlaces(); renderRealmLabels(); renderLegend(); renderNotches(); renderPanel(); renderCard(); renderCity();
+ renderCells(); renderAllyBorders(); renderDistricts(); renderRoutes(); renderDevs(); renderPlaces(); renderArmies(); paintReach(); renderRealmLabels(); renderLegend(); renderNotches(); renderPanel(); renderCard(); renderCity();
 }
 const DEVICON = {
  farm:`<circle r="5" fill="#3a2a10" stroke="#e2c46a" stroke-width=".8"/><path d="M-2.6 2.6V-1.2M0 2.6V-2.4M2.6 2.6V-1.2" stroke="#f1d27a" stroke-width=".9"/><ellipse cx="-2.6" cy="-1.8" rx=".8" ry="1.3" fill="#f1d27a"/><ellipse cx="0" cy="-3" rx=".8" ry="1.3" fill="#f1d27a"/><ellipse cx="2.6" cy="-1.8" rx=".8" ry="1.3" fill="#f1d27a"/>`,
@@ -3055,6 +2950,7 @@ const ICON = {
  cities:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34 V20 h4 v-3 h2 v3 h3 V12 l4-5 4 5 v8 h3 v-3 h2 v3 h3 v-6 h2 v-2 h2 v2 h2 V34Z" fill="#d8c08a" stroke="#2a1808" stroke-width="1.3" stroke-linejoin="round"/><path d="M17 7 V3 l4 1.5 -4 1.5" fill="#a3302a" stroke="#2a1808" stroke-width=".8"/><path d="M15 34 v-6 a2 2 0 0 1 4 0 v6 M7 25 h2 M30 22 h2 M24 26 h2" stroke="#2a1808" stroke-width="1.1" fill="none"/></svg>`,
  social:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20 L9 9 M20 20 L32 10 M20 20 L8 30 M20 20 L31 31 M9 9 L32 10 M8 30 L31 31" stroke="#3a240e" stroke-width="1.5" fill="none"/><circle cx="20" cy="20" r="5.5" fill="#d9a83a" stroke="#2a1808" stroke-width="1.2"/><circle cx="9" cy="9" r="4" fill="#ead6a6" stroke="#2a1808" stroke-width="1.1"/><circle cx="32" cy="10" r="4" fill="#c9414a" stroke="#2a1808" stroke-width="1.1"/><circle cx="8" cy="30" r="4" fill="#5a8a4a" stroke="#2a1808" stroke-width="1.1"/><circle cx="31" cy="31" r="4" fill="#4a6a9a" stroke="#2a1808" stroke-width="1.1"/></svg>`,
  nations:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="#5f8fb0" stroke="#2a1808" stroke-width="1.3"/><path d="M11 13 q4 -2 6 2 t5 4 q-1 5 -5 4 t-4 4 M24 9 q5 3 3 7 t4 7" fill="#7aa35a" stroke="#2a1808" stroke-width=".9"/><path d="M6 20 h28 M20 6 q-8 14 0 28 M20 6 q8 14 0 28" fill="none" stroke="#2a1808" stroke-width=".7" opacity=".5"/><path d="M27 29 l5 6 M13 29 l-5 6" stroke="#3a240e" stroke-width="2.4" stroke-linecap="round"/><path d="M24 30 h11 M5 30 h11" stroke="#c99a3f" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+ armies:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 36V4" stroke="#5a3b18" stroke-width="2.600"/><path d="M9 5H33L27 12L33 19H9Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.200"/><path d="M15 36Q15 25 21 25T27 36Z" fill="#8c949c" stroke="#2a1808" stroke-width="1.200"/><circle cx="21" cy="21.500" r="4" fill="#8c949c" stroke="#2a1808" stroke-width="1.200"/><path d="M27 36Q27 28 31 28T35 36Z" fill="#a9b0b6" stroke="#2a1808"/><circle cx="31" cy="25.500" r="3" fill="#a9b0b6" stroke="#2a1808"/></svg>`,
  palace:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 35V15H10V19H15V11H25V19H30V15H35V35Z" fill="#c9b48c" stroke="#2a1808" stroke-width="1.400"/><path d="M13 11L20 4L27 11Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.200"/><path d="M4 15L7.500 9L11 15ZM29 15L32.500 9L36 15Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.200"/><path d="M16.500 35V28A3.500 3.500 0 0 1 23.500 28V35Z" fill="#4a2c12" stroke="#2a1808"/><path d="M18 15h4v5h-4ZM8 22h4v5H8ZM28 22h4v5h-4Z" fill="#ffd76a" stroke="#2a1808" stroke-width=".8"/></svg>`,
  people:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 35 Q5 24 14 23 Q23 24 24 35Z" fill="#8e1b22" stroke="#2a1808" stroke-width="1.2"/><circle cx="14" cy="15" r="6" fill="#e8c09a" stroke="#2a1808" stroke-width="1.2"/><path d="M18 36 Q19 25 27 24 Q36 25 37 36Z" fill="#2d4f9e" stroke="#2a1808" stroke-width="1.2"/><circle cx="27" cy="16" r="6" fill="#d9a77e" stroke="#2a1808" stroke-width="1.2"/><path d="M21 15 Q22 8 28 9 Q34 10 33 17 Q30 12 21 15Z" fill="#4a2c17"/><path d="M8 13 L8 7 L11 9.5 L14 5.5 L17 9.5 L20 7 L20 13Z" fill="#e2b93b" stroke="#2a1808" stroke-width=".9"/></svg>`,
  inventions:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="10" fill="#f6e49a" stroke="#2a1808" stroke-width="1.4"/><rect x="15" y="26" width="10" height="7" rx="1" fill="#8a8a8a" stroke="#2a1808" stroke-width="1.1"/><path d="M16 18 Q20 9 24 18" fill="none" stroke="#c46a1a" stroke-width="1.6"/><path d="M6 8 l3 3 M34 8 l-3 3 M4 18 h4 M36 18 h-4" stroke="#b8892d" stroke-width="1.5"/></svg>`,
@@ -3062,8 +2958,8 @@ const ICON = {
  empty:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="rivet" cx="20" cy="20" r="3.2" fill="#7a5c34"/><path d="M20 12v3M20 25v3M12 20h3M25 20h3" stroke="#7a5c34" stroke-width="1" opacity=".45"/></svg>`
 };
 const NOTCHES = [
- {k:"explore", label:"Explore"}, {k:"war", label:"War"}, {k:"romance", label:"Romance"}, {k:"knights", label:"Knights"}, {k:"family", label:"Family tree"}, {k:"treasury", label:"Treasury"},
- {k:"districts", label:"Districts"}, {k:"cities", label:"Cities"}, {k:"social", label:"Social web"}, {k:"nations", label:"International relations"}, {k:"court", label:"Royal court"}, {k:"inventions", label:"Inventions"}, {k:"palace", label:"The palace"}, {k:"people", label:"Characters"}, null,
+ {k:"explore", label:"Explore"}, {k:"war", label:"War"}, {k:"armies", label:"Armies"}, {k:"romance", label:"Romance"}, {k:"knights", label:"Knights"}, {k:"family", label:"Family tree"}, {k:"treasury", label:"Treasury"},
+ {k:"districts", label:"Districts"}, {k:"cities", label:"Cities"}, {k:"social", label:"Social web"}, {k:"nations", label:"International relations"}, {k:"court", label:"Royal court"}, {k:"inventions", label:"Inventions"}, {k:"palace", label:"The palace"}, {k:"people", label:"Characters"},
  {k:"chronicle", label:"Chronicle"}
 ];
 function renderNotches(){
@@ -3098,26 +2994,8 @@ function renderPanel(){
     h += btn(`Send a diplomat to ${r.name}`, away?"A diplomat is on the way":`${rulerOf(r.id)} · relations ${relName(r)}`, ()=>actDiplomat(r.id), !ap||away||S.gold<DIPLOMAT_COST); } }
   h += `<h4>The map</h4><p class="note">Click one of our cities to walk its streets, or a foreign town to assault it. Click a land tile to claim wild land or, in wartime, occupy enemy land using marches.</p>`;
  }
- if(page==="war"){
-  { const A=armyOf(S.player); h += `<h2>War Council</h2><div class="row"><span>Our militants</span><span>${A.troops.toLocaleString()} of ${A.max.toLocaleString()} who could serve</span></div><div class="row"><span>Fighting quality</span><span>×${A.quality.toFixed(2)} · strength ${A.strength.toLocaleString()}</span></div>`; }
-  h += `<p class="note">Declare war, then march into bordering enemy lands (outlined red) to give battle. Enemy trade routes show as red dashes: occupying land they cross cuts them off from their capital, so their cut-off towns pay no taxes, send few soldiers, defend weakly and may starve. Then assault towns ringed in red with deeds. Land taken is only occupied until the war is settled: the peace treaty decides who keeps what. A kingdom down to its last city fights hardest for it and surrenders when it falls, unless we have overrun it: if nothing is left to it but its capital, or we have a war score of 60 or more and hold as much of its land as it still holds, taking the last city conquers the kingdom.</p>`;
-  const NB = neighbours(S.player);
-  const others = Object.values(S.realms).filter(o=>o.alive && o.id!==S.player && known(o.id)).sort((a,b)=>owned(b.id).length-owned(a.id).length);
-  if(!others.length) h += `<p class="note">Your scouts have found no other realm yet.</p>`;
-  for(const o of others){
-   const w=atWar(S.player,o.id), t=truce(S.player,o.id), nb=NB.includes(o.id);
-   const st = w?"<b style='color:#8a1f1f'>AT WAR</b>":S.allies[o.id]?"<b style='color:#2f5a1a'>Ally</b>":t?`Truce until ${S.realms[S.player].truce[o.id]}`:"At peace";
-   h += `<div class="person"><b style="color:${o.color}">●</b> <b>${o.name}</b> <span class="meta">· ${powerName(o)} · ${owned(o.id).length} towns, ${tileCount(o.id)} lands · ${st}${nb?"":" · out of reach"}</span><div class="meta">${rulerOf(o.id)} · about ${armyOf(o.id).troops.toLocaleString()} militants</div>`;
-   if(o.atWar.length) h += `<div class="meta">Fighting: ${o.atWar.map(x=>S.realms[x].name).join(", ")}</div>`;
-   h += `</div>`;
-   if(w && owned(o.id).length===1){ const oc=occupiedBy(S.player,o.id).length, rem=tileCount(o.id), sc=warScore(S.player,o.id); h += `<div class="meta">${canAnnex(S.player,o.id)?`<b style="color:#2f5a1a">If their last city falls, ${o.name} is conquered.</b>`:`Down to its last city: storming it forces a surrender. To conquer ${o.name} outright, take every land around its capital, or win a war score of ${ANNEX_SCORE} (now ${sc}) while holding at least as much of its land as it still holds (we hold ${oc}, it holds ${rem}).`}</div>`; }
-   if(w && cutShareOf(o.id)>0) h += `<div class="meta" style="color:#2f5a1a">Their trade routes are severed: ${Math.round(cutShareOf(o.id)*100)}% of their people are cut off from their capital.</div>`;
-   h += `<div class="meta">Relations: ${relName(o)}${w?` · war score ${warScore(S.player,o.id)>0?"+":""}${warScore(S.player,o.id)} · we occupy ${occupiedBy(S.player,o.id).length} of their lands, they occupy ${occupiedBy(o.id,S.player).length} of ours`:""}</div>`;
-   if(w) h += btn(`Offer terms of peace to ${o.name}`, "Choose the terms · 1 deed", ()=>actPeace(o.id), !ap);
-   else if(S.allies[o.id]) h += `<p class="note">Our ally${(S.treaties||{})[o.id]?.alliance?" by treaty":" by marriage"}: ${kinWith(o.id)?"we share blood, and ":""}they may take up arms when we are attacked, and will call on us in turn.</p>`;
-   else if(!t && nb) h += btn(`Declare war on ${o.name}`, `1 deed · their ruler will not forget it${napActive(o.id)?" · breaks our pact":""}`, ()=>actDeclare(o.id), !ap, true);
-  }
- }
+ if(page==="war") h += renderWar();
+ if(page==="armies") h += renderArmiesPage();
  if(page==="romance"){
   h += renderRomance();
  }
@@ -3167,11 +3045,12 @@ function renderCard(){
     h += btn("Set sail", `1 deed · ${sea} season${sea>1?"s":""} at sea · 8% risk of loss`, ()=>actSendColony(i, ($("colname")?.value||"").trim()||sug), !canAct());
     h += btn("Choose another shore", "", ()=>{ selected=null; render(); }); }
    c.innerHTML=h; c.style.display="block"; return; } }
+ if(armyById(ARMY)){ c.innerHTML=armyCard(armyById(ARMY)); c.style.display="block"; return; }
  if(selected && String(selected).startsWith("fog:")){ const i=+selected.slice(4), ap=canAct(), pl=planExplore(i);
   const ow=S.tiles[i], adj=tileAdj(S.player,i), mv=S.marches>0&&!S.over;
   let h = `<button class="x" aria-label="Close">×</button><h3>${ow?"Lands of "+S.realms[ow].name:"Unclaimed wilds"}</h3><div class="sub">${ow?`<b style="color:${S.realms[ow].color}">●</b> `:""}Unexplored</div><p class="note">Nobody at court knows what has been built here. Explorers will chart about a fifth of this unexplored region.</p>`;
   if(!ow) h += btn("Claim this land", adj?"1 march · 10 gold":"Must border our lands", ()=>actClaim(i), !mv||!adj||S.gold<10);
-  else if(ow!==S.player && atWar(S.player,ow)) h += btn("March in and give battle", adj?"1 march":"Must border lands we hold", ()=>actOccupy(i), !mv||!adj, true);
+  else if(ow!==S.player && atWar(S.player,ow)) h += sendArmyBtn(i);
   if(!pl.ok) h += `<p class="note"><b>${pl.why}</b></p>`;
   else h += btn(pl.sea?`Send a ship from ${pl.port.name}`:"Send scouts overland", pl.sea?`${pl.cost} gold · ${pl.seasons} seasons: sail out, map the coast, sail home · back by ${when(turn()+pl.seasons)}`:`${pl.cost} gold · reports by the end of this season`, ()=>actExplore(i), !ap||S.gold<pl.cost);
   c.innerHTML=h; c.style.display="block"; return; }
@@ -3220,8 +3099,8 @@ function renderCard(){
    }
   }
   else if(atWar(S.player,o)){ const nr=liveRoutes(o).filter(([a,b])=>a===i||b===i).length; if(nr) h += `<p class="note">${S.realms[o].name}'s trade route runs through here (red dashes). Taking this land cuts it.</p>`;
-   h += btn("Occupy this land", adj?"1 march":"Must border lands we hold", ()=>actOccupy(i), !ap||!adj, true); }
-  else h += `<p class="note">We are at peace with ${S.realms[o].name}.</p>`;
+   h += foeHere(i)+sendArmyBtn(i); }
+  else h += foeHere(i)+`<p class="note">We are at peace with ${S.realms[o].name}.</p>`;
   c.innerHTML=h; c.style.display="block"; return; }
  const p=S.places.find(x=>x.id===selected);
  if(!p){ c.style.display="none"; return; }
@@ -3233,8 +3112,7 @@ function renderCard(){
  if(mine){
   h += btn("Walk the streets", "Build, develop and fortify in the city", ()=>{ selected=null; openCity(p.id); render(); });
  } else if(atWar(S.player,p.owner)){
-  const rch=reachable(S.player,p);
-  h += btn("Assault the town", rch?"1 deed":"Out of reach: too far from our lands or ports", ()=>actAttack(p), !ap||!rch, true);
+  h += `<div class="row"><span>Garrison</span><span>${S.seen[p.tile]?`about ${Math.round(garrison(p)/10)*10}`:"unknown"}</span></div>`+foeHere(p.tile)+sendArmyBtn(p.tile);
  } else h += `<p class="note">We are at peace with ${o.name}. Declare war from the War page (crossed swords).</p>`;
  c.innerHTML = h; c.style.display="block";
 }
@@ -3306,6 +3184,7 @@ function buildMap(){
   <path id="routes" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"/>
  <g id="devs"></g>
  <g id="places"></g>
+ <g id="armies"></g>
  <g id="rlabels" pointer-events="none"></g>
  <rect x="-500" y="-500" width="2000" height="1800" fill="url(#vig)" pointer-events="none"/>`;
  CELLEL=[]; LODK=-1;
@@ -3343,7 +3222,7 @@ function applyLive(){
  svg.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;
 }
 function setVBsoon(delay=170){ applyLive(); clearTimeout(commitT); if(delay>=0) commitT=setTimeout(setVB, delay); }
-function setVB(){ clearTimeout(commitT); setLOD(); vbC={...vb}; $("map").classList.toggle("far", vb.w>FAR_W); $("map").style.transform=""; $("map").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k=PS(); for(const g of document.querySelectorAll("#places .place, #devs .dv")) g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${k})`); $("dlabels")?.setAttribute("font-size", (8*k).toFixed(2)); }
+function setVB(){ clearTimeout(commitT); setLOD(); vbC={...vb}; $("map").classList.toggle("far", vb.w>FAR_W); $("map").style.transform=""; $("map").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k=PS(); for(const g of document.querySelectorAll("#places .place, #devs .dv, #armies .army")) g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${k})`); $("dlabels")?.setAttribute("font-size", (8*k).toFixed(2)); }
 function aspect(){ const r=$("map").getBoundingClientRect(); return (r.width>10&&r.height>10)? r.width/r.height : 1.25; }
 const maxW = () => Math.max(1000, MAP_H*aspect());
 function clampBox(b){ if(b.w>=1300) b.x=(1000-b.w)/2; else b.x=clamp(b.x,-150,1150-b.w); if(b.h>=MAP_H+200) b.y=(MAP_H-b.h)/2; else b.y=clamp(b.y,-100,MAP_H+100-b.h); return b; }
@@ -3382,7 +3261,10 @@ function bindMap(){
   const dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy)); if(moved>4){ svg.classList.add("drag"); vb.x=drag.vx-dx*s; vb.y=drag.vy-dy*s; clampVB(); setVBsoon(-1); } });
  window.addEventListener("pointerup", e=>{ if(drag && moved>4) setVB(); if(drag && moved<=4){ const g=e.target.closest&&e.target.closest(".place"); const cl=e.target.closest&&e.target.closest(".cell"); const mineTown = id => { const q=S.places.find(x=>x.id===id); return q && q.owner===S.player; };
  const rtile = g ? S.places.find(x=>x.id===g.dataset.id)?.tile : cl ? +cl.dataset.i : null;
- if(DEDIT && rtile!=null && S.tiles[rtile]===S.player){ actDistrictTile(rtile); }
+ const ga=e.target.closest&&e.target.closest(".army"), A0=armyById(ARMY);
+ if(ga && !DEDIT && !ROUTE && !COLONY_PICK){ const x=armyById(ga.dataset.aid); if(x.rid===S.player) pickArmy(x.id); else if(A0) orderArmy(A0,x.tile); else { selected="tile:"+x.tile; render(); } }
+ else if(A0 && rtile!=null && !DEDIT && !ROUTE && !COLONY_PICK){ orderArmy(A0,rtile); }
+ else if(DEDIT && rtile!=null && S.tiles[rtile]===S.player){ actDistrictTile(rtile); }
  else if(ROUTE && rtile!=null && routeOK(S.player,rtile)){ actLayRoute(rtile); }
  else if(g){ if(mineTown(g.dataset.id)){ selected=null; openCity(g.dataset.id); render(); } else { selected=g.dataset.id; render(); } } else if(cl){ const ci=+cl.dataset.i; if(COLONY_PICK && colonyTarget(ci)) selected="col:"+ci; else if(fogged(ci)) selected="fog:"+ci; else if(TOWNAT.has(ci)){ const id=S.places[TOWNAT.get(ci)].id; if(mineTown(id)){ selected=null; openCity(id); } else selected=id; } else selected="tile:"+ci; render(); } } drag=null; svg.classList.remove("drag"); });
  { /* the eye cycles: everything shown → icons hidden → icons and all writing hidden (borders and colours only) */
@@ -3430,7 +3312,7 @@ function startScreen(){
 /* ---------- wiring ---------- */
 $("notches").onclick = e=>{ const b=e.target.closest("button[data-p]"); if(!b || !S) return; page = page===b.dataset.p ? null : b.dataset.p; if(page==="people") CHAR=null; if(page==="palace"){ ROOM=null; PWHO=null; } render(); };
 $("pagex").onclick = () => { page=null; render(); };
-document.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest?.("[data-room],[data-pw]")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); return; } if(e.key!=="Escape" || $("modalbg").style.display==="flex") return; if(cityId){ closeCity(); return; } if(page){ page=null; render(); } });
+document.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest?.("[data-room],[data-pw]")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); return; } if(e.key!=="Escape" || $("modalbg").style.display==="flex") return; if(cityId){ closeCity(); return; } if(page){ page=null; render(); } else if(ARMY!=null){ ARMY=null; SAIL=null; render(); } });
 document.addEventListener("click", e=>{
  const pw=e.target.closest(".scene [data-pw]"); if(pw){ const id=pw.dataset.pw; if(id===S.rulerId) openChar(id); else { PWHO=PWHO===id?null:id; render(); } return; }
  const rm=e.target.closest("[data-room]"); if(rm){ ROOM=rm.dataset.room; PWHO=null; render(); $("panel").scrollTop=0; return; }
@@ -3438,7 +3320,7 @@ document.addEventListener("click", e=>{
  const b=e.target.closest("[data-b]"); if(b && BTN[b.dataset.b] && !b.disabled){ BTN[b.dataset.b](); return; }
  const wn=e.target.closest(".web .wn"); if(wn){ if(WEBDRAG){ WEBDRAG=false; return; } WEBFOCUS = WEBFOCUS===wn.dataset.id ? null : wn.dataset.id; render(); return; }
  const pc=e.target.closest("#ftree .pc[data-pid]"); if(pc){ if(FTDRAG){ FTDRAG=false; return; } FTFOCUS=pc.dataset.pid; FTMODE="person"; render(); return; }
- if(e.target.closest("#card .x")){ ROUTE=null; if(COLONY_PICK && !String(selected||"").startsWith("col:")) COLONY_PICK=null; selected=null; render(); }
+ if(e.target.closest("#card .x")){ ROUTE=null; ARMY=null; SAIL=null; if(COLONY_PICK && !String(selected||"").startsWith("col:")) COLONY_PICK=null; selected=null; render(); }
 });
 $("endyear").onclick = endSeason;
 (function paperTexture(){
