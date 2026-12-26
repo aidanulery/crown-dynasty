@@ -185,13 +185,13 @@ const foreignPeople = () => Object.values(S.realms).filter(r=>r.alive&&r.id!==S.
 function rolesOf(p){ const L=[], r=ruler(); if(p===r) return [`${rulerTitle()} of ${pr().name}`]; const R0=realmOfRuler(p);
  if(R0) L.push(`${kingWord(p.gender,R0.id)} of ${R0.name}`); else if(p.foreign && p.realm && S.realms[p.realm]?.alive && !p.spouses.some(x=>person(x)?.house===S.dynasty)) L.push(foreignHeir(p.realm)===p?`heir to ${S.realms[p.realm].name}`:`of the house of ${S.realms[p.realm].name}`);
  if(p.id===S.spouseId) L.push(p.gender==="f"?"queen consort":"consort"); else { const k=relLabel(p); if(k && k!=="kin") L.push(k); }
- if(p.bastard) L.push(p.legit?"legitimised":"bastard"); const o=officeOf(p); if(o) L.push(OFFICES[o].name.toLowerCase()); const d=dukeOf(p); if(d) L.push(`${dukeTitle(p).toLowerCase()} of ${d.name}`); if(knightOf(p)) L.push("knight");
+ if(p.bastard) L.push(p.legit?"legitimised":"bastard"); const o=officeOf(p); if(o) L.push(OFFICES[o].name.toLowerCase()); const d=dukeOf(p); if(d) L.push(`${dukeTitle(p).toLowerCase()} of ${d.name}`); { const t=governs(p); if(t) L.unshift(`governor of ${t.name}`); } if(knightOf(p)) L.push("knight");
  if(p.jail) L.push("prisoner"); if(p.hostage) L.push("hostage"); if(p.captive) L.push(p.captive.hostage?`hostage in ${S.realms[p.captive.by]?.name}`:`prisoner of ${S.realms[p.captive.by]?.name}`); if(p.exiled) L.push("exile"); if(!L.length) L.push(p.noble||p.origin==="noble"?"courtier":"noble"); return L; }
 const figRole = p => p.id===S.rulerId||realmOfRuler(p)?"monarch":p.id===S.spouseId?"consort":officeOf(p)||(heir()===p?"heir":dukeOf(p)?"duke":knightOf(p)||p.knight?"knight":"court");
 const fullName = p => { const R0=realmOfRuler(p); return R0?rulerOf(R0.id):`${p.name}${p.knight?"":` ${p.house===S.dynasty?"of House ":""}${p.house}`}`; };
 function whisper(t){ (S.whispers ||= []).unshift({at:turn(),t}); if(S.whispers.length>40) S.whispers.length=40; }
 const attMax = () => (S.rulerId && age(ruler())<16 ? 4 : 5) + (palaceLvl("throne")>=2?1:0) + (S.empire?EMPIRE.audiences:0);
-const power = p => { let v=0; const d=dukeOf(p), k=knightOf(p); if(d) v+=10+d.tiles.length*1.1; if(k) v+=k.pop*1.6; if(officeOf(p)) v+=8; if(p.id===S.spouseId) v+=8; if(successionLine().slice(0,3).includes(p)) v+=9; else if(p.house===S.dynasty) v+=4; return Math.round(v+2); };
+const power = p => { let v=0; const d=dukeOf(p), k=knightOf(p); if(d) v+=10+d.tiles.length*1.1; { const t=governs(p); if(t) v+=8+terrTiles(t).length*0.6; } if(k) v+=k.pop*1.6; if(officeOf(p)) v+=8; if(p.id===S.spouseId) v+=8; if(successionLine().slice(0,3).includes(p)) v+=9; else if(p.house===S.dynasty) v+=4; return Math.round(v+2); };
 
 /* ---------- speech: a line to fit the temper ---------- */
 const SAY = {
