@@ -461,7 +461,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.23";
+const VERSION = "pre-alpha v0.5.24";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -664,7 +664,7 @@ const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
 const placeIdx = p => S.places.indexOf(p);
 const tileOfTown = p => p.tile;
 let TOWNAT = new Map();   // tile index -> town index; rebuilt when towns are founded
-function syncTowns(){ if(!S) return; if(!S.goods && S.places){ const o=S.res??60; S.goods={timber:Math.round(o*.4)+20,stone:Math.round(o*.25)+10,iron:Math.round(o*.1)+5,salt:Math.round(o*.15)+10,peat:Math.round(o*.1)+15}; } if(S.places && !S.h25){ for(const p of S.places) if(p.houses!=null) p.houses*=4; S.h25=true; } if(S.people && S.founderId && !S.eldersDone && person(S.founderId) && person(S.founderId).father==null) createElders(person(S.founderId), S.player); S.eldersDone=true; if(!S.homes) S.homes = CELLS.map(c=>c[1]); S.trade ||= {}; S.tax ||= "fair"; if(S.tiles && S.realms && Object.values(S.realms).some(r=>r.id!==S.player && r.might==null)) assignPowers(false);
+function syncTowns(){ if(S?.places) syncMetros(); if(!S) return; if(!S.goods && S.places){ const o=S.res??60; S.goods={timber:Math.round(o*.4)+20,stone:Math.round(o*.25)+10,iron:Math.round(o*.1)+5,salt:Math.round(o*.15)+10,peat:Math.round(o*.1)+15}; } if(S.places && !S.h25){ for(const p of S.places) if(p.houses!=null) p.houses*=4; S.h25=true; } if(S.people && S.founderId && !S.eldersDone && person(S.founderId) && person(S.founderId).father==null) createElders(person(S.founderId), S.player); S.eldersDone=true; if(!S.homes) S.homes = CELLS.map(c=>c[1]); S.trade ||= {}; S.tax ||= "fair"; if(S.tiles && S.realms && Object.values(S.realms).some(r=>r.id!==S.player && r.might==null)) assignPowers(false);
  if(S.tiles && (S.routes==null || Object.values(S.realms||{}).some(r=>r.alive && r.id!==S.player && r.routes==null))){ TOWNAT = new Map(S.places.map((p,k)=>[p.tile ?? TOWNCELL[k],k])); if(S.routes==null){ S.routes=[]; autoRoutes(); } for(const r of Object.values(S.realms)) if(r.id!==S.player && r.routes==null){ r.routes=[]; r.food??=80; r.res??=60; autoRoutes(r.id); } } S.relief ??= 0; S.places.forEach((p,k)=>{ if(p.tile==null) p.tile = TOWNCELL[k]; if(p.pop==null) p.pop = townPeople(p); cityInit(p); fleetInit(p); }); TOWNAT = new Map(S.places.map((p,k)=>[p.tile,k])); if(S.tiles && S.homes) autoDistricts(); }
 const tileCount = rid => S.tiles.reduce((n,t)=>n+(t===rid),0);
 const tileAdj = (rid,i) => NEI[i].some(j=>S.tiles[j]===rid);
@@ -773,7 +773,7 @@ const costText = (g, r, kind) => [g?`${g} gold`:"", goodsText(goodsCost(r,kind))
 const MINE = [null, {lvl:"I",gold:25,g:180,r:85}, {lvl:"II",gold:15,g:120,r:60}, {lvl:"III",gold:10,g:80,r:40}, {lvl:"IV",gold:5,g:60,r:25}];   // index = mine level; IV is the first built, I the richest
 // Village stages: 1 = village, 2 = market village; a grown market village can be raised into a new city.
 const CAPITAL_PEOPLE = 1000, CITY_PEOPLE = 700, PEOPLE_PER_DEV = 150;
-const townPeople = p => (p.base || (p.capital?CAPITAL_PEOPLE:CITY_PEOPLE)) + PEOPLE_PER_DEV*(p.dev-1);   // a town's capacity
+const townPeople = p => (p.base || (p.capital?CAPITAL_PEOPLE:CITY_PEOPLE)) + PEOPLE_PER_DEV*(p.dev-1+(p.metro?METRO.levels:0));   // a town's capacity
 /* Deaths: war and famine kill people in a realm's towns (the named town first). Every town keeps at least
    MIN_TOWN_PEOPLE, and towns slowly refill towards their capacity while their people are fed. */
 const MIN_TOWN_PEOPLE = 100, REGROW = 0.03;
@@ -836,7 +836,7 @@ const workYield = d => MINE[workLvl(d)].gold;
 /* Works on a land that touches one of the realm's own cities yield ten more than they would elsewhere (or half as much again, where that is more): hands, carts and buyers are at the gate. */
 const CITY_BOOST = 10;
 const cityBeside = i => { if(!S.tiles[i]) return null; for(const j of NEI[i]) if(TOWNAT.has(j) && S.tiles[j]===S.tiles[i]) return S.places[TOWNAT.get(j)]; return null; };
-const siteYield = (i,t,L=workLvl(devsAt(i)[t])) => { const v=GOOD_WORKS[t] ? GOOD_YIELD[L] : MINE[L].gold; return cityBeside(i) ? Math.max(v+CITY_BOOST, Math.round(v*1.5)) : v; };
+const siteYield = (i,t,L=workLvl(devsAt(i)[t])) => { const v=GOOD_WORKS[t] ? GOOD_YIELD[L] : MINE[L].gold; const m=metroNear(i); return m===2 ? Math.max(v+METRO.near, v*2) : cityBeside(i) ? Math.max(v+CITY_BOOST, Math.round(v*1.5)) : m ? v+METRO.far : v; };
 const farmsNear = (i, owner) => NEI[i].filter(j=>S.tiles[j]===owner && devsAt(j).farm).length;
 const inSupport = i => supportSet().has(i);
 function whyNot(i,t,rid=S.player){   // reason a development can't be added here, or "" if it can (cost aside)
@@ -873,7 +873,7 @@ function economy(rid, withNets=true){
  if(rid===S.player){ E.vice={}; E.goldVice=0; for(const d of S.districts||[]) if(d.vice){ const v=viceShare(d); E.vice[d.id]=v; E.goldVice+=v; } }
  E.goldInv = Math.round((E.goldTiles + E.goldPeople + E.goldMines + E.goldBld + E.goldTrade)*(CB.goldMul-1));
  E.gold = E.goldTiles + E.goldPeople + E.goldMines + E.goldBld + E.goldTrade + E.goldInv - (rid===S.player ? relief()+E.goldVice : 0); E.learn = CB.learn;
- E.eat = Math.ceil(E.people/PEOPLE_PER_FOOD); E.netFood = E.food - E.eat;
+ E.eat = Math.ceil(E.people/PEOPLE_PER_FOOD)+METRO.food*metrosOf(rid).length; E.netFood = E.food - E.eat;
  E.res = RES_PER_WILD_TILE*E.wild; E.goods={timber:0,stone:0,iron:0,salt:0,peat:0}; E.grain=0;
  if(withNets){ const T=tradeNets(rid); E.nets=T.nets; E.cut=T.nets.filter(n=>!n.royal);
   if(T.royal){ E.royalFood=T.royal.food+E.reliefFood; E.royalEat=T.royal.eat; E.netFood=E.royalFood-E.royalEat; E.res=T.royal.res; E.goods={...T.royal.goods}; for(const k in CB.goods) E.goods[k]=(E.goods[k]||0)+CB.goods[k]; E.grain=T.royal.grain; E.cutRes=E.cut.reduce((a,n)=>a+n.res,0); }
@@ -928,7 +928,7 @@ function tradeNets(rid=S.player){
   if(d?.farm) N.food+=siteYield(i,"farm"); if(d?.fish) N.food+=siteYield(i,"fish");
   if(d && !(rid===S.player && S.unint?.[i])) for(const k in GOOD_WORKS) if(d[k]){ const y=siteYield(i,k); N.goods[GOOD_WORKS[k].good]+=y; N.res+=y; }
   if(!TOWNAT.has(i) && !hasDevs(i) && !(rid===S.player && S.unint?.[i])){ const gk=tileGood(i); if(gk==="grain"){ N.grain+=RES_PER_WILD_TILE; N.food+=RES_PER_WILD_TILE; } else { N.goods[gk]+=RES_PER_WILD_TILE; N.res+=RES_PER_WILD_TILE; } } }
- for(const N of nets.values()) N.eat = Math.ceil(N.people/PEOPLE_PER_FOOD);
+ for(const N of nets.values()) N.eat = Math.ceil(N.people/PEOPLE_PER_FOOD) + METRO.food*N.members.filter(m=>m.town?.metro).length;
  return {nets:[...nets.values()], royal, tileNet};
 }
 const netName = N => { const t=N.members.filter(m=>m.town).map(m=>m.name), v=N.members.length-t.length;
@@ -1356,7 +1356,8 @@ function aiCityWorks(r){   // building in their cities takes a deed each time, a
   const need=Math.min(20, housesNeeded(p)+1-p.houses); if(need>0 && r.gold>=need*HOUSE_COST+100){ r.gold-=need*HOUSE_COST; p.houses+=need; r.ap--; continue; }
   if(r.gold<500) continue;
   const c=TOWNCOST.develop(p); if(Math.random()<0.25 && r.gold>=c.g*2 && aiPay(r,c.g,c.r,false,"develop")){ p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; r.ap--; continue; }
-  const fc=TOWNCOST.fortify(p); if(p.fort<4 && Math.random()<0.15 && r.gold>=fc.g*2 && aiPay(r,fc.g,fc.r,true,"fortify")){ p.fort++; } }
+  const fc=TOWNCOST.fortify(p); if(p.fort<4 && Math.random()<0.15 && r.gold>=fc.g*2 && aiPay(r,fc.g,fc.r,true,"fortify")){ p.fort++; continue; }
+  if(Math.random()<0.06) aiCityBuild(r,p); }
 }
 const pickSite = c => { const b=c.filter(cityBeside); return pick(b.length && Math.random()<0.7 ? b : c); };
 function aiDevelop(r){
@@ -2362,7 +2363,7 @@ function cityBonus(rid){   // realm-wide effects of city buildings
   if(b.blacksmith) smiths++; if(b.barracks) barracks++; if(b.bank) banks++; if(b.foundry) foundries++;
   if(b.granary) B.food+=3; if(b.library) B.learn+=1; if(b.university) B.learn+=3; if(b.printing){ B.learn+=2; B.gold+=5; } if(b.observatory) B.learn+=2;
   if(b.guildhall) for(const k in B.goods) B.goods[k]+=1;
-  if(b.factory){ B.gold+=30; B.goods.timber+=3; B.goods.iron+=3; } if(b.station){ B.gold+=15; B.food+=5; } if(b.power) B.gold+=40; }
+  if(b.factory){ B.gold+=30; B.goods.timber+=3; B.goods.iron+=3; } if(b.station){ B.gold+=15; B.food+=5; } if(b.power) B.gold+=40; if(metroLive(p)){ B.gold+=METRO.gold; B.learn+=METRO.learn; } }
  B.quality = 0.08*Math.min(3,smiths) + 0.1*Math.min(2,foundries) + (rid===S.player && hasInv("artillery") ? 0.05 : 0); B.rally = 0.06*Math.min(3,barracks);
  B.goldMul = 1 + 0.08*Math.min(3,banks) + (rid===S.player ? (hasInv("clock")?0.05:0) + (hasInv("automobile")?0.1:0) : 0);
  return B;
@@ -2411,8 +2412,8 @@ const LAYOUT = new Map();
 function seaAngle(p){ cellInit(); const [x,y]=CELLC[p.tile], ns=NEI[p.tile]; if(!ns.length) return Math.atan2(y-400,x-500);
  let ax=0, ay=0; for(const j of ns){ ax+=CELLC[j][0]; ay+=CELLC[j][1]; } ax/=ns.length; ay/=ns.length; return Math.atan2(y-ay, x-ax); }
 function cityLayout(p){
- cityInit(p); const key=p.id+":"+p.seed+":"+p.dev; if(LAYOUT.has(key)) return LAYOUT.get(key);
- const r=rngFrom(p.seed), R = Math.min(300, 135 + 18*p.dev), pattern = ["radial","grid","winding"][Math.floor(r()*3)];
+ cityInit(p); const lvl=p.dev+(p.metro?METRO.levels:0), key=p.id+":"+p.seed+":"+lvl; if(LAYOUT.has(key)) return LAYOUT.get(key);
+ const r=rngFrom(p.seed), R = Math.min(300, 135 + 18*lvl), pattern = ["radial","grid","winding"][Math.floor(r()*3)];
  // coast for ports: the sea lies beyond a wavy line on the seaward side
  let sea=null;
  if(p.port){ const a=seaAngle(p), d=R*0.92+r()*30, nx=Math.cos(a), ny=Math.sin(a), tx=-ny, ty=nx, pts=[];
@@ -2521,6 +2522,7 @@ function drawCity(p){
  for(const rd of L.roads) s += `<path d="${roadD(rd)}" fill="none" stroke="#6e5434" stroke-width="${rd.w+4}" stroke-linecap="round" stroke-linejoin="round"/>`;
  for(const rd of L.roads) s += `<path d="${roadD(rd)}" fill="none" stroke="#c9b083" stroke-width="${rd.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
  s += `<circle cx="${CX}" cy="${CY}" r="34" fill="#c6b48c" stroke="#6e5434" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="34" fill="url(#cgrass)" opacity=".12"/><circle cx="${CX}" cy="${CY}" r="6" fill="#5a6a7a" stroke="#3a3428" stroke-width="2"/>`;
+ if(p.metro) s += `<g transform="translate(${CX} ${CY})"><title>The great square</title><circle r="46" fill="#d8c9a2" stroke="#6e5434" stroke-width="3"/><circle r="38" fill="none" stroke="#b39a68" stroke-width="2" stroke-dasharray="5 4"/>${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a}) translate(0,-30)"><circle r="4.500" fill="#5f7d3e" stroke="#33461f"/></g>`).join("")}<rect x="-9" y="2" width="18" height="7" fill="#b8a988" stroke="#3a3428"/><path d="M-4 2L-3 -30H3L4 2Z" fill="#efe6cf" stroke="#3a3428" stroke-width="1.200"/><circle cy="-34" r="5" fill="#d9a930" stroke="#5a3d0c" stroke-width="1.200"/></g>`;
  // houses actually built, from the outskirts inward
  const n=Math.min(p.houses||0, L.plots.length);
  for(let k=0;k<n;k++){ const [x,y,a,t]=L.plots[k], [c1,c2]=ROOF[t]; s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><rect x="-4.2" y="-3.4" width="8.4" height="6.8" fill="${c1}" stroke="#3a2a18" stroke-width=".6"/><path d="M-4.2 0 H4.2" stroke="${c2}" stroke-width=".9"/><rect x="-4.2" y="0" width="8.4" height="3.4" fill="${c2}" opacity=".35"/></g>`; }
@@ -2554,9 +2556,9 @@ function renderCity(){
  if(!GRASSN) GRASSN = noiseURL(256, 6, 4, [60,70,30], 0, .35, 31);
  $("citymap").innerHTML = drawCity(p);
  const need=housesNeeded(p), free=L.houseSlots-p.houses, short=need>p.houses;
- let h = `<button class="x" id="cityx" aria-label="Close the city">×</button><h2>${p.name}</h2><p class="note">${pr().name}${p.capital?" · royal capital":""}${p.colony?" · colony":""}${p.port?" · port":""}${p.founded!=null?` · ${p.colony?"founded":"chartered"} ${when(p.founded)}`:""}</p>`; if(RULED) h += `<div class="notice info">${ic("crown",16)}<span>${RULED}, and does the building. Take the district back on the Districts page to build here yourself.</span></div>`;
+ let h = `<button class="x" id="cityx" aria-label="Close the city">×</button><h2>${p.name}</h2><p class="note">${pr().name}${p.metro?" · metropolis":""}${p.capital?" · royal capital":""}${p.colony?" · colony":""}${p.port?" · port":""}${p.founded!=null?` · ${p.colony?"founded":"chartered"} ${when(p.founded)}`:""}</p>`; if(RULED) h += `<div class="notice info">${ic("crown",16)}<span>${RULED}, and does the building. Take the district back on the Districts page to build here yourself.</span></div>`;
  if(p.capital) h += btn("Enter the palace", "walk its rooms: hold court, give feasts, visit the dungeon", ()=>{ closeCity(); page="palace"; ROOM=null; PWHO=null; selected=null; render(); });
- h += `<div class="row"><span>People</span><span>${(p.pop??townPeople(p)).toLocaleString()} of ${townPeople(p).toLocaleString()}</span></div>`;
+ h += `<div class="row"><span>People</span><span>${(p.pop??townPeople(p)).toLocaleString()} of ${townPeople(p).toLocaleString()}</span></div>`+metroPanel(p);
  h += `<div class="row"><span>Homes</span><span style="color:${short?"#8a1f1f":"inherit"}">${p.houses} houses for ${housing(p).toLocaleString()} people${short?` · ${need-p.houses} more needed`:""}</span></div>`;
  h += `<div class="row"><span>Development</span><span>level ${p.dev}</span></div><div class="row"><span>Walls</span><span>${FORT_NAME[p.fort]}</span></div>`;
  h += `<h4>Village houses</h4><p class="note">Each house shelters ${PEOPLE_PER_HOUSE} people. People without a roof leave the city, and a city cannot grow past its houses. ${free>0?`Room for ${free} more house${free>1?"s":""} along the streets; developing the city lays out more.`:"Every plot along the streets is built. Develop the city to lay out more."}</p><div class="btnrow">`;
@@ -2721,7 +2723,7 @@ function endSeason(){
  villagesSeason(summary);
  viceSeason(summary, E);
  districtSeason(summary);
- housingSeason(summary);
+ housingSeason(summary); metroSeason(S.player,summary);
  diseaseSeason(summary); researchSeason(summary);
  if(!S.starving) regrow(S.player);
  for(const r of Object.values(S.realms)) if(r.alive && r.id!==S.player) regrow(r.id);
@@ -2741,7 +2743,7 @@ function endSeason(){
   { const wild=[];
     for(let i=0;i<S.tiles.length;i++){ const t=S.tiles[i]; if(t===r.id || TOWNAT.has(i) || !tileAdj(r.id,i)) continue; if(t===null) wild.push(i); }
     let grab = (winter?0.3:1)*(0.10+0.18*M); while(wild.length && marches>0 && r.gold>=10 && Math.random()<grab){ S.tiles[wild.splice(Math.floor(Math.random()*wild.length),1)[0]]=r.id; marches--; r.gold-=10; grab*=0.5; }
-    aiCityWorks(r);
+    aiCityWorks(r); aiMetro(r); metroSeason(r.id);
     // a full treasury does not stay full: courts, guards and favourites see to that (otherwise it would all become armies)
     if(r.gold>1200) r.gold-=Math.round((r.gold-1200)*0.12);
     // most seasons one deed goes to the land, seldom two: the rest is spent at court and at war, as ours is
@@ -2806,7 +2808,7 @@ function render(){
   {k:"People", i:"people", v:E.people.toLocaleString(), d:S.popDelta?(S.popDelta>0?"+":"")+S.popDelta.toLocaleString():"", bad:(S.popDelta||0)<0, t:`${E.townPeople.toLocaleString()} in towns (room for ${E.capacity.toLocaleString()}; they regrow 3% a season while fed), ${E.villagePeople} in ${E.villages} village${E.villages===1?"":"s"}${S.dead?` · ${S.dead.toLocaleString()} lost to war, famine and plague this reign`:""}`},
   {k:"Towns", i:"town", v:owned(S.player).length},
   {k:"Lands", i:"land", v:E.tiles, t:`${E.wild} left wild: each yields the good of its land (plains grain, forest timber, mountain stone, coast salt, marsh peat, swamp iron)`},
-  ...GOOD_KEYS.map(k=>({k:GOODS[k].name, i:GOODIC[k], v:Math.round(goodsOf(S)[k]), d:sg((E.goods?.[k]||0)+dealNet(k)), g:1, t:`${GOODS[k].name}: +${E.goods?.[k]||0} a season (never less than ${MIN_YIELD}) from wild ${GOODS[k].land} lands and resource buildings that trade with the capital's network${k==="peat"?" · burned for warmth in winter (1 per 500 people), timber if it runs out":""}`}))];
+  ...GOOD_KEYS.map(k=>({k:GOODS[k].name, i:GOODIC[k], v:Math.round(goodsOf(S)[k]), d:sg((E.goods?.[k]||0)+dealNet(k)-metroNeed(k)), g:1, t:`${GOODS[k].name}: +${E.goods?.[k]||0} a season (never less than ${MIN_YIELD}) from wild ${GOODS[k].land} lands and resource buildings that trade with the capital's network${k==="peat"?" · burned for warmth in winter (1 per 500 people), timber if it runs out":""}`}))];
  $("stats").innerHTML = st.map(x=>`<div class="stat${x.bad?" bad":""}${x.g?" good":""}" ${x.t?`title="${x.t}"`:""}><span>${x.i?ic(x.i,15):""}${x.k}</span><b>${x.v}</b>${x.d?`<small>${x.d}</small>`:""}</div>`).join("");
  updateSight();
  $("ap").innerHTML = Array.from({length:apMax()},(_,i)=>`<i class="${i<S.ap?"":"used"}"></i>`).join("");
@@ -2817,15 +2819,16 @@ function render(){
 function renderPlaces(){
  const war = pr().atWar;
  $("places").innerHTML = S.places.map(p=>{
-  const col = S.realms[p.owner].color, mine = p.owner===S.player, tgt = war.includes(p.owner) && reachable(S.player,p), rad = 2.6 + p.dev*0.45;
+  const col = S.realms[p.owner].color, mine = p.owner===S.player, tgt = war.includes(p.owner) && reachable(S.player,p), rad = 2.6 + p.dev*0.45 + (p.metro?2:0);
   return `<g class="place" data-id="${p.id}" data-x="${p.x}" data-y="${p.y}" transform="translate(${p.x},${p.y}) scale(${PS()})">
    ${tgt?`<circle r="${rad+4}" fill="none" stroke="#8a1f1f" stroke-width="2" stroke-dasharray="3 3"/>`:""}
    ${mine?`<circle r="${rad+2}" fill="none" stroke="#fff" stroke-width="1.4"/>`:""}
    ${p.sick && (mine || S.seen?.[p.tile] || S.explored?.[p.owner]) ?`<circle class="sickring" r="${rad+3.5}" fill="none" stroke="#4f7a1f" stroke-width="1.8" stroke-dasharray="1.6 1.4"><title>Pestilence</title></circle>`:""}
    ${selected===p.id?`<circle r="${rad+5}" fill="none" stroke="#000" stroke-width="1.2"/>`:""}
+   ${p.metro?`<g class="metro"><title>${p.name}, a metropolis</title><path transform="translate(0,${-rad+.6})" d="M-7 0V-5h2v-3h2v3h1.4v-6L0 -13.500 1.600 -11v6H3v-3h2v3h2V0Z" fill="#f3e2b4" stroke="#2a1d12" stroke-width=".9" stroke-linejoin="round"/><circle r="${rad+1.3}" fill="none" stroke="#d9a930" stroke-width="2"/></g>`:""}
    <circle class="seal" r="${rad}" fill="${col}" stroke="#2a1d12" stroke-width="1"/>
    ${p.capital?`<path transform="scale(.6)" d="M0,-4 L1.2,-1.2 4,-1.2 1.8,0.6 2.6,3.4 0,1.8 -2.6,3.4 -1.8,0.6 -4,-1.2 -1.2,-1.2Z" fill="#f4e3a1"/>`:""}
-   ${lab(p,rad)}</g>`;
+   ${lab(p,rad+(p.metro?11:0))}</g>`;
  }).join("");
 }
 const LBL = {glasmere:"l",dunedain:"r",berwick:"r",trajectum:"b",antwerpe:"r",brugwater:"l",besancine:"b",divion:"l",caenmor:"l",wintancester:"b",calaisse:"r",monspel:"l",lyddeburg:"l"};
@@ -2979,7 +2982,7 @@ function renderCard(){
   else if(o===S.player){
    const here=devsAt(i), kinds=DEV_ORDER.filter(t=>here[t]);
    { const D0=districtOf(i); h += `<div class="row"><span>Taxes</span><span>+${S.unint?.[i]?GOLD_PER_TILE/2:GOLD_PER_TILE+(D0&&living(person(D0.duke))?DUKE_GOLD:0)} gold a season</span></div>`; } h += `<div class="row"><span>Coast</span><span>${isCoastal(i)?"yes":"inland"}</span></div>`;
-   h += `<div class="row"><span>Near a village or city</span><span>${inSupport(i)?"yes":"no"}</span></div>`; { const c=cityBeside(i); if(c) h += `<div class="row"><span>Beside ${c.name}</span><span style="color:#2f6a1f"><b>works here yield +${CITY_BOOST} or more</b></span></div>`; }
+   h += `<div class="row"><span>Near a village or city</span><span>${inSupport(i)?"yes":"no"}</span></div>`; { const c=cityBeside(i), M=metroNear(i), mc=M&&metroBeside(i); if(M&&(M===2||!c)) h += `<div class="row"><span>${M===2?"Beside":"Two lands from"} the metropolis of ${mc.name}</span><span style="color:#2f6a1f"><b>works here yield +${M===2?METRO.near:METRO.far} or more</b></span></div>`; else if(c) h += `<div class="row"><span>Beside ${c.name}</span><span style="color:#2f6a1f"><b>works here yield +${CITY_BOOST} or more</b></span></div>`; }
    { const D=districtOf(i), du=D&&person(D.duke); h += S.unint?.[i] ? `<div class="row"><span>District</span><span style="color:#8a1f1f">conquered, not yet integrated</span></div><p class="note">Half taxes, no resources and no building until it is added to a district on the Districts page.</p>` : D ? `<div class="row"><span>District</span><span>${D.name}${living(du)?` · ${dukeTitle(du)} ${du.name}`:""}</span></div>` : ""; }
    { const gk=tileGood(i); if(RULED) h += `<div class="notice info">${ic("crown",16)}<span>${RULED}, and does the building.</span></div>`; h += `<div class="row"><span>Terrain</span><span>${terrainOf(i)} · yields ${gk==="grain"?"grain (food)":GOODS[gk].name.toLowerCase()}</span></div>`;
     { const gw=Object.keys(GOOD_WORKS).find(k=>GOOD_WORKS[k].terrain===TERRAIN[i]); h += `<div class="row"><span>Resource building</span><span>${gw?DEV[gw].name.toLowerCase()+(here[gw]?" (built)":""):"none · farms do well here"}</span></div>`; }
@@ -3013,7 +3016,7 @@ function renderCard(){
    if(options.length && !here.village){
     h += `<h4 style="margin:12px 0 2px;font:400 17px 'IM Fell English',serif;color:var(--accent)">${kinds.length?"Add to this land":"Develop this land"}</h4>${kinds.length?"":`<p class="note" style="margin:0 0 4px">Building here ends its yield of ${tileGood(i)==="grain"?"grain":GOODS[tileGood(i)].name.toLowerCase()}.</p>`}`;
     for(const t of options){ const D=DEV[t], why=whyNot(i,t);
-     const c=WORKS.includes(t)&&cityBeside(i), bl=c?`+${siteYield(i,t,4)} ${t==="mine"?"gold":D.good?GOODS[D.good].name.toLowerCase():"food"} a season at level IV, up to +${siteYield(i,t,1)} at level I · ${CITY_BOOST} or more of it for standing beside ${c.name}`:D.blurb;
+     const c=WORKS.includes(t)&&cityBeside(i), bl=c?`+${siteYield(i,t,4)} ${t==="mine"?"gold":D.good?GOODS[D.good].name.toLowerCase():"food"} a season at level IV, up to +${siteYield(i,t,1)} at level I · ${metroNear(i)===2?METRO.near:CITY_BOOST} or more of it for standing beside ${c.name}`:D.blurb;
      h += btn(`${tilePic(t,null,34)}Build a ${D.name.toLowerCase()}`, why || `${costText(D.g,D.r,D.kind)} · 1 deed · ${bl}`, ()=>actBuild(i,t), !canAct()||!!why||!canPay(D.g,D.r,D.kind)); }
    }
   }

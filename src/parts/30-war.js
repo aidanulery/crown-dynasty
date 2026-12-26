@@ -88,14 +88,14 @@ function tidyArmies(){ S.armies=armies().filter(a=>S.realms[a.rid]?.alive&&a.men
 function stepInto(a,i){ const o=S.tiles[i]; a.tile=i; a.mv=Math.max(0,a.mv-stepCost(i)); a.siege=null; const t=enemyTown(a.rid,i); if(t){ a.siege={prog:0,mode:"blockade",t:turn()}; a.mv=0; a.dest=null; return "siege"; } if(o&&o!==a.rid&&atWar(a.rid,o)){ seize(i,a.rid); addScore(a.rid,o,2); lose(a,0.006); updateSupply(o); return "taken"; } return "moved"; }
 
 /* ---------- sieges ---------- */
-const garrison = p => Math.round(((p.pop??600)*0.09+45*p.fort+(p.capital?70:0)+(p.bld?.castle?CASTLE[p.bld.castle].def*0.22:0))*(unsupplied(p)?0.7:1)*(owned(p.owner).length===1?1.35:1)*Math.sqrt(p.owner===S.player?1:(S.realms[p.owner].might??1)));
-const walls = p => 1+0.32*p.fort+(p.bld?.castle||0)*0.12+(p.bld?.watchtower?0.12:0);
-const siegeNeed = p => 45+28*p.fort+(p.bld?.castle||0)*10+(p.capital?15:0);
+const garrison = p => Math.round((p.metro?METRO.men:1)*((p.pop??600)*0.09+45*p.fort+(p.capital?70:0)+(p.bld?.castle?CASTLE[p.bld.castle].def*0.22:0))*(unsupplied(p)?0.7:1)*(owned(p.owner).length===1?1.35:1)*Math.sqrt(p.owner===S.player?1:(S.realms[p.owner].might??1)));
+const walls = p => 1+0.32*p.fort+(p.bld?.castle||0)*0.12+(p.bld?.watchtower?0.12:0)+(p.metro?METRO.walls:0);
+const siegeNeed = p => Math.round((45+28*p.fort+(p.bld?.castle||0)*10+(p.capital?15:0))*(p.metro?METRO.siege:1));
 const townPower = (p,s) => garrison(p)*walls(p)*(1-0.55*Math.min(1,(s?.prog||0)/siegeNeed(p)))*(p.owner===S.player&&planOn("defend")?1.15:1);
 const blockaded = p => !p.port || (p.owner===S.player ? ships(S.player)<1 : ((S.blockade||{})[p.owner]||0)>turn()) || !p.port;
 function siegeStep(a,p){ return Math.round(24*clamp(a.men/Math.max(40,garrison(p)*1.6),0.35,1.5)*(p.port&&!blockaded(p)?0.55:1)*(S.season===3?0.8:1)*(a.merc?0.9:1)); }
 const assaultOdds = (a,p) => oddsOf(attPower(a,p.tile), townPower(p,a.siege));
-function takeTown(att, place, how, sack){ const def=place.owner; const dead=killPeople(def, place.pop*(sack?R(.18,.28):R(.02,.05)), place); S.realms[def].lost[att]=(S.realms[def].lost[att]||0)+1; let out={win:true,place:place.name,def,how,dDead:dead};
+function takeTown(att, place, how, sack){ const def=place.owner; if(place.metro) place.metro.short=Math.max(2,place.metro.short||0); const dead=killPeople(def, place.pop*(sack?R(.18,.28):R(.02,.05)), place); S.realms[def].lost[att]=(S.realms[def].lost[att]||0)+1; let out={win:true,place:place.name,def,how,dDead:dead};
  if(owned(def).length<=1 && canAnnex(att,def)){ const n=tileCount(def)+occupiedBy(att,def).length; addScore(att,def,30); seize(place.tile,att); place.capital=false; for(const k of Object.keys(S.occ||{})) if(S.occ[k]===def) delete S.occ[k]; destroyRealm(def,att); if(S.wscore) delete S.wscore[wkey(att,def)]; Object.assign(out,{annexed:true,lands:n}); }
  else if(owned(def).length<=1){ addScore(att,def,30); const pay=Math.round(Math.min(300,60+40*(S.realms[def]?.lost?.[att]||1))); out.terms=settleWar(att,def,att,pay,def); out.surrender=true; if(warVassal(att,def)) out.vassal=true; }
  else { if(place.bld?.castle===undefined||true) place.fort=Math.max(1,place.fort-1); const wasCap=place.capital; place.capital=false; seize(place.tile,att); addScore(att,def,wasCap?30:20); if(wasCap){ const rest=owned(def); if(rest.length) rest.sort((a,b)=>b.dev-a.dev)[0].capital=true; } }
