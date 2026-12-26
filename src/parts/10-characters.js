@@ -29,10 +29,11 @@ const TRAITS = {
  gloomy:   {n:"Gloomy",    x:"merry",    d:"Sees the end of all things."},
  shy:      {n:"Shy",       d:"Dreads a crowd.", sk:{dip:-1,lea:1}},
  clever:   {n:"Clever",    x:"dull",     d:"Quick at everything.", sk:{stw:1,int:1,lea:1}},
- dull:     {n:"Dull",      x:"clever",   d:"Slow to learn.", sk:{stw:-1,int:-1,lea:-1}}
+ dull:     {n:"Dull",      x:"clever",   d:"Slow to learn.", sk:{stw:-1,int:-1,lea:-1}},
+ frail:    {n:"Frail",     d:"Born of blood too near. Sickly, and often dies young.", sk:{mar:-2}, born:true}
 };
 const GROWN = ["lustful","chaste"];   // never said of anyone under 18
-const TKEYS = Object.keys(TRAITS), LOVE_TO_TRAIT = {Romantic:"romantic",Greedy:"greedy",Merry:"merry",Shy:"shy",Proud:"proud",Pious:"pious"};
+const TKEYS = Object.keys(TRAITS).filter(k=>!TRAITS[k].born), LOVE_TO_TRAIT = {Romantic:"romantic",Greedy:"greedy",Merry:"merry",Shy:"shy",Proud:"proud",Pious:"pious"};
 const SKILLS = {dip:"Diplomacy", mar:"Martial", stw:"Stewardship", int:"Intrigue", lea:"Learning"};
 const SKILL_FOR = {spymaster:"int", chancellor:"dip", jester:"dip", assassin:"int"};
 const AMB = {
@@ -73,7 +74,7 @@ const cap1 = t => t[0].toUpperCase()+t.slice(1);
 const nm = p => `<a class="who" data-who="${p.id}">${p.name}</a>`;
 
 /* A person is filled in the first time anyone looks at them; children take after their parents. */
-function rollTrait(p, pool=TKEYS){ for(let n=0;n<40;n++){ const t=pick(pool); if(!(age(p)<18&&GROWN.includes(t)) && !p.tr.includes(t) && !p.tr.includes(TRAITS[t].x)) return t; } return null; }
+function rollTrait(p, pool=TKEYS){ for(let n=0;n<40;n++){ const t=pick(pool); if(!TRAITS[t].born && !(age(p)<18&&GROWN.includes(t)) && !p.tr.includes(t) && !p.tr.includes(TRAITS[t].x)) return t; } return null; }
 function gainTrait(p, t){ if(!t || p.tr.includes(t) || (age(p)<18&&GROWN.includes(t))) return false; p.tr=p.tr.filter(x=>x!==TRAITS[t].x); p.tr.push(t); if(p.tr.length>5) p.tr.shift(); for(const k in TRAITS[t].sk||{}) p.sk[k]=clamp(p.sk[k]+TRAITS[t].sk[k],1,10); return true; }
 function flesh(p){
  if(!p) return p; if(p.sk && p.tr) return p;

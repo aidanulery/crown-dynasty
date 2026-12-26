@@ -1,4 +1,4 @@
-# What every tab and button is for (v0.5.14)
+# What every tab and button is for (v0.5.15)
 
 The audit this work started from is in `AUDIT-v0.5.3.md`, with each item ticked off. This is where things stand now.
 `node tests/audit-ui.mjs` prints the full list of buttons as the game draws them; `tests/finish.mjs` fails if a tab is
@@ -16,7 +16,7 @@ cards. The tabs stand in the order war, people, realm, world, and carry a mark w
 | Explore | Learn what lies beyond the border | Send scouts, ships and diplomats; follow expeditions |
 | War | Start, follow and end wars | Declare war and choose a cause · peace talks · seek out a fleet · call allies · release a vassal |
 | Armies | The fighting men | Raise the levy · hire a company · choose or change a commander · recruit · split · send home · show on the map · pay for a prisoner |
-| Romance | A consort for you and matches for your children | Letter, gift, feast · propose · look through suitors · send away · betroth a child |
+| Romance | A consort for you and matches for your children | Letter, gift, feast · propose · look through suitors · a match within the family · send away · betroth a child |
 | Knights | The three who rally the levy | Tourney (popularity) · masters (intelligence) · lands (loyalty) · release |
 | Family tree | The line, past and next | Click anyone to see their own family · succession law · name heir · disinherit · open their page |
 | Treasury | Money, food and goods | Taxes · food relief · emergency levy · standing trades (propose, give notice, break off) · open markets · royal market · lasting conditions |

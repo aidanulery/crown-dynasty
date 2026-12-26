@@ -453,7 +453,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.14";
+const VERSION = "pre-alpha v0.5.15";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1454,6 +1454,7 @@ function bear(summary){
  c.claims=[...new Set([...(r.claims||[]), ...(sp.claims||[]), ...(sp.realm && S.realms[sp.realm]?.alive ? [sp.realm] : [])])];
  r.children.push(c.id); sp.children.push(c.id);
  summary.push(`<b>A ${g==="m"?"son":"daughter"} is born to ${r.name} and ${sp.name}!</b>${c.claims.length?` Through ${sp.name}'s blood the child holds a claim to ${c.claims.map(x=>S.realms[x].name).join(" and ")}.`:""}`);
+ bloodToll(c, summary);
  S.events.push({kind:"nameBaby", id:c.id});
 }
 /* The generation before the game: the late sovereign, the queen mother, and the new ruler's brothers and sisters. */
@@ -1508,11 +1509,11 @@ function kinSeason(summary){
  const close=["brother","sister","father","mother","nephew","niece","grandson","granddaughter","uncle","aunt","cousin","great-nephew","great-niece","great-grandson","great-granddaughter"];
  for(const id of blood){ const p=person(id); if(!living(p) || skip.has(id) || p.inlaw) continue;
   const rel=relLabel(p);
-  if(Math.random() < (age(p)<5?0.006:deathChance(age(p)))){ p.died=S.year; const t=`${p.name}, the sovereign's ${rel}, has died, aged ${age(p)}.`; if(near(p) || ["brother","sister","father","mother"].includes(rel)) summary.push(t); log(t); continue; }
+  if(Math.random() < (age(p)<5?0.006:deathChance(age(p)))*(p.frail?3:1)){ p.died=S.year; const t=`${p.name}, the sovereign's ${rel}, has died, aged ${age(p)}.`; if(near(p) || ["brother","sister","father","mother"].includes(rel)) summary.push(t); log(t); continue; }
   if(!close.includes(rel)) continue;
   const sp=p.spouses.map(person).find(living);
   if(!sp && !p.betrothed && age(p)>=18 && age(p)<=34 && Math.random()<0.035){ const s2=kinMarry(p, S.year); const t=`${p.name}, the sovereign's ${rel}, weds ${s2.name} of House ${s2.house}.`; log(t); if(near(p)) summary.push(t); continue; }
-  if(sp){ const mo=p.gender==="f"?p:sp; if(age(mo)>=18 && age(mo)<=42 && turn()-(p.lastBirthT??-99)>=4 && Math.random()<0.045){ const k=kinChild(p, sp, S.year); p.lastBirthT=turn(); const t=`A ${k.gender==="m"?"son":"daughter"}, ${k.name}, is born to ${p.name}, the sovereign's ${rel}.`; log(t); if(near(p)) summary.push(t); } } }
+  if(sp && !r.children.includes(sp.id)){ const mo=p.gender==="f"?p:sp; if(age(mo)>=18 && age(mo)<=42 && turn()-(p.lastBirthT??-99)>=4 && Math.random()<0.045){ const k=kinChild(p, sp, S.year); bloodToll(k, null); p.lastBirthT=turn(); const t=`A ${k.gender==="m"?"son":"daughter"}, ${k.name}, is born to ${p.name}, the sovereign's ${rel}.`; log(t); if(near(p)) summary.push(t); } } }
  for(const id of blood){ const p=person(id); if(!p || skip.has(id)) continue; for(const s2 of p.spouses.map(person)) if(living(s2) && !skip.has(s2.id) && !blood.has(s2.id) && Math.random()<deathChance(age(s2))){ s2.died=S.year; log(`${s2.name}, ${relLabel(s2)||"of the family"}, has died, aged ${age(s2)}.`); if(person(r.father)?.spouses.includes(s2.id)||person(r.mother)?.spouses.includes(s2.id)) summary.push(`${s2.name}, the sovereign's ${s2.gender==="f"?"mother":"father"}, has died, aged ${age(s2)}.`); } }
 }
 /* Courting on behalf of the royal children: each unwed child has suitors of their own who can be won over
@@ -1557,7 +1558,7 @@ function renderChildCourt(c){
  if(childWed(c)){ const sp=c.spouses.map(person).find(living); return `<p class="note">Wed to ${sp.name} of House ${sp.house}${sp.realm&&S.realms[sp.realm]?`, ${S.realms[sp.realm].name}`:""}.${gk.length?"":" Children of their own may come in time."}</p>${gkLine}`; }
  if(c.betrothed){ const b=c.betrothed; return gkLine+`<p class="note">Betrothed to ${b.name} of House ${b.house}${b.realm&&S.realms[b.realm]?`, ${b.rel} of ${rulerOf(b.realm)}`:""}. The wedding is set for ${S.year+16-age(c)}, when ${c.name} turns sixteen.</p>` + btn("Break off the betrothal", b.realm?"Their court will take offence":"", ()=>actBreakBetrothal(c.id), S.over, true); }
  if(!c.suitors?.length) childSuitors(c);
- let h=gkLine+`<p class="note">${age(c)<16?`${c.name} can be betrothed now; the wedding follows at sixteen.`:"Each suitor can be courted once a season."}</p>` + browseBtn(c.id) + (BROWSE===c.id ? renderBrowse(c.id) : "");
+ let h=gkLine+`<p class="note">${age(c)<16?`${c.name} can be betrothed now; the wedding follows at sixteen.`:"Each suitor can be courted once a season."}</p>` + browseBtn(c.id) + (BROWSE===c.id ? renderBrowse(c.id) : "") + kinPanel(c);
  for(const s of c.suitors){ const done=s.acted===turn(), R2=s.realm&&S.realms[s.realm];
   h += `<div class="person"><b>${s.name}</b> <span class="meta">· aged ${S.year-s.born} · ${s.trait}</span><div class="meta">${suitorLine(s)}${R2?` <b style="color:${R2.color}">●</b>`:""} · dowry ${s.dowry} gold</div>
    <div class="meta">Affection for ${c.name}: ${s.aff}</div><div class="aff"><i style="width:${s.aff}%"></i></div><div class="btnrow">`;
@@ -1573,6 +1574,7 @@ function bearGrandchild(c, summary){
  k.claims=[...new Set([...(c.claims||[]), ...(sp.claims||[]), ...(sp.realm && S.realms[sp.realm]?.alive ? [sp.realm] : [])])];
  c.children.push(k.id); sp.children.push(k.id); c.lastBirthT=turn();
  summary.push(`<b>${c.name} and ${sp.name} have a ${g==="m"?"son":"daughter"}</b>, a ${g==="m"?"grandson":"granddaughter"} for the crown.${k.claims.length?` The child holds a claim to ${k.claims.map(x=>S.realms[x].name).join(" and ")}.`:""}`);
+ bloodToll(k, summary);
  S.events.push({kind:"nameGrandchild", id:k.id});
 }
 /* Looking through suitors: every known court not at war with us, and the great houses of our own nobility,
@@ -1609,7 +1611,7 @@ function courtSeason(summary){
   { const cap=S.places.find(x=>x.owner===S.player && x.capital), lv=cap?.bld?.castle||0; S.spouseAff=clamp(S.spouseAff-Math.max(0,2-0.5*lv),0,100); }
   const mother = r.gender==="f" ? r : sp, ma=age(mother);
   // roughly one child every two to three years for a loving couple, never two within a year
-  if(ma>=18 && ma<=42 && S.spouseAff>=20 && turn()-(S.lastBirthT??-99)>=4 && Math.random() < 0.025 + S.spouseAff/1600 + (S.togetherT===turn()?0.045:0)){ bear(summary); S.lastBirthT=turn(); }
+  if(ma>=18 && ma<=42 && S.spouseAff>=20 && turn()-(S.lastBirthT??-99)>=4 && Math.random() < (0.025 + S.spouseAff/1600 + (S.togetherT===turn()?0.045:0))*(1-1.2*bloodShared(r,sp))){ bear(summary); S.lastBirthT=turn(); }
   if(S.spouseAff<12 && Math.random()<0.12){ sp.left=S.year; S.spouseId=null; if(sp.realm) delete S.allies[sp.realm];
    summary.push(`<b>Heartbreak.</b> ${sp.name} has left the court and returned to ${sp.realm?S.realms[sp.realm].name:"House "+sp.house}.${sp.realm?" The alliance is broken.":""}`); log(`${sp.name} leaves ${r.name}. The marriage is over.`, true); }
   else if(Math.random()<deathChance(age(sp))){ sp.died=S.year; S.spouseId=null; summary.push(`<b>${sp.name} has died.</b> The court is draped in black.`); log(`${sp.name}, royal consort, has died.`, true); }
@@ -1620,7 +1622,7 @@ function courtSeason(summary){
  for(const c of r.children.map(person)){ if(!living(c) || !childWed(c)) continue; const sp=c.spouses.map(person).find(living), mo=c.gender==="f"?c:sp;
   if(age(mo)>=18 && age(mo)<=42 && turn()-(c.lastBirthT??-99)>=4 && Math.random()<0.06) bearGrandchild(c, summary); }
  for(const c of r.children.map(person)) if(living(c) && c.suitors?.length && !childWed(c) && turn()-(c.suitorsT??0)>=8) childSuitors(c, c.suitors.filter(x=>x.aff>=30 && (!x.realm || S.realms[x.realm]?.alive && !atWar(S.player,x.realm))));
- for(const c of r.children.map(person)) if(living(c) && Math.random() < (age(c)<5?0.012:0.003)*diseaseMod(S.player)*(1-0.2*palaceLvl("nursery"))){ c.died=S.year; summary.push(`<b>Grief: ${c.name} has died, aged ${age(c)}.</b>`); log(`${c.name} has died, aged ${age(c)}.`, true); }
+ for(const c of r.children.map(person)) if(living(c) && Math.random() < (age(c)<5?0.012:0.003)*(c.frail?3:1)*diseaseMod(S.player)*(1-0.2*palaceLvl("nursery"))){ c.died=S.year; summary.push(`<b>Grief: ${c.name} has died, aged ${age(c)}.</b>`); log(`${c.name} has died, aged ${age(c)}.`, true); }
  // suitors you have warmed to stay at court; cold ones drift away and new ones arrive
  if(!spouse()){ if(!S.suitors.length) genSuitors(); else if(turn()-S.suitorsT>=6) genSuitors(S.suitors.filter(x=>x.aff>=30 && S.year-x.born<35 && (!x.realm || S.realms[x.realm]?.alive))); }
  if(Math.random()<deathChance(age(r))) succession(summary, pick(["died peacefully in sleep","succumbed to a fever","died after a fall while hunting","passed away surrounded by family"]));
