@@ -1,0 +1,10 @@
+// The New Reign screen itself: every choice on it reaches the game
+import {launch,ok,finish} from './lib.mjs';
+const g=await launch(); const dup=()=>g.ev(()=>{ const D={}; document.querySelectorAll('[id]').forEach(e=>D[e.id]=(D[e.id]||0)+1); return Object.keys(D).filter(k=>D[k]>1&&!/^fg\d/.test(k)); }); // fgN: the same flag's own shading, drawn twice
+const go=async(sex,extra={})=>{ await g.ev(()=>{ mq.length=0; startScreen(); }); return g.ev((sex,x)=>{ const q=s=>$('modal').querySelector(s), set=(s,v,ev)=>{ const e=q(s); e.value=v; e.dispatchEvent(new Event(ev,{bubbles:true})); }; if(x.hist) set('#hn','1','change'); if(x.realm) q(`[data-r="${x.realm}"]`).click(); if(sex) set('#gd',sex,'change'); const nm=q('#nm').value; if(x.age) set('#ag',x.age,'input'); if(x.dyn) set('#dy',x.dyn,'input'); if(x.rn) set('#rn',x.rn,'input'); q('#mch .btn').click(); const r=ruler(), sp=spouse(); return {g:r.gender,t:rulerTitle(),same:r.name===nm,fem:FEMALE.includes(nm),age:age(r),realm:S.player,dyn:S.dynasty,name:pr().name,sp:sp?.gender}; },sex,extra); };
+await g.ev(()=>startScreen()); let d=await dup(); ok(!d.length,'no two things on the page share an id',d.join());
+const q=await go('f',{realm:'magyara',age:34,dyn:'Testing',rn:'Queensland'}); ok(q.g==='f'&&q.t==='Queen','a queen can take the throne',JSON.stringify(q)); ok(q.fem&&q.same,'with a queen’s name'); ok(q.age===34&&q.realm==='magyara'&&q.dyn==='Testing'&&q.name==='Queensland','realm, age, dynasty and name are kept'); ok(q.sp!=='f','and her consort is a king’s son, not a second queen');
+await g.close(); await g.page('court'); ok(/Queen/.test(await g.text()),'the court calls her queen'); await g.shot('queen'); await g.season(6); ok(await g.ev(()=>S.year>1500),'her reign goes on');
+const k=await go(null,{realm:'polonie'}); ok(k.g==='m'&&k.t==='King','and a king still can'); await g.close();
+for(const p of await g.ev(()=>NOTCHES.map(n=>n.k))){ await g.ev(p=>{ page=p; render(); },p); d=await dup(); if(d.length) ok(false,`no shared ids on ${p}`,d.join()); } ok(true,'no shared ids on any page');
+await finish(g);

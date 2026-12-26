@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.17**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.18**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -172,3 +172,6 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - **What is made but never arrives is shown in red**, with the reason: land cut off from the capital's trade routes, or conquered land in no district. The Treasury tab carries a mark when goods are being lost, and the building's own card says so. (Before, a cut-off mill still claimed its full yield.)
   - Fixed: an envoy demanding tribute could come from our own vassal or ally, and turning them away could start a war with them.
   - What each building makes is unchanged. Reigns from v0.5.3 on still load.
+- v0.5.18 — queens can take the throne again:
+  - Fixed: choosing **Queen** on the New Reign screen did nothing, and every reign began with a king. The menu shared its internal name with a piece of the title artwork, so the choice was never read.
+  - Reigns from v0.5.3 on still load.

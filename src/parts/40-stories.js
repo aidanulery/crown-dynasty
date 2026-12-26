@@ -110,13 +110,13 @@ ST("foundling",{cd:120, t:"A Basket at the Gate", b:()=>`The night watch heard a
  ["Give the child to the nuns","+1 renown",()=>bump(1)],
  ["Find the other half of the coin","your spymaster looks for the mother",()=>{ const p=pick(C_(p=>p.gender==="f"&&age(p)>=18&&age(p)<45)); if(p&&officer("spymaster")&&luck(55)){ giveSecret(p,"bastard"); p.sec.find(s=>s.k==="bastard").kn=true; tell("Half a Coin",`It is on a chain round the neck of ${nm(p)}, who has been ill all winter, and is not ill now.`); } else tell("Half a Coin","No one has seen the other half. Several people say so before they are asked."); }] ]});
 ST("foundlingGrown",{next:true, t:"The Foundling Comes of Age", b:c=>`${nm(c.p)}, who came in a basket, is grown. ${cap1(he(c.p))} has the run of the palace, three languages, and an uncanny way with doors. ${cap1(he(c.p))} asks what ${he(c.p)} may do for you.`, c:c=>[
- ["Be my eyes","intrigue 9, and utterly loyal",()=>{ c.p.sk.int=9; addBond(c.p,ruler(),"confidant"); }],
+ ["Be my eyes","intrigue 9, and utterly loyal",()=>{ flesh(c.p).sk.int=9; addBond(c.p,ruler(),"confidant"); }],
  ["Be my sword","martial 9 · you have a commander",()=>{ c.p.sk.mar=9; gainTrait(c.p,"brave"); addBond(c.p,ruler(),"friend"); }],
  ["Be happy","+4 renown · no one has ever seen the captain of the guard cry before",()=>{ bump(4); op(c.p,30,"you let me choose",0); }] ]});
 ST("wardRuns",{cd:40, r:{p:()=>pupils().filter(p=>age(p)>=8&&age(p)<16)}, t:"An Empty Bed", b:c=>`${nm(c.p)}'s bed is full of pillows. The window is open. There is a note, spelled badly, about wanting to see the sea.`, c:c=>[
  ["Ride after them yourself",`+25 opinion · may grow brave`,()=>{ op(c.p,25,"you came for me yourself",0); if(luck(35)) gainTrait(c.p,"brave"); tell("The Sea",`You find ${him(c.p)} on a wall, asleep, eleven miles from any sea. You take ${him(c.p)} the rest of the way.`); }],
  ["Send the guard","back by supper · −6 opinion",()=>op(c.p,-6,"you sent the guard",40)],
- ["Let the road teach them","back in a week, thinner · +1 intrigue, −12 opinion",()=>{ c.p.sk.int=Math.min(10,c.p.sk.int+1); op(c.p,-12,"no one came",80); }] ]});
+ ["Let the road teach them","back in a week, thinner · +1 intrigue, −12 opinion",()=>{ flesh(c.p).sk.int=Math.min(10,c.p.sk.int+1); op(c.p,-12,"no one came",80); }] ]});
 
 /* ---------- love and its bills ---------- */
 ST("loverDemands",{cd:20, r:{p:()=>loversOf(ruler()).filter(p=>age(p)>=18&&!p.jail)}, t:"Something with a Seal on It", b:c=>`${nm(c.p)} is tired of back stairs. “I want something with a seal on it,” ${he(c.p)} says. “A title, a house, a ring. I want to come in by the front door.”`, c:c=>[
