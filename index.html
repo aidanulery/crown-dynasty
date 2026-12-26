@@ -471,7 +471,7 @@ const TERRAIN="cmmmmmfccffffffffcfccfccmmmfcfffffccccfffcssmmmfcffffffffcccfffcf
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.19";
+const VERSION = "pre-alpha v0.5.20";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1330,11 +1330,14 @@ function seedFarms(){   // every kingdom starts with two farms beside each town
  for(const p of S.places){ const ns=freeNeighbours(p.tile, p.owner).filter(j=>!devsAt(j).farm); for(const j of ns.slice(0,2)) (S.devs[j] ||= {}).farm = {}; }
 }
 /* Other kingdoms play by our rules: every build or upgrade costs gold and resources and takes one of their
-   three deeds a season, works must lie within two tiles of a village or city, villages need farms beside
+   three deeds a season, and all of it must be in their stores first; works must lie within two tiles of a village or city, villages need farms beside
    them, and settlements must be linked to the capital by trade routes or go hungry. */
-function aiPay(r, g, res, deed=true, kind="build"){ if(deed && r.ap<1) return false; const o=goodsCost(res,kind), G=goodsOf(r); let buy=0;
- for(const k in o){ const short=Math.max(0,o[k]-(G[k]||0)); buy += Math.ceil(short*GOODS[k].price*1.5); }
- if(r.gold < g+buy) return false; r.gold -= g+buy; for(const k in o){ G[k]=Math.max(0,(G[k]||0)-o[k]); } if(deed) r.ap--; return true; }
+function aiPay(r, g, res, deed=true, kind="build"){ if(deed && r.ap<1) return false; const o=goodsCost(res,kind), G=goodsOf(r);
+ if(r.gold < g || Object.keys(o).some(k=>(G[k]||0)<o[k])) return false; r.gold -= g; for(const k in o) G[k]-=o[k]; if(deed) r.ap--; return true; }
+/* what they lack they gather, or buy as we do: ten of a good each season, at the market's price, for the thing they are saving for */
+function aiMarket(r, res, kind="build"){ const o=goodsCost(res,kind), G=goodsOf(r); r.mkt ||= {}; for(const k in o){ const c=Math.ceil(10*GOODS[k].price*1.5); if((G[k]||0)>=o[k] || r.mkt[k]===turn() || r.gold<c+60) continue; r.gold-=c; G[k]=(G[k]||0)+10; r.mkt[k]=turn(); } }
+/* one village at a time for every VILLAGE_LANDS lands, and a year or two between foundings: hands and timber are short everywhere */
+const VILLAGE_LANDS = 20, VILLAGE_GAP = 8;
 function aiBuild(r, i, t){ const D=DEV[t]; if(whyNot(i,t,r.id) || !aiPay(r, D.g, D.r, true, D.kind)) return false; (S.devs[i] ||= {})[t] = t!=="village" ? {lvl:4} : t==="village" ? {lvl:1, grow:0} : {}; return true; }
 function aiRoutes(r){   // a road crew (one deed) links a cut-off settlement to the capital's network, up to 8 segments
  const T=tradeNets(r.id); if(!T.royal) return false;
@@ -1379,12 +1382,15 @@ function aiDevelop(r){
   const c=mine.filter(i=>sup.has(i) && !devsAt(i).village && !devsAt(i).farm); if(c.length && aiBuild(r,pickSite(c),"farm")) return true; }
  // 4. grow villages into market villages and cities
  for(const i of mine){ const v=devsAt(i).village; if(!v || (v.grow||0)<VILLAGE[v.lvl].grow || v.cutoff) continue;
-  if(v.lvl===1){ if(aiPay(r, VILLAGE[1].up.g, VILLAGE[1].up.r, true, "market")){ v.lvl=2; v.grow=0; return true; } }
+  if(v.lvl===1){ const free=freeNeighbours(i,r.id).filter(j=>!devsAt(j).farm);
+   // a market village eats from two farms: the second is ploughed before the market opens
+   if(farmsNear(i,r.id)<VILLAGE[2].farms){ if(!free.length) continue; if(aiBuild(r,pick(free),"farm")) return true; aiMarket(r,DEV.farm.r,"build"); return false; }
+   if(aiPay(r, VILLAGE[1].up.g, VILLAGE[1].up.r, true, "market")){ v.lvl=2; v.grow=0; return true; } aiMarket(r,VILLAGE[1].up.r,"market"); return false; }
   else if(Math.random()<0.45 && aiFoundCity(r,i)) return true; }
  // a market village is ready for its charter: save resources for it rather than spend them on lesser works
- if(mine.some(i=>{ const v=devsAt(i).village; return v && v.lvl===2 && (v.grow||0)>=VILLAGE[2].grow && !v.cutoff && !charterBlock(i, r.id); }) && r.gold < VILLAGE[2].up.g + VILLAGE[2].up.r*GOODS.stone.price*1.5) return false;
+ if(mine.some(i=>{ const v=devsAt(i).village; return v && v.lvl===2 && (v.grow||0)>=VILLAGE[2].grow && !v.cutoff && !charterBlock(i, r.id); }) ){ aiMarket(r,VILLAGE[2].up.r,"charter"); if(Math.random()<0.75) return false; }
  // 5. a new village beside an existing farm
- const nVil=mine.filter(i=>devsAt(i).village).length; if(nVil < Math.max(1, Math.floor(mine.length/8)) && Math.random()<0.4){ const c=mine.filter(i=>!hasDevs(i) && NEI[i].some(j=>S.tiles[j]===r.id && devsAt(j).farm)); if(c.length && aiBuild(r,pick(c),"village")) return true; }
+ const nVil=mine.filter(i=>devsAt(i).village).length; if(nVil < Math.max(1, Math.floor(mine.length/VILLAGE_LANDS)) && turn()-(r.vilT??0)>=VILLAGE_GAP && Math.random()<0.4){ const c=mine.filter(i=>!hasDevs(i) && NEI[i].some(j=>S.tiles[j]===r.id && devsAt(j).farm)); if(c.length){ if(aiBuild(r,pick(c),"village")){ r.vilT=turn(); return true; } aiMarket(r,DEV.village.r,"build"); if(Math.random()<0.6) return false; } }
  // 5b. a resource building when a good runs low
  if(Math.random()<0.3){ const G=goodsOf(r), low=GOOD_KEYS.filter(k=>(G[k]||0)<30);
   for(const k of low){ const t=Object.keys(GOOD_WORKS).find(x=>GOOD_WORKS[x].good===k);
@@ -2742,7 +2748,10 @@ function endSeason(){
     for(let i=0;i<S.tiles.length;i++){ const t=S.tiles[i]; if(t===r.id || TOWNAT.has(i) || !tileAdj(r.id,i)) continue; if(t===null) wild.push(i); }
     let grab = (winter?0.3:1)*(0.10+0.18*M); while(wild.length && marches>0 && r.gold>=10 && Math.random()<grab){ S.tiles[wild.splice(Math.floor(Math.random()*wild.length),1)[0]]=r.id; marches--; r.gold-=10; grab*=0.5; }
     aiCityWorks(r);
-    for(let k=0;k<DEEDS_PER_SEASON+(r.empire?EMPIRE.deeds:0) && r.ap>0 && Math.random()<0.55+0.15*M;k++) if(!aiDevelop(r)) break; }
+    // a full treasury does not stay full: courts, guards and favourites see to that (otherwise it would all become armies)
+    if(r.gold>1200) r.gold-=Math.round((r.gold-1200)*0.12);
+    // most seasons one deed goes to the land, seldom two: the rest is spent at court and at war, as ours is
+    for(let k=0;k<(r.empire?3:2) && r.ap>0 && Math.random()<(k?0.2:0.65);k++) if(!aiDevelop(r)) break; }
   aiDeclare(r,summary,news,winter);
  }
  dealSeason(summary);

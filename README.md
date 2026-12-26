@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.19**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.20**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -180,3 +180,10 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - It plays without a connection, and takes the newest version by itself the next time it is opened online.
   - `manifest.webmanifest` describes the app, `sw.js` keeps the offline copy, `node tools/icons.mjs` draws the icons.
   - Reigns from v0.5.3 on still load.
+- v0.5.20 — other kingdoms develop by our rules, and at a human pace:
+  - **They must have the timber, stone and other goods in their stores to build anything.** Until now they could pay gold for whatever was missing, without limit. What they lack they must produce, or buy as we do: ten of a good a season, at the market's price.
+  - **A village needs a farm beside it first, and a market village two.** (They used to raise the market first and look for the second farm afterwards.)
+  - **Fewer deeds go to the land**: usually one a season, seldom two, never all three. One village for every 20 lands (was 8), and at least two years between foundings.
+  - Measured over twenty years: after ten, the average kingdom has 0.6 villages and market villages (was 3.5), and all 82 kingdoms together found about a dozen cities in twenty years (was 55).
+  - Their courts now spend part of a very full treasury, so that unspent gold does not turn into armies.
+  - Villages that already stand in a saved reign stay. Reigns from v0.5.3 on still load.
