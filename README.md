@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.15**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.16**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -163,4 +163,7 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - On the Romance page, "Within the family" lists grown, unwed kin. **The sovereign may marry a cousin, an uncle, aunt, nephew or niece, or a brother or sister; the sovereign's children may marry cousins, uncles and aunts, nephews and nieces.** Both must be over eighteen and willing, and never parent and child or any direct line.
   - It needs a dispensation: 60 gold and 3 renown for a cousin, 150 and 10 for closer kin, 400 and 25 for a brother or sister. The pious are scandalised, at home and abroad. If they refuse, nothing is spent.
   - **Near blood is paid for by the children.** The game measures shared blood through the whole family tree: about 1 in 8 children of cousins is born frail, 1 in 4 of an uncle and niece, 1 in 2 of a brother and sister, more if the tree has crossed before. The frail are poor fighters and die young more often, and fewer children come.
+  - Reigns from v0.5.3 on still load.
+- v0.5.16 — richer city lands:
+  - **Works beside one of your cities now yield 10 more a season than their usual**, instead of half as much again: a level IV farm, fishery or gold mine gives 15 (was 8), a level IV lumber mill or other resource building 13 (was 5). At level I, resource buildings give 22 (was 18); farms, fisheries and mines keep their 38, which was already more than 10 extra. It counts for every ruler and for what is already built. Land left wild and villages are unchanged.
   - Reigns from v0.5.3 on still load.

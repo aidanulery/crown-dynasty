@@ -453,7 +453,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.15";
+const VERSION = "pre-alpha v0.5.16";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -825,10 +825,10 @@ function supportSet(rid=S.player){
 const WORK_KIND = {mine:"mine", farm:"build", fish:"fish", lumber:"build", quarry:"build", ironworks:"mine", saltworks:"fish", peatcut:"build"};
 const workLvl = d => d?.lvl || 4;
 const workYield = d => MINE[workLvl(d)].gold;
-/* Works on a land that touches one of the realm's own cities yield half as much again: hands, carts and buyers are at the gate. */
-const CITY_BOOST = 1.5;
+/* Works on a land that touches one of the realm's own cities yield ten more than they would elsewhere (or half as much again, where that is more): hands, carts and buyers are at the gate. */
+const CITY_BOOST = 10;
 const cityBeside = i => { if(!S.tiles[i]) return null; for(const j of NEI[i]) if(TOWNAT.has(j) && S.tiles[j]===S.tiles[i]) return S.places[TOWNAT.get(j)]; return null; };
-const siteYield = (i,t,L=workLvl(devsAt(i)[t])) => Math.round((GOOD_WORKS[t] ? GOOD_YIELD[L] : MINE[L].gold) * (cityBeside(i) ? CITY_BOOST : 1));
+const siteYield = (i,t,L=workLvl(devsAt(i)[t])) => { const v=GOOD_WORKS[t] ? GOOD_YIELD[L] : MINE[L].gold; return cityBeside(i) ? Math.max(v+CITY_BOOST, Math.round(v*1.5)) : v; };
 const farmsNear = (i, owner) => NEI[i].filter(j=>S.tiles[j]===owner && devsAt(j).farm).length;
 const inSupport = i => supportSet().has(i);
 function whyNot(i,t,rid=S.player){   // reason a development can't be added here, or "" if it can (cost aside)
@@ -2958,7 +2958,7 @@ function renderCard(){
   else if(o===S.player){
    const here=devsAt(i), kinds=DEV_ORDER.filter(t=>here[t]);
    { const D0=districtOf(i); h += `<div class="row"><span>Taxes</span><span>+${S.unint?.[i]?GOLD_PER_TILE/2:GOLD_PER_TILE+(D0&&living(person(D0.duke))?DUKE_GOLD:0)} gold a season</span></div>`; } h += `<div class="row"><span>Coast</span><span>${isCoastal(i)?"yes":"inland"}</span></div>`;
-   h += `<div class="row"><span>Near a village or city</span><span>${inSupport(i)?"yes":"no"}</span></div>`; { const c=cityBeside(i); if(c) h += `<div class="row"><span>Beside ${c.name}</span><span style="color:#2f6a1f"><b>works here yield half more</b></span></div>`; }
+   h += `<div class="row"><span>Near a village or city</span><span>${inSupport(i)?"yes":"no"}</span></div>`; { const c=cityBeside(i); if(c) h += `<div class="row"><span>Beside ${c.name}</span><span style="color:#2f6a1f"><b>works here yield +${CITY_BOOST} or more</b></span></div>`; }
    { const D=districtOf(i), du=D&&person(D.duke); h += S.unint?.[i] ? `<div class="row"><span>District</span><span style="color:#8a1f1f">conquered, not yet integrated</span></div><p class="note">Half taxes, no resources and no building until it is added to a district on the Districts page.</p>` : D ? `<div class="row"><span>District</span><span>${D.name}${living(du)?` · ${dukeTitle(du)} ${du.name}`:""}</span></div>` : ""; }
    { const gk=tileGood(i); if(RULED) h += `<div class="notice info">${ic("crown",16)}<span>${RULED}, and does the building.</span></div>`; h += `<div class="row"><span>Terrain</span><span>${terrainOf(i)} · yields ${gk==="grain"?"grain (food)":GOODS[gk].name.toLowerCase()}</span></div>`;
     { const gw=Object.keys(GOOD_WORKS).find(k=>GOOD_WORKS[k].terrain===TERRAIN[i]); h += `<div class="row"><span>Resource building</span><span>${gw?DEV[gw].name.toLowerCase()+(here[gw]?" (built)":""):"none · farms do well here"}</span></div>`; }
@@ -2992,7 +2992,7 @@ function renderCard(){
    if(options.length && !here.village){
     h += `<h4 style="margin:12px 0 2px;font:400 17px 'IM Fell English',serif;color:var(--accent)">${kinds.length?"Add to this land":"Develop this land"}</h4>${kinds.length?"":`<p class="note" style="margin:0 0 4px">Building here ends its yield of ${tileGood(i)==="grain"?"grain":GOODS[tileGood(i)].name.toLowerCase()}.</p>`}`;
     for(const t of options){ const D=DEV[t], why=whyNot(i,t);
-     const c=WORKS.includes(t)&&cityBeside(i), bl=c?`+${siteYield(i,t,4)} ${t==="mine"?"gold":D.good?GOODS[D.good].name.toLowerCase():"food"} a season at level IV, up to +${siteYield(i,t,1)} at level I · half more for standing beside ${c.name}`:D.blurb;
+     const c=WORKS.includes(t)&&cityBeside(i), bl=c?`+${siteYield(i,t,4)} ${t==="mine"?"gold":D.good?GOODS[D.good].name.toLowerCase():"food"} a season at level IV, up to +${siteYield(i,t,1)} at level I · ${CITY_BOOST} or more of it for standing beside ${c.name}`:D.blurb;
      h += btn(`${tilePic(t,null,34)}Build a ${D.name.toLowerCase()}`, why || `${costText(D.g,D.r,D.kind)} · 1 deed · ${bl}`, ()=>actBuild(i,t), !canAct()||!!why||!canPay(D.g,D.r,D.kind)); }
    }
   }
