@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.7**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.8**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -115,3 +115,11 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - **78 scenes, 25 of them sequels**: poisoned gloves, letters in lemon juice, a pretender, a bastard who wants a name, a lover who wants the front door, a duke with an empty tax chest, a cobbler at the head of nine thousand peasants, the legate and the interdict, fever in the palace, a hostage in love, duels, deathbeds, single combat, a winter truce, a foundling who comes of age fifteen years later.
   - **Lasting conditions**: some choices change taxes or fighting strength for years, listed in the Treasury.
   - Saves from v0.5.3 on still load.
+- v0.5.8 — the finish (phase 5 of the drama and war update):
+  - **Lessons**: a steward shows new players round in eight short steps, skippable at any moment. A guide with a heading for every part of the game replaces the old wall of text.
+  - **Saved reigns**: six places, plus writing a reign to a file (or text) and reading it back. Beginning again keeps the old reign.
+  - **The chronicle reads as a story**, a chapter for each sovereign with the name they are remembered by, and can be taken away as a text file. Nothing important is forgotten any more.
+  - **Other kingdoms invent too** and build castles; what one of them has found costs us a third less learning.
+  - Greyed-out buttons on every page now say why (tested). No blank tabs. Works better on phones.
+  - Measured over 350 years: no kingdom runs away with the map, leagues form against the largest, vassals come and go, no errors.
+  - `AUDIT.md` lists every tab and button with its purpose. Saves from v0.5.3 on still load.

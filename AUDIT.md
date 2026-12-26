@@ -1,59 +1,75 @@
-# Audit of pre-alpha v0.5.3
+# What every tab and button is for (v0.5.8)
 
-Made by reading all of `src/game.src.html` and by opening every tab, land card and city map with
-`tests/audit-ui.mjs` at three points of a reign (new, penniless, rich).
+The audit this work started from is in `AUDIT-v0.5.3.md`, with each item ticked off. This is where things stand now.
+`node tests/audit-ui.mjs` prints the full list of buttons as the game draws them; `tests/finish.mjs` fails if a tab is
+blank or a greyed-out button does not say why.
 
-✅ works and matters · 🟡 works but shallow · ❌ placeholder, does nothing or contradicts itself · ❓ unexplained
+**What you spend:** *deeds* (3 a season) for the realm and war, *audiences* (5 a season) for people, *marches* for claiming wild land, *gold* and *goods*.
 
-## Tabs
+## The sixteen tabs
 
-| Tab | Verdict | What is there | What is wrong | Fixed in |
-|---|---|---|---|---|
-| Explore | ✅ | scouts, ships, diplomats, expeditions | the diplomat list repeats International Relations | — |
-| War | 🟡 | declare war, terms, list of realms | no armies: a war is one dice roll per march or assault; the help text has a broken sentence; every ally is called "allied by marriage" even when it is a treaty | Phase 3 |
-| Romance | 🟡 | woo, propose, evenings with the consort | a suitor's character stops mattering at the altar; the consort is one affection number | Phase 1 |
-| Knights | 🟡 | four stats, tourney, study, lands | knights never age or die, are not people, and lead nobody | Phase 1, 3 |
-| Family tree | ✅ | trees, laws, heirs | you can look at relatives but not speak to them | Phase 1 |
-| Treasury | ✅ | taxes, relief, market, trade | — | — |
-| Districts | 🟡 | dukes, unrest, revolt | a duke is +1 gold and −1 unrest with a name; never schemes, refuses or rebels | Phase 1 |
-| Cities | ✅ | develop, fortify, city maps, 20 buildings | — | — |
-| Social web | 🟡 | everyone drawn around the throne | lines show only blood or office, never feeling | Phase 1 |
-| International relations | 🟡 | diplomats, treaties, matches | foreign rulers hold no memory of what you did, only a number that drifts to 0 | Phase 1 |
-| Royal court | 🟡 | four officers, dukes, figures | officers have a skill number and no wishes; the jester is barely felt | Phase 1, 2 |
-| Inventions | ✅ | 13 inventions | only the player ever invents | Phase 5 |
-| *(blank)* ×3 | ❌ | "Reserved" | do nothing | Characters (1), Palace (2), Armies (3) |
-| Chronicle | 🟡 | flat list, 300 lines, then forgotten | not a story; older reigns are lost | Phase 5 |
+| Tab | What it is for | What you can do there |
+|---|---|---|
+| Explore | Learn what lies beyond the border | Send scouts, ships and diplomats; follow expeditions |
+| War | Start, follow and end wars | Declare war and choose a cause · peace talks · seek out a fleet · call allies · release a vassal |
+| Armies | The fighting men | Raise the levy · hire a company · choose or change a commander · recruit · split · send home · show on the map · pay for a prisoner |
+| Romance | A consort for you and matches for your children | Letter, gift, feast · propose · look through suitors · send away · betroth a child |
+| Knights | The three who rally the levy | Tourney (popularity) · masters (intelligence) · lands (loyalty) · release |
+| Family tree | The line, past and next | Click anyone to see their own family · succession law · name heir · disinherit · open their page |
+| Treasury | Money, food and goods | Taxes · food relief · emergency levy · trade agreements · market · lasting conditions |
+| Districts | Governing the land | Found, redraw, integrate conquests · appoint, replace or dismiss a duke or duchess |
+| Cities | All your towns in one list | Develop · fortify · quarantine · move the capital · open the city map |
+| Social web | Who is tied to whom, and how they feel | Click anyone for their ties · go to their page · hover a line for both opinions |
+| International relations | Every crown and what it thinks of us | Diplomat · treaties and marriages · trade · war · peace talks |
+| Royal court | The four offices and the dukes | Appoint, replace, dismiss · spies into a city · the assassin (10,000 gold) |
+| Inventions | Learning and what it brings | Shows progress, cost, and who has already found it |
+| The palace | Your home, and everyone in it | Twelve rooms, below |
+| Characters | Everyone who matters | Search and filter · a page for each person with 37 dealings · factions, plots, whispers |
+| Chronicle | The story so far, by reign | Story or full list · saved reigns · files · chronicle as text · lessons · guide · new reign |
 
-## Buttons
+## The palace
 
-- [x] ❌ Three tab buttons do nothing.
-- [x] ❓ A disabled button shows its cost but never says *why* it is disabled (no gold, no deeds, no stone?). True of almost every button in the game.
-- [x] ❓ No subtitle at all: Appoint, Replace, Dismiss (court and districts), Redraw on the map, Appoint a duke, Name heir, Disinherit, Show, Send away, Declare war (War tab), Treaties and marriages, food relief "None".
-- [x] 🟡 "Build a fishery" is offered, permanently disabled, on every inland tile.
-- [x] 🟡 "Send the assassin" costs 10,000 gold against an income near 120, and there is no smaller intrigue to do in the meantime.
+| Room | Its own business |
+|---|---|
+| Throne room | Hold court (two petitions) · honour someone · decree of mercy |
+| Great hall | Feast · great feast · seat someone beside you · the jester |
+| Council chamber | Ask for counsel (three voices, one choice) · let them argue |
+| Royal bedchamber | Evenings, gifts and rides with your consort · what they hear · rest |
+| Nursery and schoolroom | A tutor for each child · praise, be strict, let run wild |
+| Royal chapel | Pray · confess · endow the Church · mass for the dead |
+| Treasury vault | Go over the accounts · borrow and repay · sell the plate |
+| War room | Plan conquest, defence or forced marches for a year · what the scouts say |
+| Spymaster's chamber | Sweep for plots · read foreign letters · forge letters between two crowns |
+| Dungeon | Question, torture, ransom, pardon, banish, execute |
+| Gardens | Walk with someone · listen behind the hedge · garden party |
+| Tiltyard | Tournament · ride in it yourself · drill the knights |
 
-## Mechanics that contradict their text, or are never felt
+Every room can be improved three times, and each step has its own effect, written on the button.
 
-- [x] ❌ Treaty alliance: "we are bound to theirs". Allies never call on us; there is no obligation at all.
-- [x] ❌ Allies are always said to honour "our marriage alliance", even with no marriage.
-- [x] 🟡 Secrets are flavour text: "a plot to depose the crown" and "forged coin" are the same +35%.
-- [x] 🟡 Suitor traits, officer skills and knight stats are three unrelated systems for describing a person.
-- [x] 🟡 Foreign rulers are replaced by a random stranger when they die: no heirs, no grudges, no family.
-- [x] 🟡 Taking a town is a single roll. There are no sieges, commanders, captives or ransoms.
-- [x] 🟡 Fleets only explore and settle. They never fight or carry soldiers.
-- [x] 🟡 Peace terms are four presets.
-- [x] 🟡 Events: 7 in all, and only three can fire at random (plague, harvest, envoy). None has a follow-up.
-- [x] ❌ Leftover "HOOK … until an army system exists" placeholders in the code.
+## On a person's page
 
-## The player has it, the AI does not (or the reverse)
+| Group | Dealings |
+|---|---|
+| Company | Speak in private, gift, hunt, friendship, confidence, ward, reconcile, humiliate |
+| Love and marriage (adults only) | Affair, night together, end it, ask for their hand, find them a match |
+| Favour and office | Office, duchy, knighthood, take any of them away, buy goodwill |
+| Intrigue | Watch, use a secret, expose, rumours, threaten, arrange an accident |
+| Crown justice | Arrest, pardon, ransom, question, torture, execute, banish, duel |
+| The succession | Legitimise, name heir, disinherit |
+| Between crowns | State visit, letter, insult |
 
-- [ ] City buildings, castles, fleets, colonies, inventions, quarantine: player only.
-- [x] Spies, assassins, plots: player only. Nobody ever plots against you.
-- [x] Treaties and alliances: only ever with the player, never between two AI kingdoms.
-- [x] AI wars are fought one land and one town at a time with no plan; kingdoms never join against a strong one.
+## On the map
 
-## Missing for a finished game
+| Click | You get |
+|---|---|
+| One of our lands | Its yield, buildings to raise or improve, trade routes |
+| Wild land | Claim it (1 march, 10 gold), or settle it by sea |
+| Enemy land or town | Who holds it, and "Send an army" |
+| One of our armies | Its card: strength, supply, siege, assault, bribe, take ship, join, halt. Then click where it should go |
+| One of our cities | The city map: houses, castle, buildings, walls, fleet; the capital has the palace door |
 
-- [ ] One save, overwritten by "New reign". No slots, export or import.
-- [ ] No tutorial beyond one wall of text.
-- [x] Tests lived outside the repository and were lost.
+## Known limits
+
+- Other kingdoms do not found colonies overseas or quarantine their towns.
+- Foreign courts do not have factions or plots of their own; their rulers have families, tempers and memories.
+- In very long games (300 years or more) a saved reign grows to about 1.4 MB, so a browser may not have room for six of them. Use files for those.
