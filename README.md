@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.9**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.10**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -124,8 +124,17 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - Measured over 350 years: no kingdom runs away with the map, leagues form against the largest, vassals come and go, no errors.
   - `AUDIT.md` lists every tab and button with its purpose. Saves from v0.5.3 on still load.
 - v0.5.9 — the east, and empires:
-  - **The map runs east past the Carpathians to the Black Sea** (4,687 tiles, up from 2,534), with the Baltic, Italy, the Balkans, Greece, Crete and Constantinople. **38 new kingdoms and 79 new towns**: Magyara, Transylvane, Moldava, Valachia, Tatramark, Ruthenmark, Podolane, Kyovia, Polonie, Litvane, Bohemark, Moravane, Ostermark, Bavarne, Serbane, Bulgarne, Byzantia, Venessa's Serenissa, Romagne, Neapolita and more, all with historical names if you choose them. Terrain comes from the same real elevation, land-cover and wetland data. Asia Minor and North Africa are drawn as hatched, unplayable coast.
+  - **The map runs east past the Carpathians to the Black Sea** (4,687 tiles, up from 2,534), with the Baltic, Italy, the Balkans, Greece, Crete and Constantinople. **38 new kingdoms and 79 new towns**: Magyara, Transylvane, Moldava, Valachia, Tatramark, Ruthenmark, Podolane, Kyovia, Polonie, Litvane, Bohemark, Moravane, Ostermark, Bavarne, Serbane, Bulgarne, Byzantia, Serenissa, Romagne, Neapolita and more, all with historical names if you choose them. Terrain comes from the same real elevation, land-cover and wetland data. Asia Minor and North Africa are drawn as hatched, unplayable coast.
   - Slavic, Hungarian, Romanian, Greek, Italian and German names for the rulers, families and houses of the new kingdoms.
   - **Empires.** With 80 lands, 5 towns, 15 renown, 400 gold, no overlord and loyal great lords, you can be crowned emperor on the Royal Court page: +2 deeds, +1 audience and +1 march a season. In return the average opinion of your dukes, knights, officers and vassal rulers must stay above a mark that starts at 12 and rises with the size of the realm. Below it the empire strains, and at 100% it cracks. Other kingdoms can become empires too (five at most at a time), and crack.
   - Southern Sweden, lost from the land data by a fault in the map generator, is on the map.
   - **Reigns from v0.5.3 to v0.5.8 still load**: they are moved to the larger map and the kingdoms of the east appear.
+- v0.5.10 — one look for every page:
+  - **Every tab is built the same way**: icon and title, a row of figures, what needs attention (with a button to act on it), then cards. Lighter parchment and darker ink. Long explanations fold away under "How this works".
+  - **Tabs have names under their icons and stand in families** (war, people, the realm, the world), with a red, amber or green mark when something on them needs you.
+  - **Prices on buttons are shown as coins and tokens**, everywhere, and greyed-out buttons show their reason first.
+  - Colours mean one thing: red danger, amber attention, green good, blue information.
+  - War: strength and war score as bars, other powers compared with us. Treasury: where the gold comes from as bars, goods as cards. Districts and cities: unrest, supply, people and walls at a glance. Romance, Knights, Court: portraits. Social Web: faces instead of initials.
+  - International Relations has filters and a search, and unmet courts are small tiles instead of eighty long cards. The spymaster and the assassin pick a kingdom from a list instead of showing every city in Europe.
+  - On a phone the top bar is one row that slides sideways.
+  - Reigns from v0.5.3 on still load.

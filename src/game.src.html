@@ -136,12 +136,6 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .srow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #6b4a1e22}
 .srow.heir{background:rgba(232,192,96,.25)}.srow .sn{width:26px;color:var(--muted)}.srow .sp{flex:1}.srow .sb{white-space:nowrap}
 .ftsel{display:flex;align-items:center;gap:8px;margin:0 0 8px}.ftsel select{flex:1;max-width:640px;padding:6px;font:inherit;background:rgba(255,240,205,.6);border:1px solid #6b4a1e;border-radius:6px}
-.cityrow .btnrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-@media (max-width:700px){.cityrow .btnrow{grid-template-columns:1fr}}
-.spykings{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px}
-.spygrid{display:grid;grid-template-columns:1fr;gap:4px;margin:4px 0}
-.spygrid .btn{margin:0;padding:4px 8px;font-size:14px;min-height:0}
-.spygrid .btn small{font-size:11px}
 .treebar .btn{width:auto;flex:none;margin:0;padding:6px 14px}
 .treebar .lin{flex:1;min-width:200px;font-size:13px;color:#3a240e}
 .page.full .tree{height:max(320px,calc(100vh - 330px));border:1px solid #6b4a1e55;border-radius:6px;background:rgba(255,245,220,.18);cursor:grab}
@@ -168,10 +162,6 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .tree.lineage .pc.dead{opacity:.55;filter:none}
 .tree.lineage.pedtree .pc{opacity:1;filter:none}
 .tree .pc.focus{box-shadow:0 0 0 3px #a3302a,0 3px 8px #0005}
-.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
-.kslot{border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;background:rgba(255,235,190,.14)}
-.kslot svg.helm{width:64px;height:64px;filter:drop-shadow(0 2px 2px #0006)}
-.kslot .kname{font:400 18px/1.15 "IM Fell English",serif;margin:4px 0 6px;min-height:42px}
 .kstat{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:13px;text-align:left;margin:2px 0}
 .pips{display:flex;gap:2px}.pips i{flex:1;height:7px;border-radius:2px;background:#0002}.pips i.on{background:#8a5a1a}.pips.loy i.on{background:#2f5a1a}.pips.int i.on{background:#2f4a7a}.pips.pop i.on{background:#8a1f1f}
 .kslot.empty{opacity:.75}.kslot .btn{font-size:14px;min-height:38px;padding:6px 8px;text-align:center}
@@ -254,7 +244,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 @keyframes fglass{0%,60%,100%{transform:rotate(0)}75%{transform:rotate(-25deg)}}
 @media (prefers-reduced-motion:reduce){.fig *,.pal *{animation:none!important}}
 .who{color:inherit;text-decoration:underline;text-decoration-color:#8a1f1f88;text-underline-offset:2px;cursor:pointer}.who:hover{color:var(--accent)}
-.whynot{color:#7a1414;font-weight:600}.btn:disabled{opacity:.62}.odds{font-style:normal;float:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.whynot{color:#7a1414;font-weight:600}.btn:disabled{opacity:.62}.odds{margin-left:6px;font-style:normal;float:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .trait{display:inline-block;margin:0 4px 3px 0;padding:0 8px;border:1px solid #6b4a1e77;border-radius:10px;background:rgba(255,245,215,.5);font-size:12.5px;line-height:19px;cursor:help}
 .opbar{position:relative;height:6px;border-radius:3px;background:#0002;margin:3px 0}.opbar i{position:absolute;top:0;bottom:0;border-radius:3px}.opbar::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:#2a1808}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px;align-items:center}.btn.chip{display:inline-block;width:auto;margin:0;min-height:0;padding:5px 11px;border-radius:14px;font-size:14px}.btn.chip.on{background:#8a1f1f;color:#f6e7b8;border-color:#5a1010}.chips input{flex:1;min-width:180px;font:inherit;padding:6px 10px;border:1px solid #6b4a1e;border-radius:6px;background:rgba(255,240,205,.6);color:var(--ink)}
@@ -354,6 +344,63 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
  .plaque{left:8px;right:8px;justify-content:space-between}
  .toast{max-width:90%;bottom:90px}
 }
+/* ---- one look for every page (v0.5.10): light parchment, dark ink, gilt only on frames; red danger, amber attention, green good, blue information ---- */
+:root{--pg:#e9d8b2;--cardbg:#f7edd4;--edge:#b99b66;--good:#2f6a1f;--warn:#a86a12;--bad:#8a1f1f;--info:#2f4a7a}
+#page{background:radial-gradient(ellipse at 50% 0,#f1e4c4,var(--pg) 70%)}
+.paper{background:linear-gradient(#c8ab78,#b59660)}
+.notch.on{background:linear-gradient(#f4e8c9,#e9d8b2)}
+.notches{height:100px;gap:3px;padding-left:10px}.notches .natflag{background:linear-gradient(#d8bf90,#c3a570)}
+.notch{position:relative;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;width:62px;height:76px;padding:0 0 6px}
+.notch svg{width:34px;height:34px}.notch>span{font:400 12.5px/1 "IM Fell English",serif;color:#2a1808;white-space:nowrap}
+.notch.on{height:86px}.notch.on>span{color:#8a1f1f}.notch.gap{margin-left:12px}
+.notch .mark{position:absolute;right:3px;bottom:24px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font:600 11.5px/17px Spectral,serif;font-style:normal;color:#fff;background:var(--good);box-shadow:0 0 0 1.5px #f4e8c9}.notch .mark.bad{background:var(--bad)}.notch .mark.warn{background:var(--warn)}
+.page,.page.full{top:104px}.mapctl,.card{top:104px}.card{max-height:calc(100% - 218px)}
+.ic{vertical-align:-3px;flex:none}.stat>span{display:flex;align-items:center;gap:3px}.stat .ic{vertical-align:0}
+.stat,.panel .note,.panel .meta{--muted:#54401f}.panel{--muted:#54401f;--line:#b99b66}
+.panel .note{font-size:15px;max-width:80ch}.panel .meta{font-size:14px;line-height:1.4}
+.ph{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;margin:0 44px 10px 0}.phi svg{width:52px;height:52px;display:block}
+.pht h2{margin:0!important;font-size:31px!important}.pht p{margin:0;font-size:15.5px;color:#54401f}.ph .how{grid-column:1/-1}
+.how{margin:4px 0;font-size:14.5px}.how summary,.more>summary,.weblegend summary{cursor:pointer;color:var(--info);width:max-content;max-width:100%}.how p{margin:4px 0 6px;max-width:90ch;color:#3e2814}
+.more>summary{font:400 18px "IM Fell English",serif;margin:14px 0 8px}
+.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 10px}
+.vt{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:8px;background:var(--cardbg);border:1px solid var(--edge);border-top:3px solid var(--edge)}
+.vt>div{flex:1}.vt b{display:block;font:600 21px/1.1 Spectral,serif;font-variant-numeric:tabular-nums}.vt span{display:block;font-size:13.5px;line-height:1.25;color:#54401f}.vt small{display:block;font-size:12.5px;color:#54401f;line-height:1.25}
+.vt.good{border-top-color:var(--good)}.vt.good b{color:var(--good)}.vt.bad{border-top-color:var(--bad)}.vt.bad b{color:var(--bad)}.vt.warn{border-top-color:var(--warn)}.vt.warn b{color:#80500a}
+.vt u,.mt{display:block;height:6px;border-radius:3px;background:#2a180822;overflow:hidden;margin:4px 0 2px}.mt{height:9px;border-radius:5px;margin:2px 0 7px}
+.vt u i,.mt i{display:block;height:100%;background:#8a5a1a}.vt.good u i,.mt.good i{background:var(--good)}.vt.bad u i,.mt.bad i{background:var(--bad)}.vt.warn u i,.mt.warn i{background:#c98a1e}.mt.love i{background:linear-gradient(90deg,#b8323f,#e07a8a)}.mt.gold i{background:linear-gradient(90deg,#b8892d,#e2b93b)}
+.notice{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:7px 12px;border-radius:7px;background:#f3e2b4;border:1px solid #c98a1e;border-left-width:5px;font-size:15px}.notice>span{flex:1}.notice.bad{background:#f3d9cb;border-color:var(--bad)}.notice.good{background:#e3ebc9;border-color:var(--good)}.notice.info{background:#e4e4da;border-color:var(--info)}
+.btn.nb{width:auto;flex:none;margin:0;min-height:32px;padding:4px 12px}
+.panel h4{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:21px;margin:20px 0 8px;padding-bottom:3px;border-bottom:1px solid #b99b6699}.panel h4 em{font:italic 400 14.5px Spectral,serif;color:#54401f}
+.g2,.g3{display:grid;gap:10px;align-items:start}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2>.person,.g3>.person,.goods>.person{margin:0}
+.person,.tile,.ptile,.kslot,.invrow{background:var(--cardbg)!important;border:1px solid var(--edge);border-radius:8px;box-shadow:0 1px 3px #3a240e22}
+.person{padding:11px 13px;margin:8px 0;border-left:4px solid var(--edge)}.person.good{border-left-color:var(--good)}.person.warn{border-left-color:#c98a1e}.person.bad{border-left-color:var(--bad)}
+.person.seat{text-align:center;border-left-width:1px;border-top:4px solid #b8892d;align-self:stretch}.person.seat>.fig{margin:0 auto 6px}.person.seat>b{font:400 22px/1.1 "IM Fell English",serif}.person.seat>span.meta{display:block}
+.person.wide{grid-column:1/-1}.inset{margin:10px 0 2px;padding:2px 12px 12px;border-radius:7px;background:#ead9b2;border:1px solid #c7aa74}.inset h4{margin-top:10px;font-size:18px}
+.ct{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;align-items:center}.ct>b{font:400 20px/1.2 "IM Fell English",serif}.ct>span{display:flex;gap:4px;flex-wrap:wrap}
+.khead{display:flex;gap:12px;align-items:flex-start;margin:6px 0}.khead>div:last-child{flex:1}.khead>div>b{font-size:17px}
+.lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#54401f;margin-top:5px;align-items:center}.lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+.facts{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:14px;margin:6px 0;color:#3e2814}.facts span:empty{display:none}.facts .good{color:var(--good)}.facts .bad{color:var(--bad);font-weight:600}
+.pill{display:inline-block;padding:1px 9px;margin:1px 3px 1px 0;border-radius:10px;font-size:13px;line-height:1.45;background:#e2cf9f;color:#3e2814}.pill.good{background:#d3e2b8;color:#234f16}.pill.bad{background:#8a1f1f;color:#fff3dc}.pill.warn{background:#f0cf86;color:#5a3604}.pill.info{background:#d2dae6;color:#223a63}.pill.gold{background:#e8c65c;color:#3a2408}
+.dots{display:flex;gap:3px;width:120px}.dots i{flex:1;height:9px;border-radius:3px;background:#2a180822}.dots i.on{background:#8a5a1a}.dots.bad i.on{background:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:8px}.tile{display:flex;gap:11px;align-items:center;padding:8px 11px}.tile>div:not(.fig){flex:1}.tile b{display:block;font:400 18px/1.15 "IM Fell English",serif}.tile .meta{display:block}.tile .btn{width:128px;flex:none;margin:0;min-height:36px;padding:5px 9px}.tile .fig{width:50px;height:60px}.tile.open{box-shadow:0 0 0 2px #b8892d}.tile .meta b,.tile div>.pill+b{display:inline;font:inherit;font-weight:600}
+.btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:linear-gradient(#fff6de,#ecd9ab);border-color:#8f6c34;font-size:16px;line-height:1.3}.btn:hover:not(:disabled){background:linear-gradient(#fffaea,#f4e4ba);border-color:#8a1f1f}
+.btn small{color:#54401f;font-size:13px;line-height:1.3}.btn:disabled{opacity:1;color:#7a6748;background:#dfcda3;border-color:#c0a876;border-style:dashed}.btn:disabled .prs,.btn:disabled .ic{opacity:.65}.btn:disabled small{color:#6a5638}
+.btn .lk{display:block;font-style:normal;color:#8a1f1f}.btn .lk .whynot{font-weight:600}.btn .bl{font-weight:600}.btn.red{color:#8a1f1f;border-color:#a8554a}.btn.on,.btn.on:disabled{background:#8a1f1f;border:1px solid #5a1010;color:#fff3dc;box-shadow:none}.btn.on small,.btn.on .lk,.btn.on .whynot{color:#f6dcc0}.btn.on .lk .ic{display:none}
+.prs{display:flex;flex-wrap:wrap;gap:2px 9px;margin:1px 0}.pr{display:inline-flex;align-items:center;gap:3px;font-size:13.5px;font-variant-numeric:tabular-nums;color:#3e2814}.pr.gain{color:var(--good);font-weight:600}.btn.on .pr{color:#fff3dc}
+.odds{font-style:normal;font-weight:600;color:var(--info)}.btn.chip{display:inline-flex}.btn.mini{display:inline-flex}.btn.chip .bl{font-weight:400}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:5px}.seg .btn{margin:0;align-items:center;text-align:center}
+.page.full.listpage .btnrow{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));margin-top:8px}.stack{display:grid;gap:5px;margin-top:8px}.stack .btn{margin:0}
+.kn .kstat{font-size:14.5px;grid-template-columns:86px 1fr 20px}.chips input,#csearch{background:#fffaf0;border:1px solid #8f6c34;border-radius:6px;font:inherit;padding:7px 11px;color:var(--ink);flex:1}
+.ledger .lb{display:grid;grid-template-columns:150px 1fr 56px;gap:10px;align-items:center;font-size:15px;padding:2px 0}.lb u{height:11px;background:#2a180814;border-radius:3px;overflow:hidden}.lb u i{display:block;height:100%;background:#b8892d}.lb b{text-align:right;font-variant-numeric:tabular-nums}.lb.out u i{background:var(--bad)}.lb.out b{color:var(--bad)}.lb.sum{border-top:1px solid var(--edge);margin-top:5px;padding-top:6px;font-weight:600}
+.goods{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.gd{display:flex;gap:9px;align-items:center}.gd div{flex:1}.gd b{display:block;font:600 21px/1 Spectral,serif}.gd span{font-size:14.5px}.gd em{font-style:normal;color:var(--good);font-weight:600}.goods .btn{min-height:36px;padding:5px 10px;margin:5px 0 0}
+.vsbar{height:14px;border-radius:4px;background:#8a1f1f;overflow:hidden;margin-top:8px}.vsbar i{display:block;height:100%;background:#2d4f9e;border-right:2px solid #f7edd4}
+.pick{display:flex;gap:10px;align-items:center;font-size:15px;margin:4px 0}.pick select{flex:1;max-width:340px;font:inherit;padding:6px 9px;border:1px solid #8f6c34;border-radius:6px;background:#fffaf0;color:var(--ink)}
+.figflag{flex:none;width:64px;padding-top:10px;text-align:center}.invlist{display:grid}.invrow{opacity:1;padding:9px 12px}.invrow>div{flex:1}.invrow:not(.got):not(.next){background:#ead9b2!important}.invrow:not(.got) .invico{opacity:.55}.invrow.got{border-color:#b8892d}.invrow.next{border:2px dashed #b8892d}
+.weblegend{display:block;font-size:14px}.weblegend>div{display:flex;flex-wrap:wrap;gap:3px 14px;margin:4px 0}.weblegend i{background:var(--c);margin-right:5px}.weblegend i.ln{width:22px;height:5px;border:0;border-radius:2px;vertical-align:3px}
+.fh{display:flex;align-items:center;gap:12px}.fh svg{width:44px;height:44px;flex:none}.web{background:#f3e6c6}.row{font-size:15.5px}.log{font-size:15.5px}
+@media(max-width:1240px){.notches{justify-content:flex-start;pointer-events:auto}}
+@media(max-width:820px){.g3{grid-template-columns:1fr}.tile{flex-wrap:wrap}.tile .btn{width:100%}.vit{grid-template-columns:repeat(2,minmax(0,1fr))}.pht h2{font-size:25px!important}.ledger .lb{grid-template-columns:112px 1fr 48px}.person.withfig>.fig.big{width:76px;height:90px}.notice{flex-wrap:wrap}}
+@media(max-width:640px){header{grid-template-columns:minmax(0,1fr);gap:0;padding:4px 10px}header .brand{flex-direction:row;height:auto;gap:8px;align-items:baseline;justify-content:flex-start}.stats{flex-wrap:nowrap;overflow-x:auto;justify-self:stretch;scrollbar-width:none;padding:3px 0 5px}.stat{flex:none}.vt{padding:6px 9px}.notch{width:58px}.page,.page.full{left:6px;right:6px}}
 </style>
 </head>
 <body>
@@ -406,7 +453,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.9";
+const VERSION = "pre-alpha v0.5.10";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -989,7 +1036,7 @@ function showModal(){
  const ch = $("mch");
  (m.choices||[{label:"Continue"}]).forEach(c=>{
   const b = document.createElement("button"); b.className="btn"+(c.red?" red":"");
-  b.innerHTML = c.label + (c.sub?`<small>${c.sub}</small>`:""); b.disabled = !!c.disabled;
+  { const [t,pr2]=priced(c.sub); b.innerHTML = `<span class="bl">${c.label}</span>${pr2}${t?`<small>${t}</small>`:""}`; } b.disabled = !!c.disabled;
   b.onclick = () => { if(c.keep && c.fn){ c.fn(); return; } mq.shift(); if(c.fn){ try{ c.fn(); }catch(e){ console.warn(e); } } if(S && !S.over) save(); render(); showModal(); };
   ch.appendChild(b);
  });
@@ -1683,49 +1730,11 @@ function renderDistricts(){
  lg.innerHTML = page==="districts" ? S.districts.filter(D=>D.tiles.length).map(D=>{ const x=D.tiles.reduce((a,t)=>a+CELLC[t][0],0)/D.tiles.length, y=D.tiles.reduce((a,t)=>a+CELLC[t][1],0)/D.tiles.length; return `<text class="dlabel" x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy="2.4em">${D.name}</text>`; }).join("") : "";
  $("dlabels").setAttribute("font-size", (8*PS()).toFixed(2));
 }
-function renderDistrictPage(){ const TN=tradeNets(S.player);
- const U=Object.keys(S.unint||{}).filter(k=>S.tiles[+k]===S.player).length, ED=DEDIT && DEDIT!=="new" ? S.districts.find(x=>x.id===DEDIT) : null;
- let h=`<h2>Districts</h2><p class="note">Our lands are divided into districts, outlined in dark ink on the map. A duke or duchess over a district raises +${DUKE_GOLD} gold a season from each of its lands and calms unrest. A district needs to be developed (a farm, fishery, mine or village for every six lands; a city counts for two, plus two per level of development) and supplied (most of its lands trading with the capital's network); neglect, heavy taxes and famine stir unrest, at 4 it riots, and a district that has rioted more than twice may revolt and break away. Land taken in war is hatched until it is integrated into a district (${INTEGRATE_COST} gold a land): until then it pays half taxes, yields no resources and cannot be built on.</p>`;
- if(DEDIT) h += `<div class="person" style="border:1px solid #b8892d"><b>${DEDIT==="new"?"Founding a new district":`Redrawing ${ED?.name||""}`}</b><div class="meta">${DEDIT==="new"?"Click any land of ours to be the first land of the new district.":`Click a land of ours bordering it (dashed) to bring it into the district, from another district or from conquered land. Up to ${DISTRICT_MAX} lands.`}</div></div>` + btn("Done", "", ()=>{ DEDIT=null; render(); });
- h += `<div class="row"><span>Districts</span><span>${S.districts.length}</span></div><div class="row"><span>Conquered land not yet integrated</span><span style="color:${U?"#8a1f1f":"inherit"}">${U} land${U===1?"":"s"}</span></div>`;
- if(!DEDIT) h += btn("Found a new district", "Pick its first land on the map", ()=>{ DEDIT="new"; page=null; render(); });
- for(const D of S.districts){ const du=person(D.duke), towns=D.tiles.filter(t=>TOWNAT.has(t)).map(t=>S.places[TOWNAT.get(t)].name), vil=D.tiles.filter(t=>devsAt(t).village).length;
-  const DN=districtNeeds(D, TN);
-  h += `<div class="person"><b>${D.name}</b> <span class="meta">· ${districtMood(D)} · ${D.tiles.length} land${D.tiles.length===1?"":"s"}${towns.length?` · ${towns.join(", ")}`:""}${vil?` · ${vil} village${vil>1?"s":""}`:""}</span>
-   <div class="meta" style="color:${DN.developed&&DN.supplied?"inherit":"#8a1f1f"}">Developed: ${DN.devs} of ${DN.need} needed${DN.developed?" ✓":" ✗"} · Supplied by the capital's trade: ${DN.sup} of ${DN.lands} lands${DN.supplied?" ✓":" ✗"}</div>
-   <div class="meta">${living(du)?`${dukeTitle(du)} ${nm(du)} (${opTag(opinion(du))}), aged ${age(du)}${du.noble?` · House ${du.house}`:du.house===S.dynasty?" · of the royal house":""} · +${D.tiles.length*DUKE_GOLD} gold a season`:"No duke or duchess"}</div><div class="btnrow">`;
-  h += btn(DEDIT===D.id?"Editing on the map":"Redraw on the map", "choose which lands belong to this district", ()=>{ DEDIT=D.id; page=null; render(); }, S.over||DEDIT===D.id);
-  h += btn(living(du)?"Change the duke or duchess":"Appoint a duke or duchess", living(du)?"the one you replace will resent it":"+1 gold a season for every land, and calmer people", ()=>{ DUKEPICK = DUKEPICK===D.id ? null : D.id; render(); }, S.over);
-  if(living(du)) h += btn("Dismiss", "strips them of the duchy · they will resent it", ()=>actDismissDuke(D.id), S.over, true);
-  h += `</div>`;
-  if(DUKEPICK===D.id){ const C=dukeCandidates();
-   h += `<div class="meta" style="margin:4px 0">${C.length?"Choose from the royal family and the lords already raised:":"No one of the royal family is free and of age."}</div><div class="btnrow">`;
-   for(const p of C) h += btn(`${p.name}`, `${dukeTitle(p)} · aged ${age(p)}${p.noble?` · House ${p.house}`:""}`, ()=>actAppoint(D.id,p.id), S.over);
-   h += btn("Raise a lord of the nobility", `${NOBLE_COST} gold`, ()=>actRaiseNoble(D.id), S.over||S.gold<NOBLE_COST) + `</div>`;
-   h += `<div class="btnrow" style="margin-top:4px"><input id="dn_${D.id}" value="${D.name}" maxlength="24" style="flex:1">` + btn("Rename", "", ()=>actRenameDistrict(D.id), S.over) + `</div>`; }
-  h += `</div>`; }
- return h;
-}
 /* Cities page: the capital first, then every city by population, with a search box. */
 let CSEARCH = "";
 function filterCities(){ const t=CSEARCH.trim().toLowerCase(); let n=0;
  for(const el of document.querySelectorAll("#citylist .cityrow")){ const show=!t || el.dataset.name.includes(t); el.style.display=show?"":"none"; if(show) n++; }
  const c=$("ccount"); if(c) c.textContent = t ? `${n} match${n===1?"":"es"}` : ""; }
-function renderCitiesPage(){
- const mine=owned(S.player), cap=mine.find(p=>p.capital), rest=mine.filter(p=>p!==cap).sort((a,b)=>(b.pop??townPeople(b))-(a.pop??townPeople(a)));
- const total=mine.reduce((a,p)=>a+(p.pop??townPeople(p)),0);
- let h=`<h2>Cities</h2><p class="note">${mine.length} cit${mine.length===1?"y":"ies"} · ${total.toLocaleString()} people. Building in a city (houses, buildings, the castle, developing, fortifying, ships) takes a deed.</p>`;
- h += `<div class="btnrow" style="align-items:center"><input id="csearch" type="search" placeholder="Search for a city…" value="${CSEARCH.replace(/"/g,"&quot;")}" autocomplete="off" style="flex:1;font-size:16px;padding:8px 10px"><span id="ccount" class="meta" style="min-width:70px;text-align:right"></span></div><div id="citylist">`;
- for(const p of [cap, ...rest].filter(Boolean)){ const D=districtOf(p.tile), pop=p.pop??townPeople(p), dc=TOWNCOST.develop(p), fc=TOWNCOST.fortify(p), short=housesNeeded(p)>p.houses;
-  h += `<div class="person cityrow" data-name="${p.name.toLowerCase()}"><b>${p.capital?"★ ":""}${p.name}</b> <span class="meta">${p.capital?"· royal capital ":""}${p.colony?"· colony ":""}${p.port?"· port ":""}${D?`· ${D.name} district`:S.unint?.[p.tile]?"· conquered, not integrated":""}</span>
-   <div class="meta">${pop.toLocaleString()} of ${townPeople(p).toLocaleString()} people · development ${p.dev} · ${FORT_NAME[p.fort]}${p.bld?.castle?` · ${CASTLE[p.bld.castle].name.toLowerCase()}`:""}${short?` · <span style="color:#8a1f1f">needs ${housesNeeded(p)-p.houses} more houses</span>`:""}</div>${sickNote(p)}<div class="btnrow">`;
-  h += btn("Develop", `${costText(dc.g,dc.r,"develop")} · 1 deed · +${PEOPLE_PER_DEV} people`, ()=>actImprove(p), S.over||!canAct()||!canPay(dc.g,dc.r,"develop"));
-  h += btn("Fortify", p.fort>=4?"Walls at their height":`${costText(fc.g,fc.r,"fortify")} · 1 deed · ${FORT_NAME[p.fort+1].toLowerCase()}`, ()=>actFortify(p), S.over||!canAct()||p.fort>=4||!canPay(fc.g,fc.r,"fortify"));
-  h += btn("Open the city map", "Houses, castle and buildings", ()=>{ page=null; openCity(p.id); render(); });
-  h += capitalBtn(p);
-  h += `</div></div>`; }
- return h + `</div>`;
-}
 /* =====================================================================
    Social web: everyone connected to the sovereign — family, court, the suitors we have courted and the
    monarchs of every kingdom we have discovered — drawn as a web around the throne.
@@ -1774,6 +1783,7 @@ function webGraph(){
  webBonds(N,E);
  return {N:[...N.values()], E};
 }
+function face(n,r){ const p=n.kind==="monarch"?foreignRuler(n.rid):person(n.id); if(!p) return `<text class="ini" y="5">${n.name.replace(/^(Sir|Dame) /,"").split(" ").map(w=>w[0]).slice(0,2).join("")}</text>`; return `<g clip-path="url(#wc${r})"><circle r="${r}" fill="#efdfb8"/><svg class="fig2" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" viewBox="9 7 42 42">${figureSVG(p,n.kind==="monarch"?"monarch":figRole(p),{parts:true}).inner}</svg></g>`; }
 function renderSocialWeb(){
  const {N,E}=webGraph(), rings=[[],[],[],[]];
  for(const n of N) rings[n.ring].push(n);
@@ -1787,16 +1797,16 @@ function renderSocialWeb(){
  const near = F ? new Set([F.id, ...E.filter(e=>e[0]===F.id||e[1]===F.id).flatMap(e=>[e[0],e[1]])]) : null;
  const used=RAD.filter((r,k)=>k===0||rings[k].length), ext=Math.max(...used)+70;
  if(!WEBVB || WEBVB.ext!==ext) WEBVB={x:-ext, y:-ext, w:2*ext, h:2*ext, ext};
- let g=`<svg id="websvg" viewBox="${WEBVB.x} ${WEBVB.y} ${WEBVB.w} ${WEBVB.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Social web">`;
+ let g=`<svg id="websvg" viewBox="${WEBVB.x} ${WEBVB.y} ${WEBVB.w} ${WEBVB.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Social web"><defs>${[31,18,19].map(r=>`<clipPath id="wc${r}"><circle r="${r}"/></clipPath>`).join("")}</defs>`;
  for(const k of [1,2,3]) if(rings[k].length) g+=`<circle r="${RAD[k]}" fill="none" stroke="#6b4a1e" stroke-opacity=".18" stroke-dasharray="3 5"/>`;
  for(const [a,b,t,tt] of E){ const A=P.get(a), B=P.get(b); if(!A||!B) continue; const dim = near && !(near.has(a)&&near.has(b));
   g+=`<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="${EC[t]}" stroke-width="${t[1]==="_"?4:t==="war"||t==="ally"?2.4:t==="court"?1:1.5}" ${t==="suitor"||t==="kin"?'stroke-dasharray="5 4"':t==="court"?'stroke-opacity=".45"':""} opacity="${dim?.12:.85}"/>${tt?`<line class="wh" x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="transparent" stroke-width="16"><title>${tt}</title></line>`:""}`; }
- for(const n of N){ const r0=n.kind==="you"?34:n.kind==="monarch"?21:22, dim = near && !near.has(n.id), ini=n.name.replace(/^(Sir|Dame) /,"").split(" ").map(w=>w[0]).slice(0,2).join("");
-  g+=`<g class="wn" data-id="${n.id}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" opacity="${dim?.4:1}"><title>${n.name} — ${n.sub}</title>${n.op!=null?`<circle r="${r0+5}" fill="none" stroke="${opCol(n.op)}" stroke-width="4" stroke-opacity="${dim?.3:Math.min(1,.25+Math.abs(n.op)/70)}"/>`:""}<circle r="${r0}" fill="${n.color||NC[n.kind]}" stroke="${F&&F.id===n.id?"#a3302a":"#2a1808"}" stroke-width="${F&&F.id===n.id?3:1.2}"/>${n.kind==="monarch"?`<path transform="translate(0 -8) scale(1.3)" d="M-7 -3 L-8 -10 -3.5 -6.5 0 -12 3.5 -6.5 8 -10 7 -3Z" fill="#f2d98d" stroke="#2a1808" stroke-width=".8"/>`:""}<text class="ini" y="${n.kind==="monarch"?9:5}">${ini}</text><text y="${r0+17}">${n.name}</text></g>`; }
+ for(const n of N){ const r0=n.kind==="you"?34:n.kind==="monarch"?21:22, dim = near && !near.has(n.id);
+  g+=`<g class="wn" data-id="${n.id}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" opacity="${dim?.4:1}"><title>${n.name} — ${n.sub}</title>${n.op!=null?`<circle r="${r0+5}" fill="none" stroke="${opCol(n.op)}" stroke-width="4" stroke-opacity="${dim?.3:Math.min(1,.25+Math.abs(n.op)/70)}"/>`:""}<circle r="${r0}" fill="${n.color||NC[n.kind]}" stroke="${F&&F.id===n.id?"#a3302a":"#2a1808"}" stroke-width="${F&&F.id===n.id?3:1.2}"/>${face(n,r0-3)}<text y="${r0+17}">${n.name}</text></g>`; }
  g+=`</svg>`;
  const cnt=k=>N.filter(n=>n.kind===k).length;
- let h=`<h2>Social Web</h2><p class="note">Everyone connected to ${rulerTitle()} ${ruler().name}: family in the inner ring, the court and suitors in the middle, and the monarchs of every kingdom we have discovered on the outside. Discovering a kingdom adds its monarch; courting or inviting a suitor adds them. Click anyone to see their ties; drag to move around and scroll to zoom.</p>`;
- h+=`<div class="weblegend">${Object.values(BOND).map(b=>`<span style="color:${b.c}"><b>━</b> ${b.n.toLowerCase()}</span>`).join("")}<span>ring around a face: green likes you, red does not · hover a thick line to see what both feel</span></div><div class="weblegend"><span><i style="background:${NC.family}"></i>Family (${cnt("family")})</span><span><i style="background:${NC.court}"></i>Court (${cnt("court")})</span><span><i style="background:${NC.suitor}"></i>Suitors (${cnt("suitor")})</span><span><i style="background:#888"></i>Monarchs (${cnt("monarch")}), in their kingdom's colour</span><span style="color:${EC.ally}">━ ally</span><span style="color:${EC.warm}">━ warm</span><span style="color:${EC.cold}">━ cool</span><span style="color:${EC.war}">━ at war</span><span style="color:${EC.kin}">┅ kin by marriage</span></div>`;
+ const key=(c,t,d)=>`<span><i class="${d?"dot":"ln"}" style="--c:${c}"></i>${t}</span>`;
+ let h=`<h2>Social Web</h2><details class="weblegend"><summary>What the colours mean</summary><div><b>Faces</b>${key(NC.family,`family (${cnt("family")})`,1)}${key(NC.court,`court (${cnt("court")})`,1)}${key(NC.suitor,`suitors (${cnt("suitor")})`,1)}${key("#888",`monarchs, in their kingdom's colour (${cnt("monarch")})`,1)}<span>a green ring likes you, a red one does not</span></div><div><b>Thick lines</b>${Object.values(BOND).map(b=>key(b.c,b.n.toLowerCase())).join("")}</div><div><b>Thin lines</b>${key(EC.ally,"ally")}${key(EC.warm,"warm")}${key(EC.cold,"cool")}${key(EC.war,"at war")}${key(EC.kin,"kin by marriage")}${key(EC.family,"family")}${key(EC.spouse,"wed")}</div></details>`;
  if(F){ h+=`<div class="person" style="border:1px solid #b8892d"><b>${F.name}</b> <span class="meta">· ${F.sub}</span><div class="btnrow" style="margin-top:4px">`;
   if(F.kind==="monarch"){ const away=(S.diplomats||[]).some(d=>d.rid===F.rid); h+=btn(`Send a diplomat to ${S.realms[F.rid].name}`, away?"A diplomat is on the way":`${DIPLOMAT_COST} gold · 1 deed · reveals the kingdom, improves relations`, ()=>actDiplomat(F.rid), !canAct()||away||S.gold<DIPLOMAT_COST); }
   { const p=F.kind==="monarch"?foreignRuler(F.rid):person(F.id); if(p) h+=btn(F.kind==="you"?"Your own page":`Speak with ${p.name}`, "their mind, their ties, and all you can do", ()=>openChar(p.id)); }
@@ -1872,41 +1882,6 @@ function opinionWhy(r){ const W=[];
  if(S.people && Object.values(S.people).some(p=>living(p) && p.realm===r.id && p.spouses.some(x=>person(x)?.house===S.dynasty))) W.push("kin by marriage");
  if((S.diplomats||[]).some(d=>d.rid===r.id)) W.push("our diplomat is on the way");
  return W; }
-function renderNations(){
- const all=Object.values(S.realms).filter(r=>r.alive && r.id!==S.player), NB=new Set(neighbours(S.player));
- all.sort((a,b)=>(known(b.id)-known(a.id)) || ((b.rel||0)-(a.rel||0)) || a.name.localeCompare(b.name));
- const kids=ruler().children.map(person).filter(c=>living(c) && age(c)>=1 && !promised(c));
- let h=`<h2>International Relations</h2><p class="note">How every kingdom regards ${pr().name}, from −100 (hostile) to +100 (friendly). Diplomats, treaties, trade and marriages improve relations; war and broken pacts ruin them. Kingdoms we have no contact with yet can be reached by sending a diplomat.</p>`;
- for(const r of all){ const k=known(r.id), v=r.rel||0, w=atWar(S.player,r.id), open=NATOPEN===r.id, W=opinionWhy(r);
-  const bar = `<div style="position:relative;height:8px;background:#0002;border-radius:4px;margin:4px 0"><i style="position:absolute;top:0;bottom:0;${v>=0?`left:50%;width:${v/2}%`:`right:50%;width:${-v/2}%`};background:${v>=20?"#4a8a3a":v<=-20?"#a8402a":"#9a8a5a"};border-radius:4px"></i><i style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#2a1808"></i></div>`;
-  h += `<div class="person"><div style="display:flex;gap:10px;align-items:center">${flagSVG(r.id,48)}<div style="flex:1"><b>${r.name}</b> <span class="meta">· ${powerName(r)} · ${owned(r.id).length} cities, ${tileCount(r.id)} lands${NB.has(r.id)?" · neighbour":""}</span><div class="meta">${k?rulerOf(r.id):"No contact yet: send a diplomat to open relations"}</div></div><div style="text-align:right;min-width:120px"><b>${k?relName(r):"unknown"}</b></div></div>
-   ${k?bar:""}${W.length?`<div class="meta">${W.join(" · ")}</div>`:""}<div class="btnrow">`;
-  const away=(S.diplomats||[]).some(d=>d.rid===r.id);
-  h += btn("Send a diplomat", away?"On the way":`${DIPLOMAT_COST} gold · 1 deed`, ()=>actDiplomat(r.id), !canAct()||away||S.gold<DIPLOMAT_COST);
-  if(k){ const t=(S.trade||{})[r.id];
-   { const tr=tradeRoute(r.id); h += t ? btn("End trade", `+${tradeValue(r.id)} gold a season now`, ()=>actEndTrade(r.id), S.over, true) : btn("Propose trade", tr?`${tr} · 80 gold · 1 deed · +${tradeValue(r.id)} gold a season${NATSECRET&&(S.secrets?.[r.id]||[]).length?" · a secret makes them agree":""}`:"No way to reach them: needs a shared border, an alliance, or a harbour city of ours at development 2+ and a port of theirs", ()=>actOpenTrade(r.id), S.over||w||!tr||!canAct()||S.gold<80); }
-   h += w ? btn("Peace talks", "see what they would accept", ()=>{ page="war"; TALKS={rid:r.id,on:{}}; render(); }) : btn("Declare war", truce(S.player,r.id)?"Truce in force":S.allies[r.id]?"They are our allies":!NB.has(r.id)?"Out of reach":napActive(r.id)?"Breaks our pact · 1 deed":"1 deed", ()=>goalModal(r.id), !canAct()||truce(S.player,r.id)||!!S.allies[r.id]||!NB.has(r.id), true);
-   h += btn(open?"Close treaties and marriages":"Treaties and marriages…", open?"":"pacts, alliances, rights of passage, matches and broken promises", ()=>{ NATOPEN = open?null:r.id; render(); }); }
-  h += `</div>`;
-  if(open && k){
-   h += `<div style="margin:8px 0 2px;padding:8px 10px;border:1px solid #6b4a1e55;border-radius:6px;background:#0000000d"><b>Barter a treaty</b><div class="btnrow" style="margin-top:4px">`;
-   for(const t in TREATY){ const T=(S.treaties||{})[r.id]||{}, has=(t==="nap"&&napActive(r.id))||(t==="alliance"&&S.allies[r.id])||(t==="routes"&&T.routes);
-    h += btn(`${NATTREATY===t?"● ":""}${TREATY[t].name}`, has?"In force":TREATY[t].blurb, ()=>{ NATTREATY=t; render(); }, has); }
-   { const sc=(S.secrets?.[r.id]||[]).length; h += `</div><div class="meta" style="margin:6px 0 2px">Leverage:</div><div class="btnrow">` + btn(`${NATSECRET&&sc?"● ":""}Use a secret against ${r.name}`, sc?`${sc} secret${sc>1?"s":""} held · +${SECRET_BONUS}% for a treaty or marriage, certain for trade · they will resent it`:"Our spymaster holds no secrets on them", ()=>{ NATSECRET=!NATSECRET; render(); }, !sc) + `</div>`; }
-   h += `<div class="meta" style="margin:6px 0 2px">Sweeten the offer with gold:</div><div class="btnrow">`;
-   for(const g of BARTER) h += btn(`${NATGOLD===g?"● ":""}${g?g+" gold":"Nothing"}`, "", ()=>{ NATGOLD=g; render(); }, S.gold<g);
-   { const T=(S.treaties||{})[r.id]||{}, inForce=[["nap",napActive(r.id),"Break the pact of non-aggression"],["alliance",!!S.allies[r.id],"Break the alliance"],["routes",!!T.routes,"Revoke our right of passage"],["trade",!!(S.trade||{})[r.id],"End the trade agreement"]].filter(x=>x[1]);
-    if(inForce.length){ h += `</div><div class="meta" style="margin:8px 0 2px">Treaties in force with ${r.name}. Any of them can be broken, at a cost to our good name:</div><div class="btnrow">`;
-     for(const [k,,lbl] of inForce) h += btn(lbl, `${r.name}'s regard falls by ${BREAK_HURT[k]}${k==="alliance"?" · we may declare war on them afterwards · every court trusts us less":k==="nap"?" · every court trusts us less":k==="routes"?" · our trade routes may no longer cross their land":""}`, ()=>modal({title:"Break the treaty?", body:`<p>${lbl} with ${r.name}? ${rulerOf(r.id)} will not forget it.</p>`, choices:[{label:lbl, red:true, fn:()=>actBreakTreaty(r.id,k)},{label:"Keep our word"}]}), S.over, true); } }
-   const ch=treatyChance(r.id,NATTREATY,NATGOLD);
-   h += `</div>` + btn(TREATY[NATTREATY].ask, w?"Not while at war":`${ch}% they accept · 1 deed${NATGOLD?` · ${NATGOLD} gold if they accept`:""}`, ()=>actTreaty(r.id,NATTREATY,NATGOLD), !canAct()||w||S.gold<NATGOLD||ch<=0);
-   h += `<b style="display:block;margin-top:8px">Marriage</b>`;
-   if(!kids.length) h += `<p class="note">No child of ours is free to be matched.</p>`;
-   for(const c of kids) h += btn(age(c)<16?`Seek a betrothal for ${c.name} (${age(c)})`:`Seek a match for ${c.name}`, `with the house of ${rulerOf(r.id)} · 60 gold · ${marriageChance(r.id)}% they accept · ${age(c)<16?"they wed at sixteen and the alliance is sealed then":"seals an alliance"}`, ()=>actMatchWith(c.id,r.id), S.over||w||S.gold<60);
-   h += `</div>`; }
-  h += `</div>`; }
- return h;
-}
 /* =====================================================================
    The royal court: the sovereign and consort, the great officers — spymaster, chancellor and jester —
    and the dukes and duchesses of our districts.
@@ -2030,53 +2005,6 @@ function figureSVG(p, role="duke", opts={}){
  const cls = `fig ${dead?"dead":""} r-${role}`;
  return `<div class="${cls}" title="${p.name}"><svg viewBox="0 0 60 72" style="--d:${d}s">${extra}<g class="torso">${back}${body}</g><g class="headg">${head}${top}${face}${hat}</g></svg></div>`;
 }
-function courtCard(p, title, extra="", role){ if(!p) return `<div class="person withfig">${figureSVG(null)}<div class="pinfo"><b>${title}</b><div class="meta">Vacant</div>${extra}</div></div>`;
- return `<div class="person withfig">${figureSVG(p, role)}<div class="pinfo"><b>${title}: ${nm(p)}</b>${p.id!==S.rulerId?` ${opTag(opinion(p))}`:""} <span style="margin-left:6px">${traitChips(p)}</span><br><span class="meta">aged ${age(p)}${p.house!==S.dynasty?` · House ${p.house}`:""}${OFFICES[role]?` · skill ${skillFor(p,role)}/10`:""}</span>${extra}</div></div>`; }
-function renderCourt(){
- const r=ruler(), sp=spouse(), hh=heir();
- let h=`<h2>The Royal Court</h2><p class="note">The throne, its consort, the great officers of state and the dukes and duchesses who govern our districts. Appointing an officer costs ${HIRE_COST} gold and no deed.</p>`;
- h += `<h4>The throne</h4>` + courtCard(r, rulerTitle(), `<div class="meta">${pr().name} · House ${S.dynasty}${age(r)<16?" · ruling through a regency":""}</div>`, "monarch");
- if(hh) h += courtCard(hh, "Heir to the throne", `<div class="meta">The sovereign's ${relLabel(hh)}</div>`, "heir");
- h += courtCard(sp, r.gender==="m"?"Queen":"Consort", sp?`<div class="meta">Affection ${S.spouseAff}${sp.realm&&S.realms[sp.realm]?` · ${sp.rel} of the house of ${S.realms[sp.realm].name}`:""}</div>`:`<div class="meta">Unwed: see the Romance page.</div>`, "consort");
- h += empirePanel();
- h += `<h4>Officers of state</h4>`;
- for(const k in OFFICES){ const p=officer(k);
-  let x=`<div class="meta">${OFFICES[k].blurb}</div><div class="btnrow">` + btn(p?"Replace":"Appoint", p?"choose another · they will resent losing the office":`choose from the candidates · ${HIRE_COST} gold`, ()=>{ COURTPICK = COURTPICK===k?null:k; render(); }, S.over) + (p?btn("Dismiss","empties the office · they will resent it",()=>actDismissOfficer(k),S.over,true):"") + `</div>`;
-  if(k==="chancellor" && p) x = `<div class="meta">Treaties and marriages +${chancellorBonus()}% · diplomats +${Math.round(chancellorBonus()/2)} goodwill</div>` + x;
-  if(k==="jester" && p && S.jest) x = `<div class="meta"><i>${S.jest}</i></div>` + x;
-  if(COURTPICK===k){ const fam=Object.values(S.people).filter(q=>living(q) && age(q)>=16 && q.id!==S.rulerId && q.house===S.dynasty && !Object.values(S.court||{}).includes(q.id));
-   x += `<div class="meta" style="margin:4px 0">Candidates:</div><div class="btnrow">`;
-   for(const q of [...courtCandidates(k), ...fam]) x += btn(q.name, `${q.courtier?`House ${q.house}`:"of the royal house"} · aged ${age(q)} · skill ${skillFor(q,k)}/10 · ${HIRE_COST} gold`, ()=>actAppointOfficer(k,q.id), S.over||S.gold<HIRE_COST);
-   x += `</div>`; }
-  h += courtCard(p, OFFICES[k].name, x, k);
-  if(k==="spymaster" && p){
-   const ks=Object.values(S.realms).filter(o=>o.alive && o.id!==S.player && owned(o.id).length).sort((a,b)=>a.name.localeCompare(b.name));
-   h += `<div style="margin:-4px 0 10px 14px;padding-left:10px;border-left:2px solid #6b4a1e55"><div class="meta">Send agents into a city (${SPY_COST} gold, 1 deed, report by season's end · about ${35+skillFor(p,"spymaster")*6}% chance of success, less behind strong walls). They bring back a secret of its kingdom, the city's size, walls and defence, and maps of its countryside.</div>`;
-   h += `<div class="spykings">`;
-   for(const o of ks){ const n=(S.secrets?.[o.id]||[]).length;
-    h += `<div><div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px">${flagSVG(o.id,24)}<b>${o.name}</b><span class="meta">${n?`· ${n} secret${n>1?"s":""}`:""}</span></div><div class="spygrid">`;
-    for(const q of owned(o.id)){ const away=(S.spies||[]).some(m=>m.pid===q.id), I=S.intel?.[q.id];
-     h += btn(`${q.capital?"★ ":""}${q.name}`, away?`<b class="whynot">Agents already at work</b>`:`${I?`spied ${when(I.t)} · `:""}${SPY_COST} gold · 1 deed`, ()=>actSpy(q.id), !canAct()||away||S.gold<SPY_COST); }
-    h += `</div></div>`; }
-   h += `</div>`;
-   const held=Object.entries(S.secrets||{}).filter(([k2,v])=>v.length && S.realms[k2]?.alive);
-   if(held.length) h += `<div class="meta" style="margin-top:4px">Secrets held:</div>` + held.map(([k2,v])=>`<div class="row"><span>${S.realms[k2].name}</span><span style="max-width:70%">${v.join("; ")}</span></div>`).join("");
-   h += `</div>`; }
-  if(k==="assassin" && p){
-   h += `<div style="margin:-4px 0 10px 14px;padding-left:10px;border-left:2px solid #6b4a1e55"><div class="meta">Send the assassin against a foreign sovereign: ${ASSASSIN_COST.toLocaleString()} gold and 1 deed, done by season's end. The odds rise with the assassin's skill and with a secret held over that kingdom, and fall behind strong walls and castles. If the murder is traced to us, or the attempt fails and is uncovered, that kingdom is enraged and will likely go to war, an alliance with it is broken, and every court thinks less of us. A kingdom whose monarch dies may pass to one of our blood if we hold a claim to it.</div>`;
-   if(S.plot){ const t=S.realms[S.plot.rid]; h += `<div class="row"><span>On the road</span><span>${p.name} is bound for ${t?.name}, to kill ${S.plot.target} · ${S.plot.chance}% chance</span></div>`; }
-   else { const ks=Object.values(S.realms).filter(o=>o.alive && o.id!==S.player && known(o.id) && o.ruler).sort((a,b)=>a.name.localeCompare(b.name));
-    h += `<div class="spykings">`;
-    for(const o of ks){ const c=assassinChance(p,o.id), cl=claimants(o.id).length;
-     h += btn(`${flagSVG(o.id,20)} ${kingWord(o.ruler.gender,o.id)} ${o.ruler.name} of ${o.name}`, `aged ${o.ruler.age} · ${c}% chance${S.allies[o.id]?" · our ally":""}${atWar(S.player,o.id)?" · at war with us":""}${cl?` · we hold a claim (${cl})`:""}`, ()=>modal({title:"Send the assassin?", body:`<p>${p.name} will ride for ${o.name} to kill ${o.ruler.gender==="f"?"Queen":"King"} ${o.ruler.name}. The price is <b>${ASSASSIN_COST.toLocaleString()} gold</b>, paid whether or not the blade finds its mark. The chance of success is about ${c}%.</p>`, choices:[{label:"Send the assassin", red:true, fn:()=>actAssassinate(o.id)},{label:"Not yet"}]}), !canAct()||S.gold<ASSASSIN_COST); }
-    h += `</div>`; if(S.gold<ASSASSIN_COST) h += `<p class="note">The treasury holds ${Math.floor(S.gold).toLocaleString()} gold; an assassination costs ${ASSASSIN_COST.toLocaleString()}.</p>`; }
-   h += `</div>`; } }
- h += `<h4>Dukes and duchesses</h4>`;
- const D=(S.districts||[]).filter(d=>living(person(d.duke)));
- if(!D.length) h += `<p class="note">No district has a duke or duchess yet. Appoint them on the Districts page.</p>`;
- for(const d of D){ const p=person(d.duke); h += `<div class="person withfig">${figureSVG(p,"duke")}<div class="pinfo"><b>${dukeTitle(p)} ${nm(p)}</b> ${opTag(opinion(p))} <span style="margin-left:6px">${traitChips(p)}</span><br><span class="meta">aged ${age(p)} · ${d.name} (${d.tiles.length} lands)${p.house!==S.dynasty?` · House ${p.house}`:" · of the royal house"}</span><div class="meta">${districtMood(d)}</div></div></div>`; }
- return h;
-}
 /* =====================================================================
    District unrest. A district wants to be supplied (its lands trade with the capital's network) and
    developed (a farm, fishery, mine or village for every six lands, a city counting for two plus two
@@ -2143,50 +2071,7 @@ function hslHex(h,s2,l){ s2/=100; l/=100; const k=n=>(n+h/30)%12, a=s2*Math.min(
 const HELM = ICON_HELM();
 function ICON_HELM(){ return `<svg class="helm" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5 Q27 -1 34 3 Q28 3.5 25 8" fill="#a3302a" stroke="#4a0f0f" stroke-width=".8"/><path d="M20 5 C11.5 5 8.5 11.5 8.5 19 L8.5 31 Q8.5 35 12.5 35 L27.5 35 Q31.5 35 31.5 31 L31.5 19 C31.5 11.5 28.5 5 20 5Z" fill="#c3c9ce" stroke="#2a1808" stroke-width="1.3"/><path d="M12 9.5 Q20 6 28 9.5" stroke="#eef1f3" stroke-width="1.2" fill="none" opacity=".8"/><rect x="10.5" y="17" width="19" height="3" rx="1.2" fill="#1a1208"/><path d="M20 20.5 V34" stroke="#2a1808" stroke-width="1.1"/><g fill="#1a1208"><circle cx="15" cy="25" r=".9"/><circle cx="15" cy="28.4" r=".9"/><circle cx="15" cy="31.6" r=".9"/><circle cx="25" cy="25" r=".9"/><circle cx="25" cy="28.4" r=".9"/><circle cx="25" cy="31.6" r=".9"/></g><path d="M8.5 22 H31.5" stroke="#9aa3aa" stroke-width=".8"/></svg>`; }
 const pips = (v,cls) => `<div class="pips ${cls}">${Array.from({length:10},(_,i)=>`<i class="${i<v?"on":""}"></i>`).join("")}</div>`;
-function renderKnights(){
- const A=armyOf(S.player); let h=`<h2>Knights of the Realm</h2>`;
- h += `<div class="row"><span>People who could be called to war (a third)</span><span>${A.max.toLocaleString()}</span></div><div class="row"><span>Militants your knights can rally</span><span>${A.troops.toLocaleString()} (${Math.round(A.rally*100)}%)</span></div><div class="row"><span>Fighting quality · strength</span><span>×${A.quality.toFixed(2)} · ${A.strength.toLocaleString()}</span></div>`;
- h += `<p class="note">Popular knights rally more militants (a disloyal knight, loyalty under 4, brings only half). Intelligent and strong knights make them better fighters. Loyalty follows what each knight thinks of you: click a name to speak with them. Knights whose loyalty falls to 2 or less may desert, and knights grow old.</p><div class="kgrid">`;
- for(let i=0;i<KNIGHT_SLOTS;i++){ const k=S.knights[i];
-  if(!k){ h += `<div class="kslot empty">${HELM}<div class="kname">An empty seat</div><p class="note">No knight holds this place at the Round Table.</p>${btn("Dub a new knight","100 gold",()=>actDub(i),S.over||S.gold<100)}</div>`; continue; }
-  const done=k.acted===turn();
-  h += `<div class="kslot">${HELM}<div class="kname">${person(k.pid)?`<a class="who" data-who="${k.pid}">${k.name}</a>`:k.name}</div>${person(k.pid)?`<div class="meta">aged ${age(person(k.pid))} · opinion of you ${opTag(opinion(person(k.pid)))}</div><div style="margin:4px 0">${traitChips(person(k.pid))}</div>`:""}
-   <div class="kstat"><span>Strength</span>${pips(k.str,"")}<b>${k.str}</b></div>
-   <div class="kstat"><span>Loyalty</span>${pips(k.loy,"loy")}<b>${k.loy}</b></div>
-   <div class="kstat"><span>Intelligence</span>${pips(k.int,"int")}<b>${k.int}</b></div>
-   <div class="kstat"><span>Popularity</span>${pips(k.pop,"pop")}<b>${k.pop}</b></div>`;
-  for(const kind in KACT){ const a=KACT[kind]; h += btn(a.label, done?"Already honoured this season":`${a.g} gold · ${a.sub}`, ()=>actKnight(k.id,kind), S.over||done||S.gold<a.g); }
-  h += btn("Release from service","Frees the seat for a new knight",()=>actDismiss(k.id),S.over,true) + `</div>`; }
- return h + `</div>`;
-}
 function suitorLine(s){ return s.realm ? `${s.rel} of House ${s.house}, rulers of ${S.realms[s.realm].name}` : `of House ${s.house}, a noble family of ${pr().name}`; }
-function renderRomance(){
- const r=ruler(), sp=spouse(); let h=`<h2>Romance</h2><p class="note">${rulerTitle()} ${r.name}, aged ${age(r)}.</p>`;
- if(sp){
-  h += `<h4>${r.gender==="m"?"The Queen":"The Consort"}</h4><div class="person"><b>${nm(sp)}</b> <span style="margin-left:6px">${traitChips(sp)}</span><br><span class="meta">aged ${age(sp)} · ${sp.realm?`${sp.rel} of House ${sp.house} of ${S.realms[sp.realm]?.name||"a fallen realm"}`:`of House ${sp.house}`}</span>
-   <div class="meta">Affection ${S.spouseAff}</div><div class="aff"><i style="width:${S.spouseAff}%"></i></div>
-   <div class="meta">${S.spouseAff>=60?"Deeply in love.":S.spouseAff>=30?"Fond, if sometimes distant.":"Cold. The marriage is in danger."} Children come more readily when affection is high and you spend evenings together.</div></div><div class="btnrow">`;
-  for(const kind in SPOUSE_ACT){ const a=SPOUSE_ACT[kind], done=S.acts[kind]===turn(); h += btn(a.label, done?"Done this season":(a.g?`${a.g} gold`:"Free"), ()=>actSpouse(kind), S.over||done||S.gold<a.g); }
-  h += `</div>`;
-  if(sp.realm && S.realms[sp.realm]?.alive) h += `<p class="note">Through this marriage ${S.realms[sp.realm].name} is our ally, and our children hold a claim to its crown.</p>`;
- } else {
-  h += `<h4>Suitors at court</h4><p class="note">A match from another kingdom brings a dowry and an alliance, and any child of that blood may one day inherit its crown. A match from your own nobility pleases your knights. Each suitor can be courted once a season.</p>`;
-  if(!S.suitors.length) genSuitors();
-  h += browseBtn("ruler") + (BROWSE==="ruler" ? renderBrowse("ruler") : "");
-  for(const s of S.suitors){ const done=s.acted===turn(), R2=s.realm&&S.realms[s.realm];
-   h += `<div class="person"><b>${s.name}</b> <span class="meta">· aged ${S.year-s.born} · ${s.trait}</span><div class="meta">${suitorLine(s)}${R2?` <b style="color:${R2.color}">●</b>`:""} · dowry ${s.dowry} gold</div>
-    <div class="meta">Affection ${s.aff} · a proposal would succeed about ${clamp(s.aff,5,95)}% of the time</div><div class="aff"><i style="width:${s.aff}%"></i></div><div class="btnrow">`;
-   for(const kind in LOVE){ const L=LOVE[kind]; h += btn(L.label, done?"Courted this season":(L.g?`${L.g} gold`:"Free"), ()=>actWoo(s.id,kind), S.over||done||S.gold<L.g); }
-   h += btn("Propose marriage", done?"Wait until next season":`${clamp(s.aff,5,95)}% chance`, ()=>actPropose(s.id), S.over||done) + btn("Send away", "frees a place at court for another suitor", ()=>actSendAway("ruler",s.id), S.over, true) + `</div></div>`; }
-  h += `<p class="note">Romantic suitors treasure letters, greedy ones gifts, merry ones feasts. The proud scorn letters, the pious scorn gifts, and the shy dread a feast.</p>`;
- }
- const kids=r.children.map(person).filter(living), hh=heir();
- if(kids.length){ h += `<h4>Children</h4><p class="note">Open a child to court suitors on their behalf. A foreign match seals an alliance.</p>`;
-  for(const c of kids){ const open=OPENKIDS.has(c.id);
-   h += btn(`${open?"▾":"▸"} ${c.name}${c===hh?" · heir":""}`, `aged ${age(c)}${childWed(c)?" · wed":c.betrothed?` · betrothed to ${c.betrothed.name}`:c.suitors?.length?` · ${c.suitors.length} suitors, best affection ${Math.max(...c.suitors.map(x=>x.aff))}`:""}${c.claims?.length?` · claim: ${c.claims.map(x=>S.realms[x].name).join(", ")}`:""}`, ()=>{ OPENKIDS.has(c.id)?OPENKIDS.delete(c.id):OPENKIDS.add(c.id); render(); }, false);
-   if(open) h += `<div style="margin:0 0 10px 14px;padding-left:10px;border-left:2px solid #6b4a1e55">${renderChildCourt(c)}</div>`; } }
- return h;
-}
 let SLINE = [];
 const CROWN_SVG = `<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1.5 10.5 L1 3 L5 6.5 L9 1 L13 6.5 L17 3 L16.5 10.5Z" fill="#d9a83a" stroke="#5a3a0e" stroke-width=".9" stroke-linejoin="round"/><circle cx="9" cy="1.6" r="1.1" fill="#a3302a"/></svg>`;
 const ord = n => n + (n%100>=11&&n%100<=13 ? "th" : ["th","st","nd","rd"][n%10] || "th");
@@ -2445,16 +2330,6 @@ function researchSeason(summary){ S.inv ||= {}; S.learn = (S.learn||0) + learnRa
 let INV_NEW = null;
 function showInvention(k){ const v=INVENTIONS.find(x=>x.k===k); if(!v) return; const early=v.year-S.year;
  modal({title:v.name, body:`<div style="display:flex;gap:14px;align-items:center"><div class="invbig">${invIcon(k)}</div><div><p>In ${S.year}, the scholars and craftsmen of ${pr().name} bring forth ${v.name.replace(/^The /,"the ")}${early>0?`, ${early} years before the rest of the world would have`:""}.</p><p>${v.blurb}</p></div></div>`}); }
-function renderInventions(){
- const lr=learnRate(), next=INVENTIONS.find(x=>!hasInv(x.k)), E=economy(S.player,false);
- let h=`<h2>Great Inventions</h2><p class="note">Learning gathers every season: 1 from the court's own scholars, more from libraries, universities, printing houses and observatories in our cities. Each invention can be made some decades before history made it, once enough learning has been gathered; a realm without places of learning makes its discoveries about when the world did.</p>`;
- h += `<div class="row"><span>Learning each season</span><span><b>${lr}</b>${E.learn?` (${lr-E.learn} from the court and the sovereign's own learning + ${E.learn} from our cities)`:" · build libraries and universities to learn faster"}</span></div>`;
- if(next){ const pct=Math.min(100, Math.round(100*(S.learn||0)/invCost(next))), wait=Math.max(0, next.from-S.year), seasons=Math.ceil(Math.max(0,invCost(next)-(S.learn||0))/lr);
-  h += `<div class="person withfig"><div class="invbig">${invIcon(next.k)}</div><div class="pinfo"><b>Next: ${next.name}</b><div class="meta">${next.blurb}</div><div class="invbar"><i style="width:${pct}%"></i></div><div class="meta">${Math.floor(S.learn||0)} of ${invCost(next)} learning${abroadInv(next.k).length?` (a third less: ${abroadInv(next.k)[0].name} has it already)`:""}${wait?` · the age is not ready until ${next.from}`:` · about ${seasons} season${seasons===1?"":"s"} more at this rate`}</div></div></div>`; }
- h += `<h4>The march of invention</h4><div class="invlist">`;
- for(const v of INVENTIONS){ const got=hasInv(v.k), isNext=v===next;
-  h += `<div class="invrow${got?" got":isNext?" next":""}">${invIcon(v.k)}<div><b>${v.name}</b> <span class="meta">${got?`· invented ${S.inv[v.k]}`:`· historically ${v.year}`}</span><div class="meta">${v.blurb}</div></div></div>`; }
- return h + `</div>`; }
 function cityBonus(rid){   // realm-wide effects of city buildings
  const B = {gold:0, food:0, quality:0, rally:0, learn:0, goods:{timber:0,stone:0,iron:0,salt:0,peat:0}, goldMul:1}; let smiths=0, barracks=0, banks=0, foundries=0;
  for(const p of owned(rid)){ const b=p.bld||{};
@@ -2719,36 +2594,6 @@ function actEndTrade(rid){ if(!(S.trade||{})[rid]) return; delete S.trade[rid]; 
 const TRADE_BUY = { food:{label:"Buy 20 food", n:20, g:60}, timber:{label:"Buy 20 timber", n:20, g:60}, stone:{label:"Buy 20 stone", n:20, g:80}, iron:{label:"Buy 20 iron", n:20, g:120}, salt:{label:"Buy 20 salt", n:20, g:80}, peat:{label:"Buy 20 peat", n:20, g:40} };
 function actTradeBuy(rid, kind){ const t=(S.trade||{})[rid], B=TRADE_BUY[kind]; if(!t || S.over || t.bought===turn() || S.gold<B.g) return;
  S.gold-=B.g; if(kind==="food") S.food+=B.n; else goodsOf(S)[kind]+=B.n; t.bought=turn(); toast(`${B.n} ${kind==="food"?"food":GOODS[kind].name.toLowerCase()} arrive from ${S.realms[rid].name}.`); after(); }
-function renderTreasury(){
- const E=economy(S.player), T=taxOf(); let h=`<h2>The Treasury</h2>`; h += modsHTML();
- h += `<div class="row"><span>Income this season</span><span>+${E.gold} gold</span></div>`;
- h += `<div class="row"><span>Land taxes</span><span>+${E.goldTiles}</span></div><div class="row"><span>Head taxes</span><span>+${E.goldPeople}</span></div>`;
- if(E.goldMines) h += `<div class="row"><span>Gold mines</span><span>+${E.goldMines}</span></div>`;
- if(E.goldBld) h += `<div class="row"><span>City buildings</span><span>+${E.goldBld}</span></div>`;
- if(E.goldTrade) h += `<div class="row"><span>Trade</span><span>+${E.goldTrade}</span></div>`;
- if(relief()) h += `<div class="row"><span>Food relief</span><span>−${relief()} gold, +${Math.floor(relief()/GOLD_PER_RELIEF_FOOD)} food</span></div>`;
- h += `<h4>Taxes</h4><p class="note">${T.blurb}</p><div class="btnrow">`;
- for(const k in TAX){ const t=TAX[k]; h += btn(`${t.name}${(S.tax||"fair")===k?" ✓":""}`, `${t.mult===1?"usual dues":t.mult<1?"half the land and head taxes":`×${t.mult} land and head taxes`}`, ()=>actSetTax(k), S.over||(S.tax||"fair")===k); }
- h += `</div><h4>Food for the people</h4><p class="note">Give gold to the poor so they can buy bread: every ${GOLD_PER_RELIEF_FOOD} gold becomes 1 food each season, and well-fed towns recover faster. Paid only while the treasury can afford it.</p><div class="btnrow">`;
- for(const g of RELIEF) h += btn(g?`${g} gold a season${relief()===g?" ✓":""}`:`None${relief()===0?" ✓":""}`, g?`+${Math.floor(g/GOLD_PER_RELIEF_FOOD)} food a season`:"the poor buy their own bread", ()=>actSetRelief(g), S.over||relief()===g);
- const levyWait = S.levyT!=null ? 4-(turn()-S.levyT) : 0;
- h += `</div><h4>Emergency levy</h4>` + btn("Levy an emergency tax", levyWait>0?`Too soon: the people need ${levyWait} more season${levyWait>1?"s":""}`:`1 deed · +${E.goldPeople*2} gold now · 2% of people leave · knights lose loyalty`, ()=>actEmergencyLevy(), S.over||levyWait>0||!canAct());
- h += `<h4>Trade</h4><p class="note">Trade overland with neighbours and allies, or by sea from a harbour city of development 2+ to any known kingdom with a port. Each agreement brings gold every season and lets you buy food or goods from them once a season. War ends trade.</p>`;
- const parts=tradePartners();
- if(!parts.length) h += `<p class="note">No kingdom we know can trade with us yet. Explore, or make allies.</p>`;
- for(const r of parts){ const t=(S.trade||{})[r.id];
-  h += `<div class="person"><b style="color:${r.color}">●</b> <b>${r.name}</b> <span class="meta">${S.allies[r.id]?"· ally ":""}· ${owned(r.id).length} towns</span>${t?`<div class="meta">Trading since ${when(t.since)} · +${tradeValue(r.id)} gold a season</div>`:""}</div>`;
-  if(t){ h += `<div class="btnrow">`; for(const k in TRADE_BUY){ const B=TRADE_BUY[k]; h += btn(B.label, t.bought===turn()?"Bought this season":`${B.g} gold`, ()=>actTradeBuy(r.id,k), S.over||t.bought===turn()||S.gold<B.g); } h += btn("End the agreement","",()=>actEndTrade(r.id),S.over,true) + `</div>`; }
-  else h += btn(`Propose trade with ${r.name}`, `80 gold · 1 deed · ${S.allies[r.id]?"allies always agree":"they may refuse"} · +${tradeValue(r.id)} gold a season`, ()=>actOpenTrade(r.id), S.over||!canAct()||S.gold<80);
- }
- h += `<h4>Goods and the royal market</h4><p class="note">Wild lands yield the good of their terrain. Buildings need goods as well as gold, and peat (or timber) keeps the people warm in winter. The royal market sells dear and buys cheap, once a season for each good.</p>`;
- for(const k of GOOD_KEYS){ const P=GOODS[k].price, key=S.mkt||{};
-  h += `<div class="row"><span>${GOODS[k].name} · ${Math.round(goodsOf(S)[k])} in store</span><span>+${E.goods?.[k]||0} a season from ${GOODS[k].land}</span></div><div class="btnrow">` + btn(`Buy 10 ${GOODS[k].name.toLowerCase()}`, key[k+"b"]===turn()?"Bought this season":`${Math.ceil(10*P*1.5)} gold`, ()=>actMarket(k,10,false), S.over||key[k+"b"]===turn()||S.gold<Math.ceil(10*P*1.5)) + btn(`Sell 10 ${GOODS[k].name.toLowerCase()}`, key[k+"s"]===turn()?"Sold this season":`+${Math.floor(10*P/2)} gold`, ()=>actMarket(k,10,true), S.over||key[k+"s"]===turn()||(goodsOf(S)[k]<10?`Only ${Math.floor(goodsOf(S)[k])} in store`:false)) + `</div>`; }
- h += `<h4>Trade networks at home</h4><p class="note">Trade routes (white lines on the map) link our cities and villages. Only the capital's network fills the royal granary and stores; a cut-off network lives on its own farms and goes hungry if they fall short. Harbour cities are linked by sea. Click any of our lands to lay routes.</p>`;
- for(const N of [...(E.nets||[])].sort((a,b)=>b.royal-a.royal)){ const bal=N.food-N.eat;
-  h += `<div class="person"><b>${N.royal?"The capital's network":"Cut off"}</b> <span class="meta">· ${N.people.toLocaleString()} people</span><div class="meta">${netName(N)}</div><div class="meta">Food ${N.food} grown, ${N.eat} eaten (<span style="color:${bal<0?"#8a1f1f":"inherit"}">${bal>=0?"+":""}${bal}</span>) · goods +${N.res}${N.royal?"":" (lost without a route)"}</div></div>`; }
- return h;
-}
 /* countryside follows the nearest city; ties go to the older city */
 function rehome(newIdx){
  cellInit(); const c=S.places[newIdx], comp=COMP[c.tile];
@@ -2924,14 +2769,14 @@ function render(){
  $("ver").textContent = VERSION;
  const E=economy(S.player), sg=n=>(n>=0?"+":"")+n;
  const st = [
-  {k:"Season", v:when()},
-  {k:"Gold", v:Math.round(S.gold), d:"+"+(S.starving?Math.round(E.gold/2):E.gold), t:`+${E.gold} a season: ${E.goldTiles} from ${E.tiles} lands (3 each), ${E.goldPeople} from ${E.people} people (1 per 50)${E.goldMines?`, ${E.goldMines} from ${E.mines} gold mine${E.mines>1?"s":""}`:""}${E.goldBld?`, ${E.goldBld} from city buildings`:""}${S.starving?" · halved while starving":""}`},
-  {k:"Food", v:S.food, d:sg(E.netFood), bad:E.netFood<0||S.starving||(E.cut||[]).some(n=>n.food<n.eat), t:`${sg(E.netFood)} a season into the royal granary: +${E.royalFood??E.food} grown in the capital's trade network (${E.grain||0} of it grain from wild plains), −${E.royalEat??E.eat} eaten there (1 per 100 people)${(E.cut||[]).length?` · ${E.cut.length} network${E.cut.length>1?"s":""} cut off from the capital: ${E.cut.map(n=>`${netName(n)} ${sg(n.food-n.eat)}`).join("; ")}`:""}`},
-  {k:"People", v:E.people.toLocaleString(), d:S.popDelta?(S.popDelta>0?"+":"")+S.popDelta.toLocaleString():"", bad:(S.popDelta||0)<0, t:`${E.townPeople.toLocaleString()} in towns (room for ${E.capacity.toLocaleString()}; they regrow 3% a season while fed), ${E.villagePeople} in ${E.villages} village${E.villages===1?"":"s"}${S.dead?` · ${S.dead.toLocaleString()} lost to war, famine and plague this reign`:""}`},
-  {k:"Towns", v:owned(S.player).length},
-  {k:"Lands", v:E.tiles, t:`${E.wild} left wild: each yields the good of its land (plains grain, forest timber, mountain stone, coast salt, marsh peat, swamp iron)`},
-  ...GOOD_KEYS.map(k=>({k:GOODS[k].name, v:Math.round(goodsOf(S)[k]), d:"+"+(E.goods?.[k]||0), g:1, t:`${GOODS[k].name}: +${E.goods?.[k]||0} a season from wild ${GOODS[k].land} lands and resource buildings that trade with the capital's network${k==="peat"?" · burned for warmth in winter (1 per 500 people), timber if it runs out":""}`}))];
- $("stats").innerHTML = st.map(x=>`<div class="stat${x.bad?" bad":""}${x.g?" good":""}" ${x.t?`title="${x.t}"`:""}><span>${x.k}</span><b>${x.v}</b>${x.d?`<small>${x.d}</small>`:""}</div>`).join("");
+  {k:"Season", i:"clock", v:when()},
+  {k:"Gold", i:"gold", v:Math.round(S.gold), d:"+"+(S.starving?Math.round(E.gold/2):E.gold), t:`+${E.gold} a season: ${E.goldTiles} from ${E.tiles} lands (3 each), ${E.goldPeople} from ${E.people} people (1 per 50)${E.goldMines?`, ${E.goldMines} from ${E.mines} gold mine${E.mines>1?"s":""}`:""}${E.goldBld?`, ${E.goldBld} from city buildings`:""}${S.starving?" · halved while starving":""}`},
+  {k:"Food", i:"food", v:S.food, d:sg(E.netFood), bad:E.netFood<0||S.starving||(E.cut||[]).some(n=>n.food<n.eat), t:`${sg(E.netFood)} a season into the royal granary: +${E.royalFood??E.food} grown in the capital's trade network (${E.grain||0} of it grain from wild plains), −${E.royalEat??E.eat} eaten there (1 per 100 people)${(E.cut||[]).length?` · ${E.cut.length} network${E.cut.length>1?"s":""} cut off from the capital: ${E.cut.map(n=>`${netName(n)} ${sg(n.food-n.eat)}`).join("; ")}`:""}`},
+  {k:"People", i:"people", v:E.people.toLocaleString(), d:S.popDelta?(S.popDelta>0?"+":"")+S.popDelta.toLocaleString():"", bad:(S.popDelta||0)<0, t:`${E.townPeople.toLocaleString()} in towns (room for ${E.capacity.toLocaleString()}; they regrow 3% a season while fed), ${E.villagePeople} in ${E.villages} village${E.villages===1?"":"s"}${S.dead?` · ${S.dead.toLocaleString()} lost to war, famine and plague this reign`:""}`},
+  {k:"Towns", i:"town", v:owned(S.player).length},
+  {k:"Lands", i:"land", v:E.tiles, t:`${E.wild} left wild: each yields the good of its land (plains grain, forest timber, mountain stone, coast salt, marsh peat, swamp iron)`},
+  ...GOOD_KEYS.map(k=>({k:GOODS[k].name, i:GOODIC[k], v:Math.round(goodsOf(S)[k]), d:"+"+(E.goods?.[k]||0), g:1, t:`${GOODS[k].name}: +${E.goods?.[k]||0} a season from wild ${GOODS[k].land} lands and resource buildings that trade with the capital's network${k==="peat"?" · burned for warmth in winter (1 per 500 people), timber if it runs out":""}`}))];
+ $("stats").innerHTML = st.map(x=>`<div class="stat${x.bad?" bad":""}${x.g?" good":""}" ${x.t?`title="${x.t}"`:""}><span>${x.i?ic(x.i,15):""}${x.k}</span><b>${x.v}</b>${x.d?`<small>${x.d}</small>`:""}</div>`).join("");
  updateSight();
  $("ap").innerHTML = Array.from({length:apMax()},(_,i)=>`<i class="${i<S.ap?"":"used"}"></i>`).join("");
  $("mar").innerHTML = Array.from({length:maxMarches()},(_,i)=>`<i class="${i<S.marches?"":"used"}"></i>`).join("");
@@ -3029,43 +2874,33 @@ const ICON = {
  court:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 35 V16 Q11 7 20 5 Q29 7 29 16 V35Z" fill="#7a1f24" stroke="#2a1808" stroke-width="1.3"/><path d="M14 35 V18 Q14 11 20 9.5 Q26 11 26 18 V35" fill="#a8323a" stroke="#2a1808" stroke-width=".8"/><rect x="8" y="24" width="24" height="5" rx="1.5" fill="#c99a3f" stroke="#2a1808" stroke-width="1.1"/><path d="M10 29 V36 M30 29 V36" stroke="#2a1808" stroke-width="2"/><path d="M15 6 L14 1.5 L17.5 3.5 L20 0.5 L22.5 3.5 L26 1.5 L25 6Z" fill="#e2b93b" stroke="#2a1808" stroke-width=".8"/></svg>`,
  empty:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="rivet" cx="20" cy="20" r="3.2" fill="#7a5c34"/><path d="M20 12v3M20 25v3M12 20h3M25 20h3" stroke="#7a5c34" stroke-width="1" opacity=".45"/></svg>`
 };
+/* the tabs, kept in families: war, people, the realm, the world */
 const NOTCHES = [
- {k:"explore", label:"Explore"}, {k:"war", label:"War"}, {k:"armies", label:"Armies"}, {k:"romance", label:"Romance"}, {k:"knights", label:"Knights"}, {k:"family", label:"Family tree"}, {k:"treasury", label:"Treasury"},
- {k:"districts", label:"Districts"}, {k:"cities", label:"Cities"}, {k:"social", label:"Social web"}, {k:"nations", label:"International relations"}, {k:"court", label:"Royal court"}, {k:"inventions", label:"Inventions"}, {k:"palace", label:"The palace"}, {k:"people", label:"Characters"},
- {k:"chronicle", label:"Chronicle"}
+ {k:"war", label:"War", g:1}, {k:"armies", label:"Armies"}, {k:"knights", label:"Knights"},
+ {k:"palace", label:"The palace", n:"Palace", g:1}, {k:"court", label:"Royal court", n:"Court"}, {k:"people", label:"Characters"}, {k:"family", label:"Family tree", n:"Family"}, {k:"romance", label:"Romance"}, {k:"social", label:"Social web", n:"Web"},
+ {k:"treasury", label:"Treasury", g:1}, {k:"districts", label:"Districts"}, {k:"cities", label:"Cities"}, {k:"inventions", label:"Inventions"},
+ {k:"explore", label:"Explore", g:1}, {k:"nations", label:"International relations", n:"Nations"}, {k:"chronicle", label:"Chronicle"}
 ];
 function renderNotches(){
- $("notches").innerHTML = NOTCHES.map((n,i)=> n
-  ? `<button class="notch paper gilt${page===n.k?" on":""}" data-p="${n.k}" title="${n.label}" aria-label="${n.label}" aria-pressed="${page===n.k}">${ICON[n.k]}</button>`
-  : `<button class="notch paper gilt" disabled title="Reserved" aria-label="Reserved notch ${i+1}">${ICON.empty}</button>`).join("");
- $("notches").insertAdjacentHTML("afterbegin", `<div class="natflag" title="The ${crownWord().toLowerCase()} of ${pr().name}">${flagSVG(S.player,58)}<span>${pr().name}</span>${S.empire?`<small>Empire</small>`:""}</div>`);
+ const at=$("notches").scrollLeft;
+ $("notches").innerHTML = `<div class="natflag" title="The ${crownWord().toLowerCase()} of ${pr().name}">${flagSVG(S.player,58)}<span>${pr().name}</span>${S.empire?`<small>Empire</small>`:""}</div>` + NOTCHES.map((n,i)=>{ const m=newsMark(n.k);
+  return `<button class="notch paper gilt${page===n.k?" on":""}${n.g&&i?" gap":""}" data-p="${n.k}" title="${n.label}${m?`: ${m.x.replace(/<[^>]+>/g,"").replace(/"/g,"'")}`:""}" aria-label="${n.label}${m?`, ${m.n} to look at`:""}" aria-pressed="${page===n.k}">${ICON[n.k]}<span>${n.n||n.label}</span>${m?`<i class="mark ${m.t}">${m.n}</i>`:""}</button>`; }).join("");
+ $("notches").scrollLeft=at;
+ if(page!==renderNotches.at){ renderNotches.at=page; const o=$("notches").querySelector(".notch.on"), n=$("notches"); if(o&&(o.offsetLeft<n.scrollLeft||o.offsetLeft+o.offsetWidth>n.scrollLeft+n.clientWidth)) n.scrollLeft=o.offsetLeft-n.clientWidth/2; }
 }
 
 let BTN = {};
 /* a disabled button always says why: the caller may pass the reason itself, otherwise it is worked out from the price on the label */
 function whyNotNow(sub){ if(S.over) return "This reign is over"; const t=String(sub||"").replace(/<[^>]+>/g,""); if(/\b1 deed\b/.test(t) && S.ap<1) return "No deeds left this season"; if(/\b1 march\b/.test(t) && S.marches<1) return "No marches left this season"; const g=t.match(/(?:^|[^+\d])([\d,]+) gold/); if(g && !/[+]\s*[\d,]+ gold/.test(t.slice(0,g.index+g[0].length)) && S.gold<+g[1].replace(/,/g,"")) return `Not enough gold (you have ${Math.floor(S.gold).toLocaleString()})`; for(const k in GOODS){ const m=t.match(new RegExp("([\\d,]+) "+GOODS[k].name.toLowerCase())); if(m && (goodsOf(S)[k]||0)<+m[1].replace(/,/g,"")) return `Not enough ${GOODS[k].name.toLowerCase()} (you have ${Math.floor(goodsOf(S)[k]||0)})`; } return ""; }
-function btn(label, sub, fn, dis, red){ if(dis && !String(sub||"").includes("whynot")){ const w=typeof dis==="string"?dis:whyNotNow(sub); if(w) sub=`<b class="whynot">${w}</b>${sub?" · "+sub:""}`; } const id="b"+Math.random().toString(36).slice(2,8); BTN[id]=fn; return `<button class="btn${red?" red":""}" data-b="${id}" ${dis?"disabled":""}>${label}${sub?`<small>${sub}</small>`:""}</button>`; }
+function btn(label, sub, fn, dis, red){ if(dis && !String(sub||"").includes("whynot")){ const w=typeof dis==="string"?dis:whyNotNow(sub); if(w) sub=`<b class="whynot">${w}</b>${sub?" · "+sub:""}`; } const id="b"+Math.random().toString(36).slice(2,8), [t,pr2]=priced(sub); BTN[id]=fn; return `<button class="btn${red?" red":""}" data-b="${id}" ${dis?"disabled":""}><span class="bl">${label}</span>${pr2}${t?`<small>${t}</small>`:""}</button>`; }
 function renderPanel(){
  BTN = {};
  $("page").classList.toggle("open", !!page);
  $("page").classList.toggle("full", !!page);
  $("page").classList.toggle("listpage", !!page && page!=="family" && page!=="social");
  if(!page){ $("panel").innerHTML=""; return; }
- const ap=canAct(); let h="";
- if(page==="explore"){
-  h += `<h2>Exploration</h2><p class="note">${pr().name} · ${rulerOf(S.player)} · income ${income(S.player)} gold a season.</p>`;
-  h += `<h4>Into the fog</h4>`;
-  const f=nearestFrontier();
-  h += btn("Send scouts overland", f>=0?"60 gold · maps about a fifth of the nearest hidden region by season's end":"No uncharted land can be reached on foot", ()=>actExplore(f), !ap||f<0||S.gold<60);
-  h += `<p class="note">The whole map is known, but not what has been built beyond our borders: farms, mines, villages and the size of foreign cities stay hidden until explorers have been there. For lands over the sea, build a ship at the quays of a port city, then click an unexplored land to send it. A harbour city with a fleet of ${COLONY.ships} ships and well-stocked stores can send settlers to found a colony.</p>`;
-  if(S.expeditions.length){ h += `<h4>Expeditions underway</h4>`; for(const e of S.expeditions) h += `<div class="row"><span>${e.kind==="colony"?"Colonists from "+e.portName:e.kind==="return"?"Colony fleet":e.sea?"Ship from "+e.portName:"Scouts"}: ${expStatus(e)}</span><span>${e.kind==="colony"?"landfall":"back"} ${when(e.eta)}</span></div>`; }
-  { const ks=Object.values(S.realms).filter(r=>r.alive && r.id!==S.player && known(r.id)).sort((a,b)=>a.name.localeCompare(b.name));
-   h += `<h4>Diplomats</h4><p class="note">A diplomat (${DIPLOMAT_COST} gold, 1 deed) reaches a court by season's end, maps the whole kingdom and improves relations.</p>`;
-   if(!ks.length) h += `<p class="note">We know of no other court yet.</p>`;
-   for(const r of ks){ const away=(S.diplomats||[]).some(d=>d.rid===r.id);
-    h += btn(`Send a diplomat to ${r.name}`, away?"A diplomat is on the way":`${DIPLOMAT_COST} gold · 1 deed · ${rulerOf(r.id)} · relations ${relName(r)}`, ()=>actDiplomat(r.id), !ap||away||S.gold<DIPLOMAT_COST); } }
-  h += `<h4>The map</h4><p class="note">Click one of our cities to walk its streets, and a wild land next to ours to claim it with a march. Armies take enemy land: raise them on the Armies page.</p>`;
- }
+ let h="";
+ if(page==="explore") h += renderExplore();
  if(page==="war") h += renderWar();
  if(page==="armies") h += renderArmiesPage();
  if(page==="romance"){
@@ -3083,12 +2918,14 @@ function renderPanel(){
  if(page==="palace") h += renderPalace();
  if(page==="family") h += renderFamily();
  if(page==="chronicle") h += renderChronicle();
+ h = dress(page, h);
  const ft=$("ftree"), keep = ft && page==="family" && !FTRESET ? [ft.scrollLeft, ft.scrollTop] : null;
  $("panel").innerHTML = h; $("panel").classList.toggle("webpanel", page==="social");
  if(page==="family") bindTree(keep);
  if(page==="social") bindWeb();
  for(const e of document.querySelectorAll("#panel .palwrap, #panel .scene")) if(e.scrollWidth>e.clientWidth) e.scrollLeft=(e.scrollWidth-e.clientWidth)/2;
  if(page==="people"){ const q=$("cq"); if(q) q.oninput=()=>{ CQ=q.value; const at=q.selectionStart; clearTimeout(q.h); q.h=setTimeout(()=>{ render(); const n=$("cq"); if(n){ n.focus(); n.setSelectionRange(at,at); } },180); }; }
+ if(page==="nations"){ const q=$("nq"); if(q) q.oninput=()=>{ NATQ=q.value; const at=q.selectionStart; clearTimeout(q.h); q.h=setTimeout(()=>{ render(); const n=$("nq"); if(n){ n.focus(); n.setSelectionRange(at,at); } },180); }; }
  if(page==="cities"){ const q=$("csearch"); if(q){ q.oninput=()=>{ CSEARCH=q.value; filterCities(); }; filterCities(); } }
 }
 function renderCard(){

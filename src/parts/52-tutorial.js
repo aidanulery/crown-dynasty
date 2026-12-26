@@ -18,6 +18,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest("[data-tut]"); 
 
 /* ---------- how to rule ---------- */
 const GUIDE = [
+ ["The tabs","They stand in families: war, people, the realm, the world. A number on a tab counts what wants your attention there: red is danger, amber can wait a little, green is a chance. Open the page and the reason is written at the top, often with a button to deal with it. Prices on buttons are shown with their coin or token."],
  ["The turn","Four seasons a year. Each season you have <b>3 deeds</b> (building, exploring, raising men, declaring war and making peace), <b>5 audiences</b> (dealing with people, in the palace or on their own page) and a few <b>marches</b> (claiming wild land next to yours, 10 gold each). Trade routes need no deed. Press End Season when you are done. The game saves itself."],
  ["Gold and food","Every land pays 3 gold a season and every 50 people pay 1 more. Every 100 people eat 1 food. Farms grow in any terrain and fisheries on coasts; both, like gold mines, start at level IV and improve to level I (+5, +10, +15, +25 a season). If the granary runs dry, people starve. Taxes, food relief, loans and the market are on the Treasury page."],
  ["Land and goods","Land left wild gives the good of its terrain: plains grain, forest timber, mountains stone, coast salt, marsh peat, swamp iron. Resource buildings give more. Peat or timber keeps people warm in winter. Farms, mines and the like must stand within two lands of a village or city."],

@@ -1,4 +1,4 @@
-# What every tab and button is for (v0.5.9)
+# What every tab and button is for (v0.5.10)
 
 The audit this work started from is in `AUDIT-v0.5.3.md`, with each item ticked off. This is where things stand now.
 `node tests/audit-ui.mjs` prints the full list of buttons as the game draws them; `tests/finish.mjs` fails if a tab is
@@ -7,6 +7,9 @@ blank or a greyed-out button does not say why.
 **What you spend:** *deeds* (3 a season) for the realm and war, *audiences* (5 a season) for people, *marches* for claiming wild land, *gold* and *goods*.
 
 ## The sixteen tabs
+
+Every page is built the same way (`src/parts/60-look.js`): its icon and title, its own figures, what needs attention, then
+cards. The tabs stand in the order war, people, realm, world, and carry a mark when something on them needs you.
 
 | Tab | What it is for | What you can do there |
 |---|---|---|
