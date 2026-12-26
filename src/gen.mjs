@@ -6,13 +6,14 @@ import * as topo from 'topojson-client';
 import pc from 'polygon-clipping';
 const W=1000,H=800, SP=+(process.env.SP||12), NOM=SP*SP;
 const MAPH=1010;                                // map height: the projection is fitted to the old 1000x800 frame, the map runs on south to the Strait of Gibraltar
-const REG=[20,14,980,996];                      // tiled region; outside it the map fades to sea
+const MAPW=1440;                                // map width: the same frame runs on east past the Carpathians to the Black Sea (it was 1000 up to v0.5.8)
+const REG=[20,14,1424,996];                      // tiled region; outside it the map fades to sea
 const t = JSON.parse(fs.readFileSync('node_modules/world-atlas/land-10m.json'));
 const l0 = topo.feature(t, t.objects.land), g0 = l0.geometry || l0.features[0].geometry;
 const land = {type:'Feature',geometry:{type:'MultiPolygon',coordinates:(g0.type==='MultiPolygon'?g0.coordinates:[g0.coordinates]).filter(p=>d3.geoArea({type:'Polygon',coordinates:p})<2*Math.PI)}};
 const bbox={type:'Feature',geometry:{type:'MultiPoint',coordinates:[[-11,41.6],[10.5,41.6],[-11,57.5],[10.5,57.5]]}};
 const proj=d3.geoConicConformal().rotate([-0.5,0]).parallels([44,54]).fitExtent([[80,70],[W-80,H-70]],bbox);
-proj.clipExtent([[-170,-170],[W+170,MAPH+170]]);
+proj.clipExtent([[-170,-170],[MAPW+170,MAPH+170]]);
 const LANDRAW=d3.geoPath(proj).digits(2)(land);
 const GRAT=d3.geoPath(proj).digits(1)(d3.geoGraticule().step([5,5])());
 // ---------- geometry helpers
@@ -21,11 +22,14 @@ const polyArea=poly=>Math.abs(sarea(poly[0]))-poly.slice(1).reduce((s,h)=>s+Math
 const mpArea=mp=>mp.reduce((s,p)=>s+polyArea(p),0);
 function inRingPt(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;}return c;}
 const inPoly=(x,y,poly)=>inRingPt(x,y,poly[0])&&!poly.slice(1).some(h=>inRingPt(x,y,h));
+/* the clipping library can trip over two edges that almost coincide: snap the coordinates to a finer or coarser grid and try again */
+const snap=(mp,q)=>mp.map(p=>p.map(r=>r.map(([x,y])=>[Math.round(x*q)/q,Math.round(y*q)/q])));
+const unionAll=L=>{ try{ return pc.union(...L); }catch(e){} for(const q of [1e6,1e5,1e4,1e3]) try{ return pc.union(...L.map(m=>snap(m,q))); }catch(e){} return L.flat(); };
 const inMP=(x,y,mp)=>mp.some(p=>inPoly(x,y,p));
 function centroid(mp){let A=0,cx=0,cy=0;for(const poly of mp)for(let r=0;r<poly.length;r++){const p=poly[r];for(let i=0,j=p.length-1;i<p.length;j=i++){const f=p[j][0]*p[i][1]-p[i][0]*p[j][1];A+=f;cx+=(p[j][0]+p[i][0])*f;cy+=(p[j][1]+p[i][1])*f;}}if(Math.abs(A)<1e-9){const q=mp[0][0][0];return q;}return [cx/(3*A),cy/(3*A)];}
 function rdp(pts,eps){ if(pts.length<4) return pts; const keep=new Uint8Array(pts.length); keep[0]=keep[pts.length-1]=1; const st=[[0,pts.length-1]];
  while(st.length){ const [a,b]=st.pop(); let md=0,mi=-1; const [x1,y1]=pts[a],[x2,y2]=pts[b]; const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1e-9;
-  for(let i=a+1;i<b;i++){ const d=Math.abs(dy*pts[i][0]-dx*pts[i][1]+x2*y1-y2*x1)/L; if(d>md){md=d;mi=i;} }
+  for(let i=a+1;i<b;i++){ const d=L<1e-6?Math.hypot(pts[i][0]-x1,pts[i][1]-y1):Math.abs(dy*pts[i][0]-dx*pts[i][1]+x2*y1-y2*x1)/L; /* a ring that starts and ends on the same spot must not collapse: this is how southern Sweden went missing */ if(d>md){md=d;mi=i;} }
   if(md>eps){ keep[mi]=1; st.push([a,mi],[mi,b]); } }
  return pts.filter((_,i)=>keep[i]); }
 // ---------- projected rings -> polygons with holes
@@ -37,9 +41,10 @@ for(const h of hiRings.filter(r=>Math.sign(sarea(r))!==sgnExt)){ const [x,y]=h[0
 const close=r=>{const q=r.slice(); if(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]) q.push(q[0]); return q;};
 const rect=(x0,y0,x1,y1)=>[[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]]];
 // clip each landmass to the tiled region
-// North Africa is joined to Europe in the land data; cut it out so the map ends at the Strait of Gibraltar
-const AFRICA = (()=>{ const ring=[], edge=(a,b,n=80)=>{ for(let k=0;k<n;k++) ring.push(proj([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n])); };
- const P=[[-25,35.95],[-0.5,35.95],[-0.5,37.6],[25,37.6],[25,20],[-25,20]]; for(let i=0;i<P.length;i++) edge(P[i],P[(i+1)%P.length]); ring.push(ring[0]); return [[ring]]; })();
+// North Africa and Asia Minor are joined to Europe in the land data; cut them out so the map ends at the Strait of Gibraltar and the Bosporus
+const cutRing=P=>{ const ring=[], edge=(a,b,n=80)=>{ for(let k=0;k<n;k++) ring.push(proj([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n])); }; for(let i=0;i<P.length;i++) edge(P[i],P[(i+1)%P.length]); ring.push(ring[0]); return [ring]; };
+const AFRICA = pc.union([cutRing([[-25,35.95],[-0.5,35.95],[-0.5,37.6],[11.3,37.6],[11.9,36.5],[14,35.2],[20,34.4],[28,34.4],[28,20],[-25,20]])],
+ [cutRing([[25.75,34.6],[25.75,39.0],[25.9,39.75],[26.15,40.02],[26.45,40.22],[26.75,40.48],[27.6,40.72],[28.6,40.9],[29.03,41.06],[29.12,41.25],[29.6,42.2],[45,42.2],[45,34.6]])]);
 const masses=[]; 
 for(const e of exts){ const P=e.map(close); let bb=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of P[0]){bb[0]=Math.min(bb[0],x);bb[1]=Math.min(bb[1],y);bb[2]=Math.max(bb[2],x);bb[3]=Math.max(bb[3],y);}
  if(bb[2]<REG[0]||bb[0]>REG[2]||bb[3]<REG[1]||bb[1]>REG[3]) continue;
@@ -57,8 +62,10 @@ for(const m of masses){
 console.log('blocks',blocks.length);
 // ---------- voronoi tiles
 let seed=20260;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let q=Math.imul(seed^seed>>>15,1|seed);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296;};
+// the first points are the old western map's, in the old order, so its tiles keep their shapes; the east is added after them
 const pts=[]; for(let y=-110;y<=MAPH+130;y+=SP)for(let x=-110;x<=1110;x+=SP)pts.push([x+(rnd()-.5)*SP*.9,y+(rnd()-.5)*SP*.9]);
-const del=Delaunay.from(pts), vor=del.voronoi([-120,-120,1120,MAPH+140]);
+for(let y=-110;y<=MAPH+130;y+=SP)for(let x=1114;x<=MAPW+110;x+=SP)pts.push([x+(rnd()-.5)*SP*.9,y+(rnd()-.5)*SP*.9]);
+const del=Delaunay.from(pts), vor=del.voronoi([-120,-120,MAPW+120,MAPH+140]);
 const SMALL_ISLAND = 0.35*NOM;
 let units=[];   // {cell, m, mp, area}
 for(let i=0;i<pts.length;i++){
@@ -69,7 +76,7 @@ for(let i=0;i<pts.length;i++){
  if(!cand.length) continue;
  const byM=new Map();
  for(const b of cand){ const r=pc.intersection([[poly]],b.mp); if(r.length){ if(!byM.has(b.m)) byM.set(b.m,[]); byM.get(b.m).push(...r); } }
- for(const [m,parts] of byM){ const mp=parts.length>1?pc.union(...parts.map(p=>[p])):parts; for(const piece of mp){ const a=polyArea(piece); if(a>1e-3) units.push({cell:i,m,mp:[piece],area:a}); } }
+ for(const [m,parts] of byM){ let mp=parts; if(parts.length>1){ try{ mp=pc.union(...parts.map(p=>[p])); }catch(e){ mp=pc.intersection([[poly]],[masses[m].poly]); } } for(const piece of mp){ const a=polyArea(piece); if(a>1e-3) units.push({cell:i,m,mp:[piece],area:a}); } }
 }
 // small islands become units to be attached later
 for(const m of masses) if(m.area<SMALL_ISLAND) units.push({cell:-1,m:m.id,mp:[m.poly],area:m.area,island:true});
@@ -185,12 +192,12 @@ let vrng=20260; const vr=()=>{vrng=(vrng*16807)%2147483647;return vrng/214748364
 // coastal: a tile touches the sea if any of its pieces was cut by the coastline (its land area is smaller than its cell inside the tiled region) or is an island
 const cellRegArea=new Map();
 const isCoastUnit=u=>{ if(u.island||u.cell<0) return true; if(!cellRegArea.has(u.cell)){ const r=pc.intersection([[vor.cellPolygon(u.cell)]],rect(...REG)); cellRegArea.set(u.cell, mpArea(r)); } return u.area < cellRegArea.get(u.cell)-1e-4; };
-const CELLS=G.map(g=>{ const parts=g.mem.map(i=>units[i].mp); const mp=parts.length>1?pc.union(...parts):parts[0]; return [fmt(mp), g.home, Math.floor(vr()*10), +g.area.toFixed(1), g.start, g.mem.some(i=>isCoastUnit(units[i]))?1:0]; });
+const CELLS=G.map(g=>{ const parts=g.mem.map(i=>units[i].mp); const mp=parts.length>1?unionAll(parts):parts[0]; return [fmt(mp), g.home, Math.floor(vr()*10), +g.area.toFixed(1), g.start, g.mem.some(i=>isCoastUnit(units[i]))?1:0]; });
 console.log('coastal tiles',CELLS.filter(c=>c[5]).length);
 const NEI=G.map(g=>[...g.adj]);
 const area=p=>Math.abs(sarea(p));
 // drawn coastlines: Europe's land, with North Africa split off into its own outline (shown, but never tiled)
-const AFBB=(()=>{ let b=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of AFRICA[0][0]){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);} return b; })();
+const AFBB=(()=>{ let b=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of AFRICA.flatMap(p=>p[0])){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);} return b; })();
 const EU_RINGS=[], AF_RINGS=[];
 for(const r of rawRings){ let b=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of r){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);}
  if(b[2]<AFBB[0]||b[0]>AFBB[2]||b[3]<AFBB[1]||b[1]>AFBB[3]){ EU_RINGS.push(r); continue; }
@@ -212,5 +219,5 @@ function lod(eps,minA,RR=EU_RINGS){ return RR.map(r=>{ if(area(r)<minA) return '
    else console.log('WARNING: town marker could not be placed on its tile',p.name); });
   console.log('town markers moved',moved); }
 const out=places.map(({m,...p})=>p);
-fs.writeFileSync('mapdata.js',`const LAND_PATH=${JSON.stringify(lod(0.08,0.05))};\nconst LAND_MID=${JSON.stringify(lod(0.25,0.6))};\nconst LAND_LO=${JSON.stringify(lod(0.7,4))};\nconst GRAT_PATH=${JSON.stringify(GRAT)};\nconst PLACES_RAW=${JSON.stringify(out)};\nconst CELLS=${JSON.stringify(CELLS)};\nconst TOWNCELL=${JSON.stringify(townG)};\nconst NEI=${JSON.stringify(NEI)};\nconst MAPMETA=${JSON.stringify({SP,NOM,REG,MAPH,LAND_TOTAL:+LAND_TOTAL.toFixed(1)})};\nconst AFRICA_PATH=${JSON.stringify(lod(0.5,2,AF_RINGS))};\n`);
+fs.writeFileSync('mapdata.js',`const LAND_PATH=${JSON.stringify(lod(0.08,0.05))};\nconst LAND_MID=${JSON.stringify(lod(0.25,0.6))};\nconst LAND_LO=${JSON.stringify(lod(0.7,4))};\nconst GRAT_PATH=${JSON.stringify(GRAT)};\nconst PLACES_RAW=${JSON.stringify(out)};\nconst CELLS=${JSON.stringify(CELLS)};\nconst TOWNCELL=${JSON.stringify(townG)};\nconst NEI=${JSON.stringify(NEI)};\nconst MAPMETA=${JSON.stringify({SP,NOM,REG,MAPH,MAPW,LAND_TOTAL:+LAND_TOTAL.toFixed(1)})};\nconst AFRICA_PATH=${JSON.stringify(lod(0.5,2,AF_RINGS))};\n`);
 console.log('tiles',CELLS.length,'owned',CELLS.filter(c=>c[1]>=0).length,'bytes',fs.statSync('mapdata.js').size);

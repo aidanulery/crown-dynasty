@@ -282,6 +282,9 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .guide details{border-bottom:1px solid var(--line);padding:4px 0;text-align:left}.guide summary{cursor:pointer;font:400 19px "IM Fell English",serif;color:var(--accent)}.guide p{margin:4px 0 8px}
 .reign{margin:10px 0;border-top:2px solid #6b4a1e66;padding-top:6px}.reign summary{cursor:pointer;font:400 25px "IM Fell English",serif;color:var(--accent)}.rbody{font:400 18px/1.55 "IM Fell English",Georgia,serif;max-width:820px}.rbody p{margin:0 0 9px}.rbody .fig{float:left;width:92px;height:110px;margin:6px 16px 6px 0}.rbody .yr{color:var(--accent);font-weight:400;font-size:21px;margin-right:4px}.rbody .first{font-size:20px}
 @media (max-width:820px){.roomnav .btn.chip{flex:none;white-space:nowrap}.page.full .roomnav .chips{width:100%;flex-basis:100%;padding-bottom:6px}.palwrap{scroll-snap-type:none}}
+.natflag small{display:block;font:italic 400 11px "IM Fell English",serif;color:#8a1f1f;margin-top:-2px}.gauge{position:relative;height:9px;border-radius:5px;background:#0002;margin:2px 0 8px;overflow:visible}.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.gauge u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#2a1808}
+.checks{display:grid;gap:4px;margin:8px 0}.check{display:grid;grid-template-columns:22px minmax(0,1fr) 120px 86px;gap:8px;align-items:center;font-size:15px}.check .ck{font-weight:700;color:#8a1f1f;text-align:center}.check.ok .ck{color:#2f6a1f}.check small{display:block;color:var(--muted);font-size:12px;line-height:1.2}.check .cb{height:8px;border-radius:4px;background:#0002;overflow:hidden}.check .cb i{display:block;height:100%;background:#a3702a}.check.ok .cb i{background:#3a7a2a}.check b{text-align:right;font-weight:600}
+@media(max-width:600px){.check{grid-template-columns:20px minmax(0,1fr) 78px}.check .cb{display:none}}
 .said{margin:10px 0;padding:10px 14px;border-left:4px solid #8a1f1f;background:rgba(255,245,215,.45);font:400 18px/1.35 "IM Fell English",serif}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.igrp{font:400 15px "IM Fell English",serif;color:var(--muted);margin:10px 0 3px}
 @media(max-width:820px){.cols,.crowns{grid-template-columns:1fr}.charhead{flex-direction:column}}
@@ -323,7 +326,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .modal input,.modal select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--coast);border-radius:6px;background:#d6c194;width:100%;min-height:44px;color:var(--ink)}
 .modal label{display:block;margin:10px 0 4px;font-size:15px;color:#3a2410}
 .modal .note{color:#3a2410}
-.realmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
+.realmgrid h5{grid-column:1/-1;margin:6px 0 0;font:400 17px "IM Fell English",serif;color:var(--accent)}.realmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
 .realmgrid button{color:var(--ink);font-family:"IM Fell English",serif;font-size:17px;padding:5px 8px;border:2px solid var(--line);border-radius:6px;background:rgba(255,235,190,.18);text-align:left;min-height:44px;line-height:1.15}
 .realmgrid button.on{border-color:var(--accent);background:#d2bb8c}
 .realmgrid i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
@@ -361,7 +364,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
  </header>
  <div class="mapwrap">
   <nav class="notches" id="notches" aria-label="Pages"></nav>
-  <svg id="map" viewBox="0 0 1000 1010" preserveAspectRatio="xMidYMid meet" aria-label="Map of western Europe"></svg>
+  <svg id="map" viewBox="0 0 1440 1010" preserveAspectRatio="xMidYMid meet" aria-label="Map of Europe"></svg>
   <div class="mapctl"><button class="paper gilt" id="zin" aria-label="Zoom in">+</button><button class="paper gilt" id="zout" aria-label="Zoom out">−</button><button class="paper gilt" id="zreset" aria-label="Return to your realm" title="Return to your realm">⌂</button><button class="paper gilt" id="zclean" aria-label="Hide map icons" title="Hide icons: show only city names and borders" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12 Q12 3 22 12 Q12 21 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path class="slash" d="M4 20 L20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <section class="page paper gilt" id="page" aria-live="polite"><button class="x" id="pagex" aria-label="Close page">×</button><div class="panel" id="panel"></div></section>
   <div class="legend paper gilt" id="legend"></div>
@@ -403,7 +406,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.8";
+const VERSION = "pre-alpha v0.5.9";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -458,7 +461,46 @@ const REALMS = {
  hispalis:{name:"Hispalis",color:"#7a3fb0",dyn:"de Guzmán"},
  granadine:{name:"Granadine",color:"#1f8a5c",dyn:"Banu Nasr"},
  sardoria:{name:"Sardoria",color:"#a8325e",dyn:"de Arborea"},
- trinacria:{name:"Trinacria",color:"#3a6fd0",dyn:"d'Altavilla"}
+ trinacria:{name:"Trinacria",color:"#3a6fd0",dyn:"d'Altavilla",cult:"ital"},
+ /* the east, from the Elbe and the Alps past the Carpathians to the Black Sea (v0.5.9) */
+ pommerane:{name:"Pommerane",color:"#b7402d",dyn:"Greifen",cult:"ger",east:1},
+ brandmark:{name:"Brandmark",color:"#309150",dyn:"von Askanien",cult:"ger",east:1},
+ lubemark:{name:"Lubemark",color:"#7941c7",dyn:"von Holsten",cult:"ger",east:1},
+ gothemark:{name:"Gothemark",color:"#b7952d",dyn:"Folkung",cult:"ger",east:1},
+ borussmark:{name:"Borussmark",color:"#307191",dyn:"von Ragnit",cult:"ger",east:1},
+ livmark:{name:"Livmark",color:"#c7419b",dyn:"von Plettenau",cult:"ger",east:1},
+ litvane:{name:"Litvane",color:"#67b72d",dyn:"Gedimin",cult:"slav",east:1},
+ polonie:{name:"Polonie",color:"#304891",dyn:"Jagellon",cult:"slav",east:1},
+ silesmark:{name:"Silesmark",color:"#41c7b1",dyn:"Piastov",cult:"slav",east:1},
+ bohemark:{name:"Bohemark",color:"#b75b2d",dyn:"Premysl",cult:"slav",east:1},
+ moravane:{name:"Moravane",color:"#813091",dyn:"z Kunstatu",cult:"slav",east:1},
+ misnia:{name:"Misnia",color:"#c7c741",dyn:"von Meissenau",cult:"ger",east:1},
+ frankenmark:{name:"Frankenmark",color:"#2dacb7",dyn:"von Hennebrück",cult:"ger",east:1},
+ bavarne:{name:"Bavarne",color:"#913048",dyn:"von Scheyern",cult:"ger",east:1},
+ ostermark:{name:"Ostermark",color:"#4cc741",dyn:"von Babenau",cult:"ger",east:1},
+ lombarda:{name:"Lombarda",color:"#2d2db7",dyn:"Viscardi",cult:"ital",east:1},
+ ligurne:{name:"Ligurne",color:"#916030",dyn:"Dorialto",cult:"ital",east:1},
+ serenissa:{name:"Serenissa",color:"#41c78f",dyn:"Loredano",cult:"ital",east:1},
+ toscara:{name:"Toscara",color:"#b72db7",dyn:"Medicelli",cult:"ital",east:1},
+ romagne:{name:"Romagne",color:"#799130",dyn:"Colonnara",cult:"ital",east:1},
+ neapolita:{name:"Neapolita",color:"#4184c7",dyn:"d'Angiò",cult:"ital",east:1},
+ croatane:{name:"Croatane",color:"#b72d39",dyn:"Frankapan",cult:"slav",east:1},
+ bosnane:{name:"Bosnane",color:"#309140",dyn:"Kotroman",cult:"slav",east:1},
+ magyara:{name:"Magyara",color:"#5741c7",dyn:"Arpadi",cult:"hun",east:1},
+ tatramark:{name:"Tatramark",color:"#b7a02d",dyn:"Zapolay",cult:"hun",east:1},
+ transylvane:{name:"Transylvane",color:"#a83a6a",dyn:"Bathoreu",cult:"hun",east:1},
+ moldava:{name:"Moldava",color:"#41c7a6",dyn:"Musatin",cult:"rom",east:1},
+ valachia:{name:"Valachia",color:"#b7392d",dyn:"Basarab-Dan",cult:"rom",east:1},
+ ruthenmark:{name:"Ruthenmark",color:"#509130",dyn:"Danilovich",cult:"slav",east:1},
+ podolane:{name:"Podolane",color:"#41a6c7",dyn:"Koriatov",cult:"slav",east:1},
+ kyovia:{name:"Kyovia",color:"#b72d72",dyn:"Olelkov",cult:"slav",east:1},
+ serbane:{name:"Serbane",color:"#899130",dyn:"Brankov",cult:"slav",east:1},
+ bulgarne:{name:"Bulgarne",color:"#4157c7",dyn:"Asenov",cult:"slav",east:1},
+ epirane:{name:"Epirane",color:"#2db767",dyn:"Kastriot",cult:"gre",east:1},
+ makedona:{name:"Makedona",color:"#913081",dyn:"Angelon",cult:"gre",east:1},
+ attikene:{name:"Attikene",color:"#c78f41",dyn:"Acciaion",cult:"gre",east:1},
+ kandia:{name:"Kandia",color:"#2db7b7",dyn:"Kalergon",cult:"gre",east:1},
+ byzantia:{name:"Byzantia",color:"#603091",dyn:"Palaiogon",cult:"gre",east:1}
 };
 /* Historical names: chosen on the setup screen, these replace the kingdoms' and towns' invented names with real ones
    (old kingdoms of the region; borders are the game's, not history's). */
@@ -470,7 +512,8 @@ const HIST_REALM = {albion:["England","Tudor"], wessmark:["Wessex","Godwinson"],
  treverland:["Trier","von Baden"], alsatia:["Alsace","von Habsburg"], palatine:["The Palatinate","von Wittelsbach"], saxmark:["Saxony","von Wettin"], daneholm:["Denmark","Oldenburg"],
  slesmark:["Schleswig","von Schauenburg"], castamar:["Castile","de Trastámara"], navarra:["Navarre","de Foix"], asturia:["Asturias","de Quirós"], galicea:["Galicia","de Traba"],
  lusitania:["Portugal","de Avis"], toletana:["Toledo","de Mendoza"], emeritania:["Badajoz","Banu al-Aftas"], aragona:["Aragon","de Urgell"], catalonne:["Catalonia","de Barcelona"],
- valentia:["Valencia","de Borja"], hispalis:["Seville","Banu Abbad"], granadine:["Granada","Banu Nasr"], sardoria:["Sardinia","de Arborea"], trinacria:["Sicily","d'Altavilla"]};
+ valentia:["Valencia","de Borja"], hispalis:["Seville","Banu Abbad"], granadine:["Granada","Banu Nasr"], sardoria:["Sardinia","de Arborea"], trinacria:["Sicily","d'Altavilla"],
+ pommerane:["Pomerania","Gryfita"], brandmark:["Brandenburg","von Hohenzollern"], lubemark:["Lübeck","von Holstein"], gothemark:["Sweden","Vasa"], borussmark:["Prussia","von Hohenzollern"], livmark:["Livonia","von Plettenberg"], litvane:["Lithuania","Gediminas"], polonie:["Poland","Jagiełło"], silesmark:["Silesia","Piast"], bohemark:["Bohemia","Jagellonský"], moravane:["Moravia","z Poděbrad"], misnia:["Meissen","von Wettin"], frankenmark:["Franconia","von Hohenlohe"], bavarne:["Bavaria","von Wittelsbach"], ostermark:["Austria","von Habsburg"], lombarda:["Milan","Sforza"], ligurne:["Genoa","Doria"], serenissa:["Venice","Loredan"], toscara:["Florence","de' Medici"], romagne:["Rome","Colonna"], neapolita:["Naples","di Trastámara"], croatane:["Croatia","Frankopan"], bosnane:["Bosnia","Kotromanić"], magyara:["Hungary","Hunyadi"], tatramark:["Upper Hungary","Zápolya"], transylvane:["Transylvania","Báthory"], moldava:["Moldavia","Mușat"], valachia:["Wallachia","Basarab"], ruthenmark:["Ruthenia","Ostrogski"], podolane:["Podolia","Koriatovych"], kyovia:["Kyiv","Olelkovych"], serbane:["Serbia","Branković"], bulgarne:["Bulgaria","Shishman"], epirane:["Epirus","Kastrioti"], makedona:["Thessalonica","Angelos"], attikene:["Athens","Acciaioli"], kandia:["Crete","Kallergis"], byzantia:["Byzantium","Palaiologos"]};
 const HIST_TOWN = {lundren:"London", wintancester:"Winchester", bristowe:"Bristol", norwic:"Norwich", eborwick:"York", chesterholm:"Chester", caerwyn:"Carmarthen", exmouth:"Exeter",
  dunedain:"Edinburgh", glasmere:"Glasgow", aberdour:"Aberdeen", berwick:"Berwick", dubhlinn:"Dublin", corcaigh:"Cork", gaillimh:"Galway", ardmacha:"Armagh", rennevaux:"Rennes",
  brestmor:"Brest", nantmer:"Nantes", lutecia:"Paris", rouenne:"Rouen", calaisse:"Calais", orlemont:"Orléans", rheimsbourg:"Reims", caenmor:"Caen", burdigala:"Bordeaux",
@@ -480,16 +523,30 @@ const HIST_TOWN = {lundren:"London", wintancester:"Winchester", bristowe:"Bristo
  slesvik:"Schleswig", aarvik:"Aarhus", burgova:"Burgos", pamplune:"Pamplona", oviedra:"Oviedo", bilbara:"Bilbao", compostela:"Santiago", corunna:"A Coruña", olisipona:"Lisbon",
  portucale:"Porto", conimbra:"Coimbra", pharo:"Faro", toleda:"Toledo", madrila:"Madrid", salamantica:"Salamanca", emerita:"Mérida", badalyos:"Badajoz", saragossa:"Zaragoza",
  osca:"Huesca", barcinona:"Barcelona", tarraco:"Tarragona", gerunda:"Girona", palmara:"Palma", valenza:"Valencia", alacant:"Alicante", mursiya:"Murcia", cartagine:"Cartagena",
- isbilia:"Seville", corduba:"Córdoba", gadira:"Cádiz", gharnata:"Granada", malaka:"Málaga", almariya:"Almería", calaris:"Cagliari", sassara:"Sassari", panormo:"Palermo", drepana:"Trapani"};
+ isbilia:"Seville", corduba:"Córdoba", gadira:"Cádiz", gharnata:"Granada", malaka:"Málaga", almariya:"Almería", calaris:"Cagliari", sassara:"Sassari", panormo:"Palermo", drepana:"Trapani",
+ stettinge:"Stettin", rostovik:"Rostock", berlinde:"Berlin", magdeholm:"Magdeburg", lubeca:"Lübeck", hamborg:"Hamburg", kalmara:"Kalmar", lundholm:"Lund", danzica:"Danzig", konigswald:"Königsberg", rigaholm:"Riga", vilnova:"Vilnius", kaunmark:"Kaunas", minska:"Minsk", kracova:"Kraków", varsova:"Warsaw", posnania:"Poznań", vratisla:"Wrocław", pragova:"Prague", pilsna:"Plzeň", brunova:"Brno", olomuk:"Olomouc", lipsia:"Leipzig", dresda:"Dresden", norimbel:"Nuremberg", vurzel:"Würzburg", monacum:"Munich", ratisbel:"Regensburg", vindobel:"Vienna", graetz:"Graz", salzbron:"Salzburg", mediolan:"Milan", bresca:"Brescia", zenova:"Genoa", venessa:"Venice", veronne:"Verona", florenza:"Florence", pisana:"Pisa", romula:"Rome", anconna:"Ancona", parthena:"Naples", barium:"Bari", regia:"Reggio", zagrava:"Zagreb", spalata:"Split", vrhbosna:"Sarajevo", ragosa:"Ragusa", budavar:"Buda", szegeda:"Szeged", pechova:"Pécs", cassova:"Kassa", nitrava:"Nitra", hermanstad:"Sibiu", kronstad:"Brașov", kolosvar:"Cluj", suceva:"Suceava", iassa:"Iași", targova:"Târgoviște", bucura:"Bucharest", tomisca:"Constanța", leova:"Lviv", halitsa:"Halych", kamenova:"Kamianets", kyova:"Kyiv", belgrada:"Belgrade", nissava:"Niš", tarnova:"Tarnovo", sredetz:"Sofia", varnia:"Varna", durachi:"Durazzo", janina:"Ioannina", salonica:"Thessaloniki", larissa:"Larissa", athenai:"Athens", mistria:"Mystras", candia:"Candia", konstantina:"Constantinople", hadriana:"Adrianople", siracosa:"Syracuse"};
 const HIST_NEW_TOWNS = ["Canterbury","Lincoln","Durham","Salisbury","Oxford","Cambridge","Gloucester","Worcester","Hereford","Shrewsbury","Lancaster","Carlisle","Ipswich","Coventry","Leicester",
  "Perth","Stirling","Dundee","Inverness","St Andrews","Kilkenny","Waterford","Limerick","Sligo","Drogheda","Wexford","Quimper","Vannes","Angers","Tours","Le Mans","Chartres","Amiens",
  "Beauvais","Laon","Troyes","Auxerre","Nevers","Bourges","Périgueux","Agen","Bayonne","Pau","Albi","Carcassonne","Narbonne","Nîmes","Arles","Grenoble","Chambéry","Geneva","Lausanne",
  "Basel","Freiburg","Ulm","Speyer","Worms","Frankfurt","Fulda","Kassel","Paderborn","Osnabrück","Lübeck","Hamburg","Lüneburg","Odense","Aalborg","Viborg","Ghent","Ypres","Tournai",
  "Namur","Leiden","Haarlem","Delft","Groningen","Aachen","Bonn","Koblenz","Luxembourg","Verdun","Nancy","Zürich","Lucerne","León","Valladolid","Segovia","Ávila","Soria","Logroño",
  "Vitoria","Santander","Lugo","Braga","Évora","Tavira","Cáceres","Cuenca","Teruel","Lleida","Tortosa","Jaén","Jerez","Ronda","Huelva","Ajaccio","Bastia","Oristano","Messina",
- "Bath","Wells","Dover","Plymouth","Southampton","Hull","Kendal","Nottingham","Derby","Stafford","Rheims","Soissons","Senlis","Évreux","Bayeux","Lisieux","Dieppe","Le Havre"];
+ "Bath","Wells","Dover","Plymouth","Southampton","Hull","Kendal","Nottingham","Derby","Stafford","Rheims","Soissons","Senlis","Évreux","Bayeux","Lisieux","Dieppe","Le Havre",
+ "Augsburg","Innsbruck","Linz","Passau","Erfurt","Görlitz","Toruń","Lublin","Gniezno","Sandomierz","Przemyśl","Lutsk","Grodno","Polotsk","Memel","Visby","Malmö","Reval","Olsztyn","Budweis","Pressburg","Eger","Debrecen","Temesvár","Nagyvárad","Bistrița","Sighișoara","Alba Iulia","Chilia","Cetatea Albă","Craiova","Giurgiu","Brăila","Vidin","Plovdiv","Skopje","Ohrid","Kotor","Zadar","Dubrovnik","Rijeka","Ljubljana","Trieste","Udine","Padua","Mantua","Ferrara","Bologna","Parma","Modena","Lucca","Siena","Perugia","Urbino","Rimini","Spoleto","L'Aquila","Salerno","Taranto","Otranto","Catania","Corinth","Patras","Thebes","Serres","Gallipoli","Rhodes"];
 const MALE = ["Adalbert","Adelard","Aelred","Agilulf","Aimery","Alard","Albrecht","Alcuin","Aldous","Alfonso","Alphonse","Amalric","Ambrose","Amaury","Andrew","Ansgar","Arnulf","Arnaud","Aubert","Audoin","Balthasar","Bardolf","Bartholomew","Benedict","Berengar","Bernard","Berthold","Bjorn","Blaise","Bohemond","Boniface","Brian","Cadoc","Caspar","Cedric","Charles","Childeric","Clovis","Colin","Cuthbert","Dagobert","Denis","Dietrich","Drogo","Dunstan","Eberhard","Eckhart","Edgar","Edric","Egbert","Einar","Emeric","Engelbert","Enguerrand","Erasmus","Eric","Ernaut","Eudes","Eustace","Everard","Fabian","Faramond","Ferdinand","Fernán","Filippo","Folmar","Frederick","Fridolin","Galeran","Gaspard","Gaston","Gerbert","Gervase","Giles","Gilbert","Godwin","Gonzalo","Gottfried","Gregory","Grimbald","Guillaume","Gunther","Guy","Hamon","Hartmann","Heinrich","Hereward","Hildebrand","Humbert","Ingram","Jaufre","Jocelyn","Jordan","Kenneth","Lambert","Lancelot","Laurence","Leopold","Lucian","Ludovic","Manfred","Marcel","Matthias","Maurice","Meinhard","Miles","Nicolas","Norbert","Oswin","Otto","Pascal","Pepin","Peregrin","Philippe","Piers","Rainald","Ralph","Randolph","Reginald","Reinhold","Renaud","Richard","Robert","Rodolphe","Roger","Rudolf","Rupert","Simon","Sigebert","Stephen","Sweyn","Theobald","Thierry","Thorvald","Ulf","Urbain","Valentin","Walter","Wido","Wilfred","Wolfram","Yvain","Alberic","Ademar","Bernat","Conan","Duncan","Eadric","Hakon","Ranulf","Edmund","Henric","Aldric","Godfrey","Rowan","Tristan","Lionel","Percival","Osric","Gerard","Baldwin","Arthur","Geoffrey","Roland","Thibault","Florian","Anselm","Rodrigo","Lothar","Magnus","Casimir","Hugo","Alaric","Bertrand","Conrad","Diarmait","Eamon","Fulk","Guiscard","Harald","Ivo","Joscelin","Leofric","Malcolm","Niall","Odo","Raymond","Sancho","Tancred","Ulric","Waleran"];
 const FEMALE = ["Ada","Adelaide","Adeline","Aelis","Agatha","Aldith","Alienor","Alix","Amabel","Amice","Anastasia","Andrée","Anne","Annora","Ariane","Arlette","Avice","Avelina","Barbara","Bathilde","Benedicta","Berenice","Berthe","Bertrade","Bona","Brunhilde","Catalina","Catherine","Christina","Clarice","Clotilde","Constance","Cunegonde","Dagmar","Denise","Dorothea","Douce","Edith","Edwige","Elfrida","Elvira","Emma","Emmeline","Engelberga","Ermesinde","Esclarmonde","Estrid","Euphemia","Eva","Fina","Florence","Frideswide","Gaudia","Genevieve","Gertrude","Giselle","Godiva","Gundred","Guinevere","Hawise","Helena","Heloise","Hildegard","Hilda","Ida","Idonea","Imagina","Irmgard","Isabeau","Isabella","Iseult","Jacquetta","Jeanne","Jimena","Juliana","Jutta","Katharina","Kunigunde","Laure","Letitia","Liutgard","Lucia","Mabel","Mafalda","Maude","Margarethe","Marguerite","Marie","Maud","Melisende","Mirabel","Muriel","Nicolaa","Oda","Osanna","Paola","Petronilla","Philippa","Richenza","Richilde","Rohese","Rosalind","Sabine","Sancha","Seraphina","Sophia","Swanhild","Teresa","Theodora","Thyra","Ursula","Valdrada","Walburga","Wilhelmina","Willa","Yrsa","Yvette","Adelheid","Albreda","Alessandra","Aude","Beatrice","Brunissende","Cassandra","Clemency","Dulcia","Eadgyth","Elisenda","Ermengild","Fastrada","Garsenda","Godehilde","Hersende","Ingeborg","Lioba","Marozia","Mechtild","Orable","Plectrude","Radegund","Alys","Aldonza","Berengaria","Ermentrude","Godelieve","Ide","Mahaut","Oriabel","Sibylla","Wulfrun","Isolde","Matilda","Eleanor","Rosamund","Beatrix","Cecily","Margery","Adela","Sibyl","Gwendolyn","Elise","Clémence","Odette","Joan","Agnes","Blanche","Ingrid","Leonor","Mathilde","Aveline","Yolande","Hedwig","Ermengarde","Gisela","Urraca","Sigrid","Brígh","Ysabeau"];
+/* Names for the kingdoms of the east and the south, so that a Moldavian prince is not called Godwin. */
+const CULT = {
+ slav:{m:["Bohdan","Boleslav","Bořivoj","Casimir","Danilo","Dmitri","Dobroslav","Fedor","Grzegorz","Ivan","Jan","Jaroslav","Kazimir","Konstantin","Ladislav","Lazar","Lech","Mikołaj","Miroslav","Mstislav","Oleg","Ostoja","Przemysł","Radoslav","Rostislav","Sigismund","Stanislav","Stefan","Svatopluk","Tomislav","Vasil","Vladislav","Vratislav","Vuk","Yuri","Zbigniew","Zdeněk","Zvonimir"],f:["Agnieszka","Anastazja","Božena","Dobrava","Drahomira","Elisaveta","Hedvig","Irena","Jadwiga","Jelena","Katarina","Kinga","Ludmila","Maria","Milena","Milica","Olga","Rada","Salomea","Slavica","Sofia","Tatiana","Vesna","Wanda","Yaroslava","Zofia","Zdenka"],h:["Sternberg","Rožmberk","Pernštejn","Radziwiłł","Ostrogski","Tęczyński","Leszczyc","Odrowąż","Zator","Nemanjić","Crnojević","Hrvatin","Kosača","Zbaraski","Holszański"]},
+ hun:{m:["András","Béla","Dénes","Emeric","Ferenc","Gábor","Géza","György","Imre","István","János","Kálmán","László","Lőrinc","Mátyás","Miklós","Pál","Péter","Sándor","Zoltán"],f:["Anna","Borbála","Dorottya","Erzsébet","Gizella","Ilona","Judit","Katalin","Klára","Kunigunda","Margit","Orsolya","Piroska","Zsófia"],h:["Garai","Lackfi","Rozgonyi","Szilágyi","Újlaki","Kanizsai","Drágffy","Perényi","Báthory","Bethlen"]},
+ rom:{m:["Alexandru","Bogdan","Dan","Dragoș","Iancu","Ilie","Mihnea","Mircea","Neagoe","Petru","Radu","Roman","Stepan","Ștefan","Vintilă","Vlad","Vlaicu"],f:["Ana","Chiajna","Despina","Doamna","Elena","Ileana","Maria","Marina","Oltea","Ruxandra","Smaranda","Teodora","Voica"],h:["Craiovescu","Movilă","Dănescu","Drăculescu","Bengescu","Ureche","Stroici","Cantacuz"]},
+ gre:{m:["Alexios","Andronikos","Demetrios","Gjergj","Ioannis","Isaakios","Konstantinos","Leon","Manuel","Michael","Nikephoros","Romanos","Theodoros","Thomas"],f:["Anna","Eirene","Eudokia","Euphrosyne","Helena","Kyra","Maria","Simonis","Thamar","Theodora","Zoe","Donika"],h:["Komnenos","Doukas","Laskaris","Kantakouzenos","Phokas","Vatatzes","Bryennios","Notaras","Argyros"]},
+ ital:{m:["Alessandro","Andrea","Azzo","Baldassare","Bartolomeo","Cesare","Cosimo","Ercole","Federico","Filippo","Francesco","Galeazzo","Giacomo","Giovanni","Giuliano","Lorenzo","Ludovico","Niccolò","Ottaviano","Pandolfo","Ruggero","Tancredi","Ugo"],f:["Beatrice","Bianca","Caterina","Chiara","Costanza","Fiammetta","Francesca","Ginevra","Giovanna","Giulia","Isabella","Laura","Lucrezia","Maddalena","Ottavia","Simonetta","Valentina","Violante"],h:["d'Este","Gonzaga","Malatesta","Montefeltro","Orsini","Pazzi","Strozzi","Grimaldi","Spinola","Contarini","Mocenigo","Caracciolo","Sanseverino","Ventimiglia"]},
+ ger:{m:["Albrecht","Barnim","Bogislaw","Christoph","Dietrich","Ernst","Friedrich","Georg","Heinrich","Joachim","Johann","Kasimir","Konrad","Leopold","Ludwig","Magnus","Maximilian","Sigmund","Ulrich","Wilhelm","Birger","Karl","Sten"],f:["Agnes","Amalia","Anna","Barbara","Dorothea","Elisabeth","Hedwig","Ingrid","Kunigunde","Margarete","Mechthild","Sabina","Sibylle","Sidonie","Ursula","Birgitta"],h:["von Anhalt","von Reuss","von Mansfeld","von Schwarzburg","von Henneberg","von Öttingen","von Starhemberg","von Liechtenau","von Plauen","von Bülow","Sture","Trolle"]}
+};
+const cultOf = rid => CULT[REALMS[rid]?.cult];
+const nameIn = (rid,g) => { const c=cultOf(rid); return pick(c&&Math.random()<0.88?c[g==="f"?"f":"m"]:g==="f"?FEMALE:MALE); };
+const houseIn = rid => { const c=cultOf(rid); return pick(c&&Math.random()<0.85?c.h:HOUSES); };
 const EPITHETS = ["the Bold","the Pious","the Fair","the Young","the Lame","the Wise","the Stern","the Generous","the Lion","the Unready","the Black","the Red","the Good","the Cruel","the Fat","the Learned","Ironhand","the Builder","the Quiet","Longshanks"];
 const HOUSES = ["Anjou","Aquila","Ardennes","Arnsberg","Avesnes","Babenberg","Bellême","Beaumont","Blois","Bohun","Bourbon","Brienne","Capet","Clermont","Coucy","Courtenay","Dampierre","Dreux","Eppstein","Erbach","Flanders","Foix","Geneva","Guelph","Hainault","Hohenberg","Ivrea","Joinville","Katzenelnbogen","Lancaster","Lusignan","Luxembourg","Mortimer","Nassau","Neville","Orange","Penthièvre","Percy","Plantagenet","Polignac","Rethel","Rohan","Salm","Savoy","Saxe","Toulouse","Valois","Vaudémont","Wettin","Zähringen","Varne","Mortaigne","Halloway","Corbeau","Ostrand","Dauvergne","Penhallow","Riesen","Blackmere","Montclair","Valdric","Hartwell","Lisieux","Strandberg","Croix-Haute","Aubrac","Rosenthal","Kervignac","Wendmoor","Saint-Clair","Falkenrode","Ormesby","Belcastel","Ruthven","Torvald","Grimaud"];
 const SEA_RANGE = 430;
@@ -503,13 +560,13 @@ let DEDIT = null, DUKEPICK = null;   // district being edited on the map ("new" 
 let S = null;            // game state
 let page = null;   // which notch page is open
 let selected = null;
-const MAP_H = 1010;   // the map runs from the Faroes' latitude down to the Strait of Gibraltar
-let vb = {x:0,y:0,w:1000,h:MAP_H};
+const MAP_H = 1010, MAP_W = MAPMETA.MAPW;   // from the Faroes' latitude down to the Strait of Gibraltar and Crete, and from the Atlantic to the Black Sea
+let vb = {x:0,y:0,w:MAP_W,h:MAP_H};
 const pr = () => S.realms[S.player];
 const ruler = () => S.people[S.rulerId];
-const rulerTitle = () => ruler().gender==="m" ? "King" : "Queen";
-function randomRuler(house){ const gender = Math.random()<0.82 ? "m" : "f"; return {name:pick(gender==="m"?MALE:FEMALE), gender, epithet: Math.random()<0.55 ? pick(EPITHETS) : "", house: house || pick(HOUSES), age: RI(24,58)}; }
-const rulerOf = rid => rid===S.player ? `${rulerTitle()} ${ruler().name} of House ${S.dynasty}` : (()=>{ const r=S.realms[rid].ruler; return `${r.gender==="m"?"King":"Queen"} ${r.name}${r.epithet?" "+r.epithet:""} of House ${r.house}`; })();
+const rulerTitle = () => kingWord(ruler().gender,S.player);
+function randomRuler(house, rid){ const gender = Math.random()<0.82 ? "m" : "f"; return {name:nameIn(rid,gender), gender, epithet: Math.random()<0.55 ? pick(EPITHETS) : "", house: house || houseIn(rid), age: RI(24,58)}; }
+const rulerOf = rid => rid===S.player ? `${rulerTitle()} ${ruler().name} of House ${S.dynasty}` : (()=>{ const r=S.realms[rid].ruler; return `${kingWord(r.gender,rid)} ${r.name}${r.epithet?" "+r.epithet:""} of House ${r.house}`; })();
 
 /* ---------- setup ---------- */
 function newGame(realmId, name, gender, dyn, opts={}){
@@ -537,7 +594,7 @@ function newGame(realmId, name, gender, dyn, opts={}){
  S.seen = CELLS.map(()=>0);
  for(const [id,r] of Object.entries(REALMS)){
   const n = S.places.filter(p=>p.owner===id).length;
-  S.realms[id] = {id, name: id===realmId && opts.realmName ? opts.realmName : S.histNames ? HIST_REALM[id]?.[0]||r.name : r.name, color:r.color, gold:80*n, food:80, res:60, alive:true, atWar:[], truce:{}, warStart:{}, lost:{}, ruler: id===realmId ? null : randomRuler(), knights: Array.from({length:KNIGHT_SLOTS},()=>newKnight())};
+  S.realms[id] = {id, name: id===realmId && opts.realmName ? opts.realmName : S.histNames ? HIST_REALM[id]?.[0]||r.name : r.name, color:r.color, gold:80*n, food:80, res:60, alive:true, atWar:[], truce:{}, warStart:{}, lost:{}, ruler: id===realmId ? null : randomRuler(null,id), knights: Array.from({length:KNIGHT_SLOTS},()=>newKnight())};
  }
  S.knights = Array.from({length:KNIGHT_SLOTS},()=>newKnight());
  assignPowers(true); syncTowns(); seedFarms(); fixHomes();
@@ -631,7 +688,7 @@ function assignPowers(fresh){
  }
 }
 function neighboursByLand(rid){ const set=new Set(); for(let i=0;i<S.tiles.length;i++) if(S.tiles[i]===rid) for(const j of NEI[i]){ const o=S.tiles[j]; if(o && o!==rid) set.add(o); } return [...set]; }
-const maxMarches = () => (S.season===3 ? 2 : 3) + (hasInv("railway")?1:0) + (hasInv("automobile")?1:0) + (planOn("march")?1:0);
+const maxMarches = () => (S.season===3 ? 2 : 3) + (hasInv("railway")?1:0) + (hasInv("automobile")?1:0) + (planOn("march")?1:0) + (S.empire?EMPIRE.marches:0);
 /* ---------- economy (per season) ----------
    Gold:      +3 for every tile held, +1 for every 50 people, plus gold mines.
    Food:      farms and fisheries grow it; every 100 people eat 1 (rounded up).
@@ -920,7 +977,7 @@ function destroyRealm(rid, by){
 function log(t, big){ for(const r of Object.values(S.realms)){ if(r.id!==S.player && !S.explored[r.id]) t = t.split(r.name).join("a distant realm"); }
  S.log.unshift({y:S.year, s:S.season, t, big:!!big}); if(S.log.length>300) S.log.length=300; if(big) annal(t); }
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
-function load(){ try{ let s = localStorage.getItem(SAVE_KEY); for(const k of OLD_SAVE_KEYS) if(!s) s = localStorage.getItem(k); if(!s) return null; const o = JSON.parse(s); if(!o.tiles || o.tiles.length!==CELLS.length) return null; if(o.food==null){ o.food=60; o.res=60; o.devs={}; o.starving=0; } o.places.forEach((p,k)=>{ if(p.tile==null) p.tile=TOWNCELL[k]; }); for(const k in o.devs){ const d=o.devs[k]; if(d.t){ const t=d.t; o.devs[k] = {[t]: t==='village'?{lvl:d.lvl||1, grow:d.grow||0} : t==='mine'?{lvl:d.lvl||4}:{}}; } } return o; }catch(e){ return null; } }
+function load(){ try{ let s = localStorage.getItem(SAVE_KEY); for(const k of OLD_SAVE_KEYS) if(!s) s = localStorage.getItem(k); if(!s) return null; const o = JSON.parse(s); if(!o.tiles || (o.tiles.length!==CELLS.length && o.tiles.length!==OLDMAP.length)) return null; if(o.food==null){ o.food=60; o.res=60; o.devs={}; o.starving=0; } o.places.forEach((p,k)=>{ if(p.tile==null) p.tile=TOWNCELL[k]; }); for(const k in o.devs){ const d=o.devs[k]; if(d.t){ const t=d.t; o.devs[k] = {[t]: t==='village'?{lvl:d.lvl||1, grow:d.grow||0} : t==='mine'?{lvl:d.lvl||4}:{}}; } } return o; }catch(e){ return null; } }
 
 /* ---------- modals ---------- */
 const mq = [];
@@ -1531,7 +1588,7 @@ function succession(summary, cause){
  const wasRel=relLabel(h); S.rulerId=h.id; h.ruled=[S.year,null]; S.heirId=null; if(S.disinherited) delete S.disinherited[h.id];
  S.spouseId = h.spouses.find(x=>living(person(x))) || null; S.spouseAff = S.spouseId ? 55 : 0; S.suitors=[];
  log(`Long live ${rulerTitle()} ${h.name}!`, true);
- DEATH_EVT = {old:old.id, heir:h.id, cause, rel:wasRel, from:old.ruled[0], to:S.year, oldTitle: old.gender==="f"?"Queen":"King"};
+ DEATH_EVT = {old:old.id, heir:h.id, cause, rel:wasRel, from:old.ruled[0], to:S.year, oldTitle: kingWord(old.gender,S.player)};
  summary.push(`<b>${old.name} ${cause}. The crown passes to ${h.name}, ${wasRel==='son'||wasRel==='daughter'?'':`the late sovereign's ${wasRel}, `}aged ${age(h)}.</b>${age(h)<16?" A regency council will rule until the sovereign comes of age.":""}`);
 }
 /* ---------- foreign rulers age, die, and their crowns may pass to our blood ---------- */
@@ -1547,7 +1604,7 @@ function aiRulerDies(r, summary, how="has died"){   // returns the claimant who 
  for(const p of Object.values(S.people)) if(p.ruledRealm===r.id && living(p) && p.ruled && p.ruled[1]==null){ p.died=S.year; p.ruled[1]=S.year; }
  if(cl.length && Math.random()<0.5){ const c=cl.sort((a,b)=>a.born-b.born)[0]; unite(r.id, c, dead, summary); return c; }
  crownForeign(r.id, dead);
- if(known(r.id)) log(`${dead.gender==="m"?"King":"Queen"} ${dead.name} of ${r.name} ${how}; ${r.ruler.name} of House ${r.ruler.house} takes the throne.`);
+ if(known(r.id)) log(`${kingWord(dead.gender,r.id)} ${dead.name} of ${r.name} ${how}; ${r.ruler.name} of House ${r.ruler.house} takes the throne.`);
  return null;
 }
 function unite(rid, claimant, dead, summary){
@@ -1871,7 +1928,7 @@ function actAssassinate(rid){ const a=officer("assassin"), r=S.realms[rid]; if(!
 function resolvePlot(summary){ const m=S.plot; if(!m || turn()<m.eta) return; S.plot=null; const r=S.realms[m.rid], a=officer("assassin");
  if(!r?.alive){ summary.push(`Our assassin returns: ${r?.name||"the kingdom"} has fallen, and there is no one left to kill.`); return; }
  if(r.ruler.name!==m.target){ summary.push(`Our assassin returns from ${r.name}: ${m.target} was already dead. The gold is spent.`); return; }
- const title=`${r.ruler.gender==="f"?"Queen":"King"} ${r.ruler.name} of ${r.name}`, sk=a?skillFor(a,"assassin"):3, ally=!!S.allies[m.rid];
+ const title=`${kingWord(r.ruler.gender,r.id)} ${r.ruler.name} of ${r.name}`, sk=a?skillFor(a,"assassin"):3, ally=!!S.allies[m.rid];
  const outrage = (rel, why) => { r.rel=clamp((r.rel||0)-rel,-100,100); if(ally){ delete S.allies[m.rid]; why+=` Our alliance with ${r.name} is broken.`; }
   for(const o of Object.values(S.realms)) if(o.alive && o.id!==S.player && o.id!==m.rid && known(o.id)) o.rel=clamp((o.rel||0)-8,-100,100);
   let war=""; if(!atWar(S.player,m.rid) && Math.random()<0.6){ setWar(S.player, m.rid); war=` <b>${r.name} declares war on us.</b>`; warBegins(m.rid,S.player,"revenge",summary); }
@@ -1981,6 +2038,7 @@ function renderCourt(){
  h += `<h4>The throne</h4>` + courtCard(r, rulerTitle(), `<div class="meta">${pr().name} · House ${S.dynasty}${age(r)<16?" · ruling through a regency":""}</div>`, "monarch");
  if(hh) h += courtCard(hh, "Heir to the throne", `<div class="meta">The sovereign's ${relLabel(hh)}</div>`, "heir");
  h += courtCard(sp, r.gender==="m"?"Queen":"Consort", sp?`<div class="meta">Affection ${S.spouseAff}${sp.realm&&S.realms[sp.realm]?` · ${sp.rel} of the house of ${S.realms[sp.realm].name}`:""}</div>`:`<div class="meta">Unwed: see the Romance page.</div>`, "consort");
+ h += empirePanel();
  h += `<h4>Officers of state</h4>`;
  for(const k in OFFICES){ const p=officer(k);
   let x=`<div class="meta">${OFFICES[k].blurb}</div><div class="btnrow">` + btn(p?"Replace":"Appoint", p?"choose another · they will resent losing the office":`choose from the candidates · ${HIRE_COST} gold`, ()=>{ COURTPICK = COURTPICK===k?null:k; render(); }, S.over) + (p?btn("Dismiss","empties the office · they will resent it",()=>actDismissOfficer(k),S.over,true):"") + `</div>`;
@@ -2010,7 +2068,7 @@ function renderCourt(){
    else { const ks=Object.values(S.realms).filter(o=>o.alive && o.id!==S.player && known(o.id) && o.ruler).sort((a,b)=>a.name.localeCompare(b.name));
     h += `<div class="spykings">`;
     for(const o of ks){ const c=assassinChance(p,o.id), cl=claimants(o.id).length;
-     h += btn(`${flagSVG(o.id,20)} ${o.ruler.gender==="f"?"Queen":"King"} ${o.ruler.name} of ${o.name}`, `aged ${o.ruler.age} · ${c}% chance${S.allies[o.id]?" · our ally":""}${atWar(S.player,o.id)?" · at war with us":""}${cl?` · we hold a claim (${cl})`:""}`, ()=>modal({title:"Send the assassin?", body:`<p>${p.name} will ride for ${o.name} to kill ${o.ruler.gender==="f"?"Queen":"King"} ${o.ruler.name}. The price is <b>${ASSASSIN_COST.toLocaleString()} gold</b>, paid whether or not the blade finds its mark. The chance of success is about ${c}%.</p>`, choices:[{label:"Send the assassin", red:true, fn:()=>actAssassinate(o.id)},{label:"Not yet"}]}), !canAct()||S.gold<ASSASSIN_COST); }
+     h += btn(`${flagSVG(o.id,20)} ${kingWord(o.ruler.gender,o.id)} ${o.ruler.name} of ${o.name}`, `aged ${o.ruler.age} · ${c}% chance${S.allies[o.id]?" · our ally":""}${atWar(S.player,o.id)?" · at war with us":""}${cl?` · we hold a claim (${cl})`:""}`, ()=>modal({title:"Send the assassin?", body:`<p>${p.name} will ride for ${o.name} to kill ${o.ruler.gender==="f"?"Queen":"King"} ${o.ruler.name}. The price is <b>${ASSASSIN_COST.toLocaleString()} gold</b>, paid whether or not the blade finds its mark. The chance of success is about ${c}%.</p>`, choices:[{label:"Send the assassin", red:true, fn:()=>actAssassinate(o.id)},{label:"Not yet"}]}), !canAct()||S.gold<ASSASSIN_COST); }
     h += `</div>`; if(S.gold<ASSASSIN_COST) h += `<p class="note">The treasury holds ${Math.floor(S.gold).toLocaleString()} gold; an assassination costs ${ASSASSIN_COST.toLocaleString()}.</p>`; }
    h += `</div>`; } }
  h += `<h4>Dukes and duchesses</h4>`;
@@ -2714,7 +2772,7 @@ function renderAllyBorders(){
  el.setAttribute("d",d); $("allyb2").setAttribute("d",d);
 }
 /* ---------- player actions ---------- */
-const apMax = () => ((S.rulerId && age(ruler())<16) ? DEEDS_PER_SEASON-1 : DEEDS_PER_SEASON) + (hasInv("lightbulb")?1:0) + (S.season===0&&palaceLvl("council")>=3?1:0);   // a child sovereign rules through a regency
+const apMax = () => ((S.rulerId && age(ruler())<16) ? DEEDS_PER_SEASON-1 : DEEDS_PER_SEASON) + (hasInv("lightbulb")?1:0) + (S.season===0&&palaceLvl("council")>=3?1:0) + (S.empire?EMPIRE.deeds:0);   // a child sovereign rules through a regency
 function useAP(){ if(S.ap<1) return false; S.ap--; return true; }
 function canAct(){ return S.ap>0 && !S.over; }
 function after(){ syncTowns(); save(); render(); }
@@ -2801,7 +2859,7 @@ function endSeason(){
  for(const r of Object.values(S.realms)){
   if(!r.alive || r.id===S.player) continue;
   const M=r.might??1, T=r.temper??1, EA=economy(r.id);
-  r.food ??= 80; if(!r.goods){ const o=r.res||60; r.goods={timber:Math.round(o*.4),stone:Math.round(o*.25),iron:Math.round(o*.1),salt:Math.round(o*.15),peat:Math.round(o*.1)}; } r.ap = DEEDS_PER_SEASON; let marches = maxMarches();
+  r.food ??= 80; if(!r.goods){ const o=r.res||60; r.goods={timber:Math.round(o*.4),stone:Math.round(o*.25),iron:Math.round(o*.1),salt:Math.round(o*.15),peat:Math.round(o*.1)}; } r.ap = DEEDS_PER_SEASON+(r.empire?EMPIRE.deeds:0); let marches = maxMarches();
   r.gold += Math.round(EA.gold*M*(r.starving?0.5:1)*(1-0.5*cutShareOf(r.id))); for(const k of GOOD_KEYS) goodsOf(r)[k] += (EA.goods?.[k]||0); r.food += EA.netFood; if(winter) burnFuel(r.id, EA.people);
   if(r.food<0){ r.food=0; r.starving=(r.starving||0)+1; killPeople(r.id, EA.people*R(0.03,0.06)*Math.min(3,r.starving));
    const vil=Object.keys(S.devs).filter(k=>S.devs[k].village && S.tiles[+k]===r.id); if(vil.length) delDev(+pick(vil),"village"); }
@@ -2812,10 +2870,10 @@ function endSeason(){
     for(let i=0;i<S.tiles.length;i++){ const t=S.tiles[i]; if(t===r.id || TOWNAT.has(i) || !tileAdj(r.id,i)) continue; if(t===null) wild.push(i); }
     let grab = (winter?0.3:1)*(0.10+0.18*M); while(wild.length && marches>0 && r.gold>=10 && Math.random()<grab){ S.tiles[wild.splice(Math.floor(Math.random()*wild.length),1)[0]]=r.id; marches--; r.gold-=10; grab*=0.5; }
     aiCityWorks(r);
-    for(let k=0;k<DEEDS_PER_SEASON && r.ap>0 && Math.random()<0.55+0.15*M;k++) if(!aiDevelop(r)) break; }
+    for(let k=0;k<DEEDS_PER_SEASON+(r.empire?EMPIRE.deeds:0) && r.ap>0 && Math.random()<0.55+0.15*M;k++) if(!aiDevelop(r)) break; }
   aiDeclare(r,summary,news,winter);
  }
- othersInvent(news); aiDiplomacy(summary,news); warSeason(summary,news); if(!S.over&&!owned(S.player).length) gameOver(`The last town of ${pr().name} is lost, and with it the crown of House ${S.dynasty}.`); if(S.over){ save(); render(); return; }
+ othersInvent(news); aiDiplomacy(summary,news); warSeason(summary,news); if(!S.over) empireSeason(summary,news); if(!S.over&&!owned(S.player).length) gameOver(`The last town of ${pr().name} is lost, and with it the crown of House ${S.dynasty}.`); if(S.over){ save(); render(); return; }
  news.push(...ABROAD.splice(0));
  if(news.length) summary.push(`<b>Abroad:</b> ${news.slice(0,5).join(" ")}${news.length>5?` And ${news.length-5} more in the Chronicle.`:""}`);
  const endedLabel = when();
@@ -2925,7 +2983,7 @@ const FAR_W = 600;
 let RLKEY = "";
 function renderRealmLabels(){
  const g=$("rlabels"); if(!g) return; cellInit();
- const key=S.tiles.join(",")+"|"+Object.values(S.realms).map(r=>r.name+r.alive).join(","); if(key===RLKEY) return; RLKEY=key;
+ const key=S.tiles.join(",")+"|"+Object.values(S.realms).map(r=>r.name+r.alive+(isEmpire(r.id)?"E":"")).join(","); if(key===RLKEY) return; RLKEY=key;
  const by={}; S.tiles.forEach((o,i)=>{ if(o) (by[o] ||= []).push(i); });
  const L=[];
  for(const [rid,ts] of Object.entries(by)){ const r=S.realms[rid]; if(!r?.alive) continue;
@@ -2934,7 +2992,7 @@ function renderRealmLabels(){
   let x=0, y=0; for(const i of best){ x+=+CELLC[i][0]; y+=+CELLC[i][1]; } x/=best.length; y/=best.length;
   const spots=[[x,y], ...best.map(i=>[+CELLC[i][0], +CELLC[i][1]]).sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y)).slice(0,30)];
   if(!best.some(i=>Math.hypot(CELLC[i][0]-x, CELLC[i][1]-y)<12)) spots.shift();
-  L.push({rid, n:ts.length, nm:r.name.toUpperCase(), spots}); }
+  L.push({rid, n:ts.length, nm:(r.id===S.player?S.empire:r.empire)?`EMPIRE OF ${r.name.toUpperCase()}`:r.name.toUpperCase(), spots}); }
  L.sort((a,b)=>b.n-a.n);
  const boxes=[], hit=bx=>boxes.some(o=>bx.x0<o.x1 && bx.x1>o.x0 && bx.y0<o.y1 && bx.y1>o.y0);
  const SEA=[...document.querySelectorAll("#map .sealabel")].map(t=>{ const x=+t.getAttribute("x"), y=+t.getAttribute("y"), fs=+(t.getAttribute("font-size")||22), w=t.textContent.length*fs*0.5; return {x0:x-w/2,x1:x+w/2,y0:y-fs,y1:y+4}; }); boxes.push(...SEA);
@@ -2980,7 +3038,7 @@ function renderNotches(){
  $("notches").innerHTML = NOTCHES.map((n,i)=> n
   ? `<button class="notch paper gilt${page===n.k?" on":""}" data-p="${n.k}" title="${n.label}" aria-label="${n.label}" aria-pressed="${page===n.k}">${ICON[n.k]}</button>`
   : `<button class="notch paper gilt" disabled title="Reserved" aria-label="Reserved notch ${i+1}">${ICON.empty}</button>`).join("");
- $("notches").insertAdjacentHTML("afterbegin", `<div class="natflag" title="The banner of ${pr().name}">${flagSVG(S.player,58)}<span>${pr().name}</span></div>`);
+ $("notches").insertAdjacentHTML("afterbegin", `<div class="natflag" title="The ${crownWord().toLowerCase()} of ${pr().name}">${flagSVG(S.player,58)}<span>${pr().name}</span>${S.empire?`<small>Empire</small>`:""}</div>`);
 }
 
 let BTN = {};
@@ -3159,8 +3217,8 @@ function buildMap(){
   <linearGradient id="ft" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--sea)"/><stop offset="1" style="stop-color:var(--sea)" stop-opacity="0"/></linearGradient>
   <radialGradient id="vig" cx="50%" cy="50%" r="72%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".4"/></radialGradient>
  </defs>
- <rect x="-300" y="-300" width="1600" height="1700" style="fill:var(--sea)"/>
- <rect x="-150" y="-150" width="1300" height="1320" fill="url(#seapat)"/>
+ <rect x="-300" y="-300" width="${MAP_W+600}" height="1700" style="fill:var(--sea)"/>
+ <rect x="-150" y="-150" width="${MAP_W+300}" height="1320" fill="url(#seapat)"/>
  <path d="${GRAT_PATH}" fill="none" stroke="#d6e6dd" stroke-opacity=".12" stroke-width=".8" stroke-dasharray="2 4"/>
  <g>
   <g fill="none" stroke="#a9d0c6" stroke-linejoin="round">
@@ -3176,10 +3234,10 @@ function buildMap(){
   <path id="lcoast" d="${LAND_LO}" fill="none" style="stroke:var(--coast)" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
  </g>
  <g pointer-events="none">
-  <rect x="-400" y="-400" width="1800" height="400" style="fill:var(--sea)"/><rect x="-400" y="1010" width="1800" height="400" style="fill:var(--sea)"/>
-  <rect x="-400" y="-400" width="400" height="1810" style="fill:var(--sea)"/><rect x="1000" y="-400" width="400" height="1810" style="fill:var(--sea)"/>
-  <rect x="0" y="0" width="140" height="1010" fill="url(#fl)"/><rect x="860" y="0" width="140" height="1010" fill="url(#fl)" transform="rotate(180 930 505)"/>
-  <rect x="0" y="0" width="1000" height="110" fill="url(#ft)"/><rect x="0" y="996" width="1000" height="14" fill="url(#ft)" transform="rotate(180 500 1003)"/>
+  <rect x="-400" y="-400" width="${MAP_W+800}" height="400" style="fill:var(--sea)"/><rect x="-400" y="1010" width="${MAP_W+800}" height="400" style="fill:var(--sea)"/>
+  <rect x="-400" y="-400" width="400" height="1810" style="fill:var(--sea)"/><rect x="${MAP_W}" y="-400" width="400" height="1810" style="fill:var(--sea)"/>
+  <rect x="0" y="0" width="140" height="1010" fill="url(#fl)"/><rect x="${MAP_W-90}" y="0" width="90" height="1010" fill="url(#fl)" transform="rotate(180 ${MAP_W-45} 505)"/>
+  <rect x="0" y="0" width="${MAP_W}" height="70" fill="url(#ft)"/><rect x="0" y="996" width="${MAP_W}" height="14" fill="url(#ft)" transform="rotate(180 ${MAP_W/2} 1003)"/>
  </g>
  <text class="sealabel" x="120" y="590">The Western Ocean</text>
  <text class="sealabel" x="205" y="455" font-size="17">The Narrow Sea</text>
@@ -3187,6 +3245,12 @@ function buildMap(){
  <text class="sealabel" x="135" y="700" font-size="18">Bay of Storms</text>
  <text class="sealabel" x="700" y="880" font-size="20">Mare Internum</text>
  <text class="sealabel" x="520" y="905" font-size="13">Balearic Sea</text>
+ <text class="sealabel" x="1010" y="650" font-size="12" transform="rotate(42 1010 650)">Mare Superum</text>
+ <text class="sealabel" x="885" y="790" font-size="13">Tyrrhenian Sea</text>
+ <text class="sealabel" x="1110" y="850" font-size="15">Ionian Sea</text>
+ <text class="sealabel" x="1318" y="745" font-size="12">Aegean</text>
+ <text class="sealabel" x="940" y="100" font-size="17">Mare Balticum</text>
+ <text class="sealabel" x="1378" y="548" font-size="14">Pontus</text>
  <text class="sealabel" x="250" y="995" font-size="12">Pillars of Hercules</text>
  <text class="sealabel" x="640" y="996" font-size="13" style="fill:#3b2a16;opacity:.45">The Barbary Coast</text>
  <g transform="translate(78,92)" opacity=".75"><circle r="34" fill="none" stroke="#d6e6dd"/><path d="M0,-40 L6,0 0,40 -6,0Z" fill="#d6e6dd"/><path d="M-40,0 L0,6 40,0 0,-6Z" fill="#d6e6dd" opacity=".6"/><text y="-45" text-anchor="middle" font-family="IM Fell English" font-size="14" fill="#d6e6dd">N</text></g>
@@ -3198,7 +3262,7 @@ function buildMap(){
  <g id="places"></g>
  <g id="armies"></g>
  <g id="rlabels" pointer-events="none"></g>
- <rect x="-500" y="-500" width="2000" height="1800" fill="url(#vig)" pointer-events="none"/>`;
+ <rect x="-500" y="-500" width="${MAP_W+1000}" height="1800" fill="url(#vig)" pointer-events="none"/>`;
  CELLEL=[]; LODK=-1;
 }
 function renderCells(){
@@ -3236,8 +3300,8 @@ function applyLive(){
 function setVBsoon(delay=170){ applyLive(); clearTimeout(commitT); if(delay>=0) commitT=setTimeout(setVB, delay); }
 function setVB(){ clearTimeout(commitT); setLOD(); vbC={...vb}; $("map").classList.toggle("far", vb.w>FAR_W); $("map").style.transform=""; $("map").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k=PS(); for(const g of document.querySelectorAll("#places .place, #devs .dv, #armies .army")) g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${k})`); $("dlabels")?.setAttribute("font-size", (8*k).toFixed(2)); }
 function aspect(){ const r=$("map").getBoundingClientRect(); return (r.width>10&&r.height>10)? r.width/r.height : 1.25; }
-const maxW = () => Math.max(1000, MAP_H*aspect());
-function clampBox(b){ if(b.w>=1300) b.x=(1000-b.w)/2; else b.x=clamp(b.x,-150,1150-b.w); if(b.h>=MAP_H+200) b.y=(MAP_H-b.h)/2; else b.y=clamp(b.y,-100,MAP_H+100-b.h); return b; }
+const maxW = () => Math.max(MAP_W, MAP_H*aspect());
+function clampBox(b){ if(b.w>=MAP_W+300) b.x=(MAP_W-b.w)/2; else b.x=clamp(b.x,-150,MAP_W+150-b.w); if(b.h>=MAP_H+200) b.y=(MAP_H-b.h)/2; else b.y=clamp(b.y,-100,MAP_H+100-b.h); return b; }
 function clampVB(){ clampBox(vb); }
 function zoom(f, cx, cy){
  const A=aspect(), nw = clamp(vb.w*f, 90, maxW()), nh = nw/A;
@@ -3247,7 +3311,7 @@ function zoom(f, cx, cy){
 function fitAspect(){ const A=aspect(), cx=vb.x+vb.w/2, cy=vb.y+vb.h/2; vb.w=clamp(vb.w,90,maxW()); vb.h=vb.w/A; vb.x=cx-vb.w/2; vb.y=cy-vb.h/2; clampVB(); setVB(); }
 function homeTarget(){
  const ps = S ? owned(S.player) : []; const A=aspect();
- if(!ps.length){ const w=maxW(); return clampBox({x:500-w/2,y:400-w/A/2,w,h:w/A}); }
+ if(!ps.length){ const w=maxW(); return clampBox({x:MAP_W/2-w/2,y:MAP_H/2-w/A/2,w,h:w/A}); }
  const xs=ps.map(p=>p.x), ys=ps.map(p=>p.y), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
  let w = Math.max(x1-x0+200, (y1-y0+160)*A); w = clamp(w,260,maxW()); const h=w/A;
  return clampBox({x:(x0+x1)/2-w/2, y:(y0+y1)/2-h/2, w, h});
@@ -3293,7 +3357,7 @@ function startScreen(){
  mq.length=0; let choice="albion", gender="m", hist=false, rnEdited=false, dyEdited=false;
  const saved = load();
  const rname = k => hist ? HIST_REALM[k]?.[0]||REALMS[k].name : REALMS[k].name, rdyn = k => hist ? HIST_REALM[k]?.[1]||REALMS[k].dyn : REALMS[k].dyn;
- const grid = () => Object.entries(REALMS).map(([k,r])=>{ const n=PLACES_RAW.filter(p=>p.realm===k).length; return `<button data-r="${k}" class="${k===choice?"on":""}"><i style="background:${r.color}"></i>${rname(k)}<br><span class="note">${n} town${n>1?"s":""}</span></button>`; }).join("");
+ const grid = () => [["The west",r=>!r.east],["The east",r=>r.east]].map(([t,f])=>`<h5>${t}</h5>`+Object.entries(REALMS).filter(([k,r])=>f(r)).map(([k,r])=>{ const n=PLACES_RAW.filter(p=>p.realm===k).length; return `<button data-r="${k}" class="${k===choice?"on":""}"><i style="background:${r.color}"></i>${rname(k)}<br><span class="note">${n} town${n>1?"s":""}</span></button>`; }).join("")).join("");
  modal({title:"Crown &amp; Dynasty", body:`<p class="note">${VERSION} · Europe, anno Domini 1500</p>
   <p>Take the throne of one of ${Object.keys(REALMS).length} small kingdoms, scattered across a Europe of wild, uncharted country from the Shetlands to the Strait of Gibraltar. Send explorers to learn what lies beyond your borders, build fleets, and wage war for every field and town.</p>
   <label for="hn">Names of kingdoms and cities</label><select id="hn"><option value="0">Crown &amp; Dynasty names (Albion, Lundren, Valoria…)</option><option value="1">Historical names (England, London, France…)</option></select>

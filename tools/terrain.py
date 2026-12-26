@@ -51,9 +51,12 @@ KM=111.0
 # historically documented wetlands of the region (lon, lat, radius km)
 MARSH=[(0.1,52.55,35,'The Fens'),(-2.85,51.15,18,'Somerset Levels'),(0.9,51.0,10,'Romney Marsh'),(-0.9,53.6,15,'Humberhead Levels'),(-2.6,53.5,14,'Lancashire mosses'),
  (-0.95,46.35,25,'Marais Poitevin'),(-2.25,47.37,10,'Brière'),(4.55,43.55,25,'Camargue'),(5.0,46.0,18,'Dombes'),(2.3,51.0,14,'Flemish marshes'),
- (4.6,52.2,40,'Holland'),(3.8,51.5,25,'Zeeland'),(6.2,53.25,30,'Friesland & Groningen'),(-8.0,53.25,14,'Shannon Callows')]
+ (4.6,52.2,40,'Holland'),(3.8,51.5,25,'Zeeland'),(6.2,53.25,30,'Friesland & Groningen'),(-8.0,53.25,14,'Shannon Callows'),
+ (12.3,44.95,22,'Po delta'),(12.95,41.4,14,'Pontine Marshes'),(21.1,47.6,24,'Hortobágy'),(16.8,47.75,12,'Neusiedl Lake'),(29.2,45.1,32,'Danube delta'),(27.9,45.0,18,'Balta Brăilei'),
+ (22.7,40.6,12,'Axios delta'),(19.1,54.2,14,'Vistula delta'),(26.2,40.8,10,'Evros delta'),(19.5,40.7,14,'Myzeqe'),(22.6,53.4,22,'Biebrza')]
 SWAMP=[(1.9,47.55,35,'Sologne'),(1.2,46.7,15,'Brenne'),(-0.8,44.25,55,'Landes de Gascogne'),(-7.1,53.3,32,'Bog of Allen'),(7.1,52.8,25,'Bourtanger Moor'),
- (8.9,53.3,15,'Teufelsmoor'),(5.8,51.35,15,'De Peel'),(-3.9,58.35,30,'Flow Country')]
+ (8.9,53.3,15,'Teufelsmoor'),(5.8,51.35,15,'De Peel'),(-3.9,58.35,30,'Flow Country'),
+ (27.5,52.0,95,'Pripet Marshes'),(25.6,51.9,45,'Pripet Marshes'),(14.0,51.9,14,'Spreewald'),(18.8,45.6,14,'Kopački Rit'),(24.6,57.6,16,'Livonian bogs'),(23.3,55.2,12,'Samogitian bogs')]
 def near(s,L):
     for lo,la,r,n in L:
         if math.hypot((s['lon']-lo)*math.cos(math.radians(la))*KM,(s['lat']-la)*KM) <= r: return n

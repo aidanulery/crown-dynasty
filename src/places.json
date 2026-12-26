@@ -888,5 +888,795 @@
 "dev": 2,
 "port": true,
 "capital": false
+},
+{
+"id": "stettinge",
+"name": "Stettinge",
+"lon": 14.55,
+"lat": 53.43,
+"realm": "pommerane",
+"dev": 3,
+"port": true,
+"capital": true
+},
+{
+"id": "rostovik",
+"name": "Rostovik",
+"lon": 12.12,
+"lat": 54.09,
+"realm": "pommerane",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "berlinde",
+"name": "Berlinde",
+"lon": 13.4,
+"lat": 52.52,
+"realm": "brandmark",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "magdeholm",
+"name": "Magdeholm",
+"lon": 11.63,
+"lat": 52.13,
+"realm": "brandmark",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "lubeca",
+"name": "Lubeca",
+"lon": 10.69,
+"lat": 53.87,
+"realm": "lubemark",
+"dev": 3,
+"port": true,
+"capital": true
+},
+{
+"id": "hamborg",
+"name": "Hamborg",
+"lon": 9.99,
+"lat": 53.55,
+"realm": "lubemark",
+"dev": 3,
+"port": true,
+"capital": false
+},
+{
+"id": "kalmara",
+"name": "Kalmara",
+"lon": 16.36,
+"lat": 56.66,
+"realm": "gothemark",
+"dev": 3,
+"port": true,
+"capital": true
+},
+{
+"id": "lundholm",
+"name": "Lundholm",
+"lon": 13.19,
+"lat": 55.7,
+"realm": "gothemark",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "danzica",
+"name": "Danzica",
+"lon": 18.65,
+"lat": 54.35,
+"realm": "borussmark",
+"dev": 3,
+"port": true,
+"capital": true
+},
+{
+"id": "konigswald",
+"name": "Konigswald",
+"lon": 20.5,
+"lat": 54.71,
+"realm": "borussmark",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "rigaholm",
+"name": "Rigaholm",
+"lon": 24.1,
+"lat": 56.95,
+"realm": "livmark",
+"dev": 3,
+"port": true,
+"capital": true
+},
+{
+"id": "vilnova",
+"name": "Vilnova",
+"lon": 25.28,
+"lat": 54.69,
+"realm": "litvane",
+"dev": 4,
+"port": false,
+"capital": true
+},
+{
+"id": "kaunmark",
+"name": "Kaunmark",
+"lon": 23.9,
+"lat": 54.9,
+"realm": "litvane",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "minska",
+"name": "Minska",
+"lon": 27.56,
+"lat": 53.9,
+"realm": "litvane",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "kracova",
+"name": "Kracova",
+"lon": 19.94,
+"lat": 50.06,
+"realm": "polonie",
+"dev": 4,
+"port": false,
+"capital": true
+},
+{
+"id": "varsova",
+"name": "Varsova",
+"lon": 21.01,
+"lat": 52.23,
+"realm": "polonie",
+"dev": 3,
+"port": false,
+"capital": false
+},
+{
+"id": "posnania",
+"name": "Posnania",
+"lon": 16.93,
+"lat": 52.41,
+"realm": "polonie",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "vratisla",
+"name": "Vratisla",
+"lon": 17.03,
+"lat": 51.11,
+"realm": "silesmark",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "pragova",
+"name": "Pragova",
+"lon": 14.42,
+"lat": 50.08,
+"realm": "bohemark",
+"dev": 5,
+"port": false,
+"capital": true
+},
+{
+"id": "pilsna",
+"name": "Pilsna",
+"lon": 13.38,
+"lat": 49.75,
+"realm": "bohemark",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "brunova",
+"name": "Brunova",
+"lon": 16.61,
+"lat": 49.2,
+"realm": "moravane",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "olomuk",
+"name": "Olomuk",
+"lon": 17.25,
+"lat": 49.59,
+"realm": "moravane",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "lipsia",
+"name": "Lipsia",
+"lon": 12.37,
+"lat": 51.34,
+"realm": "misnia",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "dresda",
+"name": "Dresda",
+"lon": 13.74,
+"lat": 51.05,
+"realm": "misnia",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "norimbel",
+"name": "Norimbel",
+"lon": 11.08,
+"lat": 49.45,
+"realm": "frankenmark",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "vurzel",
+"name": "Vurzel",
+"lon": 9.93,
+"lat": 49.79,
+"realm": "frankenmark",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "monacum",
+"name": "Monacum",
+"lon": 11.58,
+"lat": 48.14,
+"realm": "bavarne",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "ratisbel",
+"name": "Ratisbel",
+"lon": 12.1,
+"lat": 49.02,
+"realm": "bavarne",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "vindobel",
+"name": "Vindobel",
+"lon": 16.37,
+"lat": 48.21,
+"realm": "ostermark",
+"dev": 5,
+"port": false,
+"capital": true
+},
+{
+"id": "graetz",
+"name": "Graetz",
+"lon": 15.44,
+"lat": 47.07,
+"realm": "ostermark",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "salzbron",
+"name": "Salzbron",
+"lon": 13.05,
+"lat": 47.8,
+"realm": "ostermark",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "mediolan",
+"name": "Mediolan",
+"lon": 9.19,
+"lat": 45.46,
+"realm": "lombarda",
+"dev": 5,
+"port": false,
+"capital": true
+},
+{
+"id": "bresca",
+"name": "Bresca",
+"lon": 10.22,
+"lat": 45.54,
+"realm": "lombarda",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "zenova",
+"name": "Zenova",
+"lon": 8.93,
+"lat": 44.41,
+"realm": "ligurne",
+"dev": 4,
+"port": true,
+"capital": true
+},
+{
+"id": "venessa",
+"name": "Venessa",
+"lon": 12.34,
+"lat": 45.44,
+"realm": "serenissa",
+"dev": 5,
+"port": true,
+"capital": true
+},
+{
+"id": "veronne",
+"name": "Veronne",
+"lon": 10.99,
+"lat": 45.44,
+"realm": "serenissa",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "florenza",
+"name": "Florenza",
+"lon": 11.26,
+"lat": 43.77,
+"realm": "toscara",
+"dev": 4,
+"port": false,
+"capital": true
+},
+{
+"id": "pisana",
+"name": "Pisana",
+"lon": 10.4,
+"lat": 43.72,
+"realm": "toscara",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "romula",
+"name": "Romula",
+"lon": 12.5,
+"lat": 41.9,
+"realm": "romagne",
+"dev": 5,
+"port": false,
+"capital": true
+},
+{
+"id": "anconna",
+"name": "Anconna",
+"lon": 13.51,
+"lat": 43.61,
+"realm": "romagne",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "parthena",
+"name": "Parthena",
+"lon": 14.25,
+"lat": 40.85,
+"realm": "neapolita",
+"dev": 5,
+"port": true,
+"capital": true
+},
+{
+"id": "barium",
+"name": "Barium",
+"lon": 16.87,
+"lat": 41.12,
+"realm": "neapolita",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "regia",
+"name": "Regia",
+"lon": 15.65,
+"lat": 38.11,
+"realm": "neapolita",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "zagrava",
+"name": "Zagrava",
+"lon": 15.98,
+"lat": 45.81,
+"realm": "croatane",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "spalata",
+"name": "Spalata",
+"lon": 16.44,
+"lat": 43.51,
+"realm": "croatane",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "vrhbosna",
+"name": "Vrhbosna",
+"lon": 18.41,
+"lat": 43.86,
+"realm": "bosnane",
+"dev": 2,
+"port": false,
+"capital": true
+},
+{
+"id": "ragosa",
+"name": "Ragosa",
+"lon": 18.09,
+"lat": 42.65,
+"realm": "bosnane",
+"dev": 3,
+"port": true,
+"capital": false
+},
+{
+"id": "budavar",
+"name": "Budavar",
+"lon": 19.05,
+"lat": 47.5,
+"realm": "magyara",
+"dev": 4,
+"port": false,
+"capital": true
+},
+{
+"id": "szegeda",
+"name": "Szegeda",
+"lon": 20.15,
+"lat": 46.25,
+"realm": "magyara",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "pechova",
+"name": "Pechova",
+"lon": 18.23,
+"lat": 46.07,
+"realm": "magyara",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "cassova",
+"name": "Cassova",
+"lon": 21.26,
+"lat": 48.72,
+"realm": "tatramark",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "nitrava",
+"name": "Nitrava",
+"lon": 18.09,
+"lat": 48.31,
+"realm": "tatramark",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "hermanstad",
+"name": "Hermanstad",
+"lon": 24.15,
+"lat": 45.8,
+"realm": "transylvane",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "kronstad",
+"name": "Kronstad",
+"lon": 25.59,
+"lat": 45.65,
+"realm": "transylvane",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "kolosvar",
+"name": "Kolosvar",
+"lon": 23.6,
+"lat": 46.77,
+"realm": "transylvane",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "suceva",
+"name": "Suceva",
+"lon": 26.25,
+"lat": 47.65,
+"realm": "moldava",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "iassa",
+"name": "Iassa",
+"lon": 27.59,
+"lat": 47.16,
+"realm": "moldava",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "targova",
+"name": "Targova",
+"lon": 25.46,
+"lat": 44.93,
+"realm": "valachia",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "bucura",
+"name": "Bucura",
+"lon": 26.1,
+"lat": 44.43,
+"realm": "valachia",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "tomisca",
+"name": "Tomisca",
+"lon": 28.63,
+"lat": 44.18,
+"realm": "valachia",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "leova",
+"name": "Leova",
+"lon": 24.03,
+"lat": 49.84,
+"realm": "ruthenmark",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "halitsa",
+"name": "Halitsa",
+"lon": 24.73,
+"lat": 49.12,
+"realm": "ruthenmark",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "kamenova",
+"name": "Kamenova",
+"lon": 26.58,
+"lat": 48.68,
+"realm": "podolane",
+"dev": 2,
+"port": false,
+"capital": true
+},
+{
+"id": "kyova",
+"name": "Kyova",
+"lon": 30.52,
+"lat": 50.45,
+"realm": "kyovia",
+"dev": 4,
+"port": false,
+"capital": true
+},
+{
+"id": "belgrada",
+"name": "Belgrada",
+"lon": 20.46,
+"lat": 44.8,
+"realm": "serbane",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "nissava",
+"name": "Nissava",
+"lon": 21.9,
+"lat": 43.32,
+"realm": "serbane",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "tarnova",
+"name": "Tarnova",
+"lon": 25.63,
+"lat": 43.08,
+"realm": "bulgarne",
+"dev": 3,
+"port": false,
+"capital": true
+},
+{
+"id": "sredetz",
+"name": "Sredetz",
+"lon": 23.32,
+"lat": 42.7,
+"realm": "bulgarne",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "varnia",
+"name": "Varnia",
+"lon": 27.91,
+"lat": 43.21,
+"realm": "bulgarne",
+"dev": 2,
+"port": true,
+"capital": false
+},
+{
+"id": "durachi",
+"name": "Durachi",
+"lon": 19.45,
+"lat": 41.32,
+"realm": "epirane",
+"dev": 3,
+"port": true,
+"capital": true
+},
+{
+"id": "janina",
+"name": "Janina",
+"lon": 20.85,
+"lat": 39.66,
+"realm": "epirane",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "salonica",
+"name": "Salonica",
+"lon": 22.94,
+"lat": 40.64,
+"realm": "makedona",
+"dev": 4,
+"port": true,
+"capital": true
+},
+{
+"id": "larissa",
+"name": "Larissa",
+"lon": 22.42,
+"lat": 39.64,
+"realm": "makedona",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "athenai",
+"name": "Athenai",
+"lon": 23.73,
+"lat": 37.98,
+"realm": "attikene",
+"dev": 4,
+"port": true,
+"capital": true
+},
+{
+"id": "mistria",
+"name": "Mistria",
+"lon": 22.37,
+"lat": 37.07,
+"realm": "attikene",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "candia",
+"name": "Candia",
+"lon": 25.13,
+"lat": 35.33,
+"realm": "kandia",
+"dev": 3,
+"port": true,
+"capital": true
+},
+{
+"id": "konstantina",
+"name": "Konstantina",
+"lon": 28.95,
+"lat": 41.02,
+"realm": "byzantia",
+"dev": 5,
+"port": true,
+"capital": true
+},
+{
+"id": "hadriana",
+"name": "Hadriana",
+"lon": 26.56,
+"lat": 41.68,
+"realm": "byzantia",
+"dev": 2,
+"port": false,
+"capital": false
+},
+{
+"id": "siracosa",
+"name": "Siracosa",
+"lon": 15.28,
+"lat": 37.07,
+"realm": "trinacria",
+"dev": 3,
+"port": true,
+"capital": false
 }
 ]

@@ -128,8 +128,8 @@ function opParts(a,b){
   if(S.spouseId===a.id) add((S.spouseAff-40)*0.9, "how the marriage goes"); else if(a.spouses.includes(b.id)) add(-10,"estranged");
   const o=officeOf(a), D=dukeOf(a); if(o) add(12,`${OFFICES[o].name.toLowerCase()} by your gift`); if(D) add(12,`holds ${D.name} from you`); if(knightOf(a)) add(10,"sworn knight");
   if(D){ const T=S.tax||"fair"; add(T==="oppressive"?-18:T==="heavy"?-8:T==="generous"?8:0, `${TAX[T].name.toLowerCase()} taxes`); }
-  const R0=realmOfRuler(a); if(R0){ add((R0.rel||0)*0.6,"relations between our realms"); if(atWar(S.player,R0.id)) add(-30,"we are at war"); if(R0.vassal) add(-15,"made to kneel"); }
-  else { add(-(S.tyr||0)*0.5, "fears a tyrant"); add((S.renown||0)*0.15,"your renown"); if(has(a,"pious")) add(4*palaceLvl("chapel"),"your fine chapel"); }
+  const R0=realmOfRuler(a); if(R0){ add((R0.rel||0)*0.6,"relations between our realms"); if(atWar(S.player,R0.id)) add(-30,"we are at war"); if(R0.vassal===S.player) add(S.empire?-20:-15,S.empire?"made to kneel to an emperor":"made to kneel"); }
+  else { if(S.empire&&(D||knightOf(a))&&has(a,"proud")) add(-8,"an emperor over them"); add(-(S.tyr||0)*0.5, "fears a tyrant"); add((S.renown||0)*0.15,"your renown"); if(has(a,"pious")) add(4*palaceLvl("chapel"),"your fine chapel"); }
   if(!R0 && a.amb==="office" && !o && a.ambK) add(-8,"wants an office of state"); if(!R0 && a.amb==="land" && !D && a.ambK) add(-8,"wants a duchy");
   if(!R0 && a.amb==="crown") add(-14,"covets what is yours"); if(!R0 && has(a,"proud") && !o && !D && !knightOf(a) && !nearBlood(a,b) && a.id!==S.spouseId && power(a)<6) add(-6,"thinks too little is made of them");
   if(S.disinherited?.[a.id]) add(-40,"you disinherited "+(a.gender==="f"?"her":"him"));
@@ -148,14 +148,14 @@ function foreignRuler(rid){
  if(!p) p=newPerson({name:ru.name, gender:ru.gender||"m", born:S.year-ru.age, house:ru.house, origin:rid, realm:rid, inlaw:true, foreign:true, ruled:[S.year-RI(1,Math.max(2,ru.age-20)),null], ruledRealm:rid});
  p.foreign=true; ru.pid=p.id; ru.age=age(p); flesh(p);
  { const ET={"the Bold":"brave","the Pious":"pious","the Wise":"clever","the Learned":"clever","the Stern":"cold","the Generous":"generous","the Lion":"brave","the Good":"kind","the Cruel":"cruel","the Quiet":"shy","Ironhand":"wrathful","the Unready":"craven"}[ru.epithet]; if(ET) gainTrait(p,ET); }
- if(!p.spouses.length && age(p)>=20 && Math.random()<0.85){ const g=p.gender==="m"?"f":"m", q=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:p.born+RI(-4,6), house:pick(HOUSES), origin:rid, realm:rid, inlaw:true, foreign:true}); p.spouses.push(q.id); q.spouses.push(p.id);
+ if(!p.spouses.length && age(p)>=20 && Math.random()<0.85){ const g=p.gender==="m"?"f":"m", q=newPerson({name:nameIn(rid,g), gender:g, born:p.born+RI(-4,6), house:houseIn(rid), origin:rid, realm:rid, inlaw:true, foreign:true}); p.spouses.push(q.id); q.spouses.push(p.id);
   const mo=p.gender==="f"?p:q, fa=p.gender==="f"?q:p; let y=mo.born+RI(18,24); for(let n=RI(0,4);n>0&&y<S.year&&y<mo.born+42;n--){ foreignChild(rid,fa,mo,y); y+=RI(1,5); } }
  return p; }
-function foreignChild(rid,fa,mo,y){ const g=Math.random()<0.5?"m":"f", k=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:y, house:S.realms[rid].ruler.house, origin:rid, realm:rid, inlaw:true, foreign:true, father:fa.id, mother:mo.id}); fa.children.push(k.id); mo.children.push(k.id); return k; }
+function foreignChild(rid,fa,mo,y){ const g=Math.random()<0.5?"m":"f", k=newPerson({name:nameIn(rid,g), gender:g, born:y, house:S.realms[rid].ruler.house, origin:rid, realm:rid, inlaw:true, foreign:true, father:fa.id, mother:mo.id}); fa.children.push(k.id); mo.children.push(k.id); return k; }
 function foreignHeir(rid){ const p=foreignRuler(rid); return p?.children.map(person).filter(c=>living(c) && c.house===p.house && !c.spouses.some(x=>person(x)?.house===S.dynasty)).sort((a,b)=>(a.gender==="m"?0:1)-(b.gender==="m"?0:1)||a.born-b.born)[0] || null; }
 /* the crown of a foreign kingdom passes to a real heir, who inherits half of every grudge */
 function crownForeign(rid, dead){ const r=S.realms[rid], h=foreignHeir(rid), old=person(dead.pid); let p=h;
- if(!h){ r.ruler=randomRuler(Math.random()<0.5?dead.house:null); r.ruler.age=RI(18,45); p=foreignRuler(rid); }
+ if(!h){ r.ruler=randomRuler(Math.random()<0.5?dead.house:null,rid); r.ruler.age=RI(18,45); p=foreignRuler(rid); }
  else { h.ruled=[S.year,null]; h.ruledRealm=rid; r.ruler={name:h.name, gender:h.gender, epithet:"", house:h.house, age:age(h), pid:h.id}; flesh(h); }
  for(const m of old?.op?.[S.rulerId]||[]){ const v=modVal(m)*0.5; if(Math.abs(v)>=4) addOp(p, S.rulerId, v, h?`inherited: ${m.t}`:`the old court's memory: ${m.t}`, 40); }
  return p; }
@@ -182,14 +182,14 @@ function atCourt(){ const L=new Set(); const add=p=>{ if(living(p) && p.id!==S.r
 const adultsAtCourt = () => atCourt().filter(p=>age(p)>=16 && !jailed(p));
 const foreignPeople = () => Object.values(S.realms).filter(r=>r.alive&&r.id!==S.player&&known(r.id)).flatMap(r=>[foreignRuler(r.id),foreignHeir(r.id)]).filter(Boolean);
 function rolesOf(p){ const L=[], r=ruler(); if(p===r) return [`${rulerTitle()} of ${pr().name}`]; const R0=realmOfRuler(p);
- if(R0) L.push(`${p.gender==="f"?"Queen":"King"} of ${R0.name}`); else if(p.foreign && p.realm && S.realms[p.realm]?.alive && !p.spouses.some(x=>person(x)?.house===S.dynasty)) L.push(foreignHeir(p.realm)===p?`heir to ${S.realms[p.realm].name}`:`of the house of ${S.realms[p.realm].name}`);
+ if(R0) L.push(`${kingWord(p.gender,R0.id)} of ${R0.name}`); else if(p.foreign && p.realm && S.realms[p.realm]?.alive && !p.spouses.some(x=>person(x)?.house===S.dynasty)) L.push(foreignHeir(p.realm)===p?`heir to ${S.realms[p.realm].name}`:`of the house of ${S.realms[p.realm].name}`);
  if(p.id===S.spouseId) L.push(p.gender==="f"?"queen consort":"consort"); else { const k=relLabel(p); if(k && k!=="kin") L.push(k); }
  if(p.bastard) L.push(p.legit?"legitimised":"bastard"); const o=officeOf(p); if(o) L.push(OFFICES[o].name.toLowerCase()); const d=dukeOf(p); if(d) L.push(`${dukeTitle(p).toLowerCase()} of ${d.name}`); if(knightOf(p)) L.push("knight");
  if(p.jail) L.push("prisoner"); if(p.hostage) L.push("hostage"); if(p.captive) L.push(p.captive.hostage?`hostage in ${S.realms[p.captive.by]?.name}`:`prisoner of ${S.realms[p.captive.by]?.name}`); if(p.exiled) L.push("exile"); if(!L.length) L.push(p.noble||p.origin==="noble"?"courtier":"noble"); return L; }
 const figRole = p => p.id===S.rulerId||realmOfRuler(p)?"monarch":p.id===S.spouseId?"consort":officeOf(p)||(heir()===p?"heir":dukeOf(p)?"duke":knightOf(p)||p.knight?"knight":"court");
 const fullName = p => { const R0=realmOfRuler(p); return R0?rulerOf(R0.id):`${p.name}${p.knight?"":` ${p.house===S.dynasty?"of House ":""}${p.house}`}`; };
 function whisper(t){ (S.whispers ||= []).unshift({at:turn(),t}); if(S.whispers.length>40) S.whispers.length=40; }
-const attMax = () => (S.rulerId && age(ruler())<16 ? 4 : 5) + (palaceLvl("throne")>=2?1:0);
+const attMax = () => (S.rulerId && age(ruler())<16 ? 4 : 5) + (palaceLvl("throne")>=2?1:0) + (S.empire?EMPIRE.audiences:0);
 const power = p => { let v=0; const d=dukeOf(p), k=knightOf(p); if(d) v+=10+d.tiles.length*1.1; if(k) v+=k.pop*1.6; if(officeOf(p)) v+=8; if(p.id===S.spouseId) v+=8; if(successionLine().slice(0,3).includes(p)) v+=9; else if(p.house===S.dynasty) v+=4; return Math.round(v+2); };
 
 /* ---------- speech: a line to fit the temper ---------- */

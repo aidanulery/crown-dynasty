@@ -1,4 +1,4 @@
-# What every tab and button is for (v0.5.8)
+# What every tab and button is for (v0.5.9)
 
 The audit this work started from is in `AUDIT-v0.5.3.md`, with each item ticked off. This is where things stand now.
 `node tests/audit-ui.mjs` prints the full list of buttons as the game draws them; `tests/finish.mjs` fails if a tab is
@@ -21,7 +21,7 @@ blank or a greyed-out button does not say why.
 | Cities | All your towns in one list | Develop · fortify · quarantine · move the capital · open the city map |
 | Social web | Who is tied to whom, and how they feel | Click anyone for their ties · go to their page · hover a line for both opinions |
 | International relations | Every crown and what it thinks of us | Diplomat · treaties and marriages · trade · war · peace talks |
-| Royal court | The four offices and the dukes | Appoint, replace, dismiss · spies into a city · the assassin (10,000 gold) |
+| Royal court | The four offices and the dukes, and the road to empire | Appoint, replace, dismiss · proclaim an empire · imperial diet · lay the crown aside · spies into a city · the assassin (10,000 gold) |
 | Inventions | Learning and what it brings | Shows progress, cost, and who has already found it |
 | The palace | Your home, and everyone in it | Twelve rooms, below |
 | Characters | Everyone who matters | Search and filter · a page for each person with 37 dealings · factions, plots, whispers |
