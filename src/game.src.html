@@ -461,7 +461,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.21";
+const VERSION = "pre-alpha v0.5.22";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1698,7 +1698,8 @@ function unite(rid, claimant, dead, summary){
    duchess (+1 gold a season for every tile of the district). Land taken by conquest stays foreign — hatched
    on the map, half taxes, no resources, no building — until it is integrated into a district.
    ===================================================================== */
-const DUKE_GOLD = 1, DISTRICT_MAX = 24, INTEGRATE_COST = 20, NOBLE_COST = 60;
+const DUKE_GOLD = 1, DISTRICT_LANDS = 24, INTEGRATE_COST = 20, NOBLE_COST = 60;
+const districtMax = () => S.empire ? EMPIRE.district : DISTRICT_LANDS;   // an empire governs in larger pieces; what was drawn larger stays so if the empire ends
 let DMAP = new Map(), DKEY = "";
 const districtOf = i => DMAP.get(i) || null;
 const dukeTitle = p => viceOf(dukeOf(p)) ? viceTitle(p) : p?.gender==="f" ? "Duchess" : "Duke";
@@ -1728,7 +1729,7 @@ function actDistrictTile(i){
  let D = DEDIT==="new" ? null : S.districts.find(x=>x.id===DEDIT); if(DEDIT!=="new" && !D){ DEDIT=null; render(); return; }
  if(D && D.tiles.includes(i)) return toast(`This land already belongs to ${D.name}.`);
  if(D && D.tiles.length && !NEI[i].some(j=>D.tiles.includes(j))) return toast(`Only land bordering ${D.name} can join it.`);
- if(D && D.tiles.length>=DISTRICT_MAX) return toast(`${D.name} is as large as a district may be (${DISTRICT_MAX} lands).`);
+ if(D && D.tiles.length>=districtMax()) return toast(`${D.name} is as large as a district may be (${districtMax()} lands).`);
  const conq=!!S.unint?.[i]; if(conq && S.gold<INTEGRATE_COST) return toast(`Integrating conquered land costs ${INTEGRATE_COST} gold.`);
  const from=districtOf(i); if(from && from.tiles.length===1 && !conq && DEDIT!=="new") { /* moving a district's last land dissolves it */ }
  if(!D){ D={id:"d"+(S.nextId++), name:districtName(i), seat:TOWNAT.has(i)?S.places[TOWNAT.get(i)].id:null, tiles:[], duke:null}; S.districts.push(D); DEDIT=D.id; log(`The district of ${D.name} is founded.`); }
@@ -2939,7 +2940,7 @@ function renderPanel(){
 function renderCard(){
  const c=$("card"); { const q=String(selected||""), i=q.startsWith("tile:")?+q.slice(5):S.places.find(x=>x.id===selected)?.tile; RULED=i!=null&&!DEDIT&&!armyById(ARMY)?ruledBy(i):null; }
  if(DEDIT){ const D = DEDIT==="new" ? null : S.districts.find(x=>x.id===DEDIT);
-  let h = `<h3>${D?`Redrawing ${D.name}`:"Founding a new district"}</h3><p class="note">${D?`Click a land of ours bordering ${D.name} (dashed) to bring it in, from another district or from conquered land (${INTEGRATE_COST} gold). Up to ${DISTRICT_MAX} lands; it now has ${D.tiles.length}.`:"Click any land of ours to be the first land of the new district."}</p>`;
+  let h = `<h3>${D?`Redrawing ${D.name}`:"Founding a new district"}</h3><p class="note">${D?`Click a land of ours bordering ${D.name} (dashed) to bring it in, from another district or from conquered land (${INTEGRATE_COST} gold). Up to ${districtMax()} lands; it now has ${D.tiles.length}.`:"Click any land of ours to be the first land of the new district."}</p>`;
   h += btn("Done", "Back to the Districts page", ()=>{ DEDIT=null; page="districts"; render(); });
   c.innerHTML=h; c.style.display="block"; return; }
  if(ROUTE){ const i=ROUTE.from, left=crewLeft();

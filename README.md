@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.21**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.22**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -193,3 +193,7 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - It works when a reign has ended: the last scroll offers it.
   - If the browser runs out of room, the reign is saved first and the copy for undoing is let go.
   - Reigns from v0.5.3 on still load; undoing becomes possible once a season has been ended in this version.
+- v0.5.22 — larger districts in an empire:
+  - **An empire's districts may hold 30 lands** instead of 24. The Districts page shows how full each one is, and the Royal Court page lists it among the gains of an empire.
+  - If the empire ends, a district that was drawn larger keeps its lands but cannot take in more.
+  - Reigns from v0.5.3 on still load.
