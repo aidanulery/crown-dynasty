@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.16**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.17**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -167,3 +167,8 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
 - v0.5.16 — richer city lands:
   - **Works beside one of your cities now yield 10 more a season than their usual**, instead of half as much again: a level IV farm, fishery or gold mine gives 15 (was 8), a level IV lumber mill or other resource building 13 (was 5). At level I, resource buildings give 22 (was 18); farms, fisheries and mines keep their 38, which was already more than 10 extra. It counts for every ruler and for what is already built. Land left wild and villages are unchanged.
   - Reigns from v0.5.3 on still load.
+- v0.5.17 — where every good comes from:
+  - Each good on the Treasury page has **"Where it comes from"**: every mill, quarry and works with its level and yield, wild land, guildhalls and trades, adding up to the figure in the top bar. Click a building to go to it on the map.
+  - **What is made but never arrives is shown in red**, with the reason: land cut off from the capital's trade routes, or conquered land in no district. The Treasury tab carries a mark when goods are being lost, and the building's own card says so. (Before, a cut-off mill still claimed its full yield.)
+  - Fixed: an envoy demanding tribute could come from our own vassal or ally, and turning them away could start a war with them.
+  - What each building makes is unchanged. Reigns from v0.5.3 on still load.
