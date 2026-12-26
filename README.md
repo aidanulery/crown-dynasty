@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.12**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.13**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -150,4 +150,7 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - Other crowns trade among themselves the same way, and sometimes bring us an offer.
   - The older trade agreements (gold every season and one purchase a season) are still there, now called open markets.
   - Income in the top bar and the Treasury counts standing trades.
+  - Reigns from v0.5.3 on still load.
+- v0.5.13 — never empty-handed:
+  - **Every realm makes at least 3 timber, stone, iron, salt, peat and food each season**, whatever its land, wars or broken trade routes. It is a floor, not a bonus: a realm that makes more than 3 of something is unchanged. What people eat, winter fires and standing trades are still taken out of the store afterwards. It counts for every ruler.
   - Reigns from v0.5.3 on still load.

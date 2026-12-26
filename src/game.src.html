@@ -453,7 +453,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.5.12";
+const VERSION = "pre-alpha v0.5.13";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -842,6 +842,7 @@ function whyNot(i,t,rid=S.player){   // reason a development can't be added here
  if(!supportSet(rid).has(i)) return `Must be within ${SUPPORT_RANGE} tiles of one of our villages or cities`;
  return "";
 }
+const MIN_YIELD = 3;   // of each good, and of food, every season, for every realm
 function economy(rid, withNets=true){
  const towns = owned(rid);
  const E = {tiles:0, wild:0, people:0, townPeople:0, villagePeople:0, goldMines:0, food:0, mines:0, farms:0, fish:0, villages:0};
@@ -866,7 +867,10 @@ function economy(rid, withNets=true){
  E.eat = Math.ceil(E.people/PEOPLE_PER_FOOD); E.netFood = E.food - E.eat;
  E.res = RES_PER_WILD_TILE*E.wild; E.goods={timber:0,stone:0,iron:0,salt:0,peat:0}; E.grain=0;
  if(withNets){ const T=tradeNets(rid); E.nets=T.nets; E.cut=T.nets.filter(n=>!n.royal);
-  if(T.royal){ E.royalFood=T.royal.food+E.reliefFood; E.royalEat=T.royal.eat; E.netFood=E.royalFood-E.royalEat; E.res=T.royal.res; E.goods={...T.royal.goods}; for(const k in CB.goods) E.goods[k]=(E.goods[k]||0)+CB.goods[k]; E.grain=T.royal.grain; E.cutRes=E.cut.reduce((a,n)=>a+n.res,0); } }
+  if(T.royal){ E.royalFood=T.royal.food+E.reliefFood; E.royalEat=T.royal.eat; E.netFood=E.royalFood-E.royalEat; E.res=T.royal.res; E.goods={...T.royal.goods}; for(const k in CB.goods) E.goods[k]=(E.goods[k]||0)+CB.goods[k]; E.grain=T.royal.grain; E.cutRes=E.cut.reduce((a,n)=>a+n.res,0); }
+  // whatever happens, a realm scrapes together at least this much of everything
+  for(const k of GOOD_KEYS) E.goods[k]=Math.max(MIN_YIELD, E.goods[k]||0);
+  if(E.royalFood==null){ E.royalFood=E.food; E.royalEat=E.eat; } if(E.royalFood<MIN_YIELD){ E.royalFood=MIN_YIELD; E.netFood=MIN_YIELD-E.royalEat; } }
  return E;
 }
 /* =====================================================================
@@ -2782,7 +2786,7 @@ function render(){
   {k:"People", i:"people", v:E.people.toLocaleString(), d:S.popDelta?(S.popDelta>0?"+":"")+S.popDelta.toLocaleString():"", bad:(S.popDelta||0)<0, t:`${E.townPeople.toLocaleString()} in towns (room for ${E.capacity.toLocaleString()}; they regrow 3% a season while fed), ${E.villagePeople} in ${E.villages} village${E.villages===1?"":"s"}${S.dead?` · ${S.dead.toLocaleString()} lost to war, famine and plague this reign`:""}`},
   {k:"Towns", i:"town", v:owned(S.player).length},
   {k:"Lands", i:"land", v:E.tiles, t:`${E.wild} left wild: each yields the good of its land (plains grain, forest timber, mountain stone, coast salt, marsh peat, swamp iron)`},
-  ...GOOD_KEYS.map(k=>({k:GOODS[k].name, i:GOODIC[k], v:Math.round(goodsOf(S)[k]), d:sg((E.goods?.[k]||0)+dealNet(k)), g:1, t:`${GOODS[k].name}: +${E.goods?.[k]||0} a season from wild ${GOODS[k].land} lands and resource buildings that trade with the capital's network${k==="peat"?" · burned for warmth in winter (1 per 500 people), timber if it runs out":""}`}))];
+  ...GOOD_KEYS.map(k=>({k:GOODS[k].name, i:GOODIC[k], v:Math.round(goodsOf(S)[k]), d:sg((E.goods?.[k]||0)+dealNet(k)), g:1, t:`${GOODS[k].name}: +${E.goods?.[k]||0} a season (never less than ${MIN_YIELD}) from wild ${GOODS[k].land} lands and resource buildings that trade with the capital's network${k==="peat"?" · burned for warmth in winter (1 per 500 people), timber if it runs out":""}`}))];
  $("stats").innerHTML = st.map(x=>`<div class="stat${x.bad?" bad":""}${x.g?" good":""}" ${x.t?`title="${x.t}"`:""}><span>${x.i?ic(x.i,15):""}${x.k}</span><b>${x.v}</b>${x.d?`<small>${x.d}</small>`:""}</div>`).join("");
  updateSight();
  $("ap").innerHTML = Array.from({length:apMax()},(_,i)=>`<i class="${i<S.ap?"":"used"}"></i>`).join("");
