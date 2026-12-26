@@ -6,15 +6,15 @@
 const EMPIRE = {lands:80, towns:5, renown:15, loyalty:12, gold:400, others:5, keepLands:55, keepTowns:3, deeds:2, audiences:1, marches:1, dietGold:120, district:30};
 const isEmpire = rid => rid===S.player ? !!S.empire : !!S.realms[rid]?.empire;
 /* lands and towns under the crown: a vassal's count for a third */
-function realmSize(rid){ let l=tileCount(rid), t=owned(rid).length; for(const v of vassalsOf(rid)){ l+=tileCount(v)/3; t+=owned(v).length/3; } return {lands:Math.floor(l), towns:Math.floor(t*10)/10}; }
+function realmSize(rid){ let l=tileCount(rid), t=owned(rid).length; for(const v of vassalsOf(rid)){ const f=isPuppet(v)?0.5:1/3; l+=tileCount(v)*f; t+=owned(v).length*f; } return {lands:Math.floor(l), towns:Math.floor(t*10)/10}; }
 /* the people an empire stands on */
-function greatLords(){ const L=new Set(); for(const d of S.districts||[]) if(d.duke) L.add(person(d.duke)); for(const k of S.knights) if(k) L.add(person(k.pid)); for(const o in OFFICES) L.add(officer(o)); for(const v of vassalsOf(S.player)) L.add(foreignRuler(v)); return [...L].filter(p=>living(p)&&!p.jail&&!p.captive&&p.id!==S.rulerId); }
+function greatLords(){ const L=new Set(); for(const d of S.districts||[]) if(d.duke) L.add(person(d.duke)); for(const k of S.knights) if(k) L.add(person(k.pid)); for(const o in OFFICES) L.add(officer(o)); for(const v of vassalsOf(S.player)) if(!isPuppet(v)) L.add(foreignRuler(v)); return [...L].filter(p=>living(p)&&!p.jail&&!p.captive&&p.id!==S.rulerId); }
 const lordsLoyalty = () => { const L=greatLords(); return L.length?Math.round(L.reduce((s,p)=>s+opinion(p),0)/L.length):0; };
 /* how loyal they must be: 12 to be crowned, and one more for every eight lands beyond eighty */
 const loyaltyNeed = () => clamp(EMPIRE.loyalty+Math.max(0,Math.round((realmSize(S.player).lands-EMPIRE.lands)/8)), EMPIRE.loyalty, 40);
 function empireChecks(){ const z=realmSize(S.player), L=greatLords(), ly=lordsLoyalty(), nd=loyaltyNeed(); return [
- {k:"lands", n:"Lands under the crown", v:z.lands, need:EMPIRE.lands, t:"your own, and a third of every vassal's"},
- {k:"towns", n:"Towns and cities", v:z.towns, need:EMPIRE.towns, t:"your own, and a third of every vassal's"},
+ {k:"lands", n:"Lands under the crown", v:z.lands, need:EMPIRE.lands, t:"your own, a third of every vassal's and half of every puppet's"},
+ {k:"towns", n:"Towns and cities", v:z.towns, need:EMPIRE.towns, t:"your own, a third of every vassal's and half of every puppet's"},
  {k:"renown", n:"Renown", v:Math.round(S.renown||0), need:EMPIRE.renown, t:"victories, feasts, kept promises"},
  {k:"loyalty", n:"Loyalty of the great lords", v:ly, need:nd, t:`the average opinion of your ${L.length} dukes, knights, officers and vassal kings; it rises with the size of the realm`},
  {k:"free", n:"Free of any overlord", v:pr().vassal?0:1, need:1, t:pr().vassal?`you pay tribute to ${S.realms[pr().vassal]?.name}`:"you kneel to no one"},

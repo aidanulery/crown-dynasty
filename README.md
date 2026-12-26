@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.22**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.23**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -197,3 +197,4 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - **An empire's districts may hold 30 lands** instead of 24. The Districts page shows how full each one is, and the Royal Court page lists it among the gains of an empire.
   - If the empire ends, a district that was drawn larger keeps its lands but cannot take in more.
   - Reigns from v0.5.3 on still load.
+- v0.5.23 — Puppet states and colonial districts. A puppet state can be made three ways: from conquered land that is in no district yet, from one of your districts, or by treaty (at the peace table, or by offering protection to a weak, friendly kingdom). You name it, choose light, standard or heavy tribute (20, 40 or 60% of its gold and goods), and it fights in all your wars. Its anger grows with what you take; at 100% it rises. It can be annexed after eight years, loosened to a vassal, or left alone. Colonial districts lie apart from the capital's lands: any number of tiles, half the building needed, a governor instead of a duke, and no new cities. The Districts page shows which harbour is missing if a colony's goods do not reach the capital. Old saves load, and colonies in them become colonial districts by themselves.
