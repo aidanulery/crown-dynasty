@@ -27,18 +27,18 @@ Made by reading all of `src/game.src.html` and by opening every tab, land card a
 ## Buttons
 
 - [ ] ❌ Three tab buttons do nothing.
-- [ ] ❓ A disabled button shows its cost but never says *why* it is disabled (no gold, no deeds, no stone?). True of almost every button in the game.
-- [ ] ❓ No subtitle at all: Appoint, Replace, Dismiss (court and districts), Redraw on the map, Appoint a duke, Name heir, Disinherit, Show, Send away, Declare war (War tab), Treaties and marriages, food relief "None".
-- [ ] 🟡 "Build a fishery" is offered, permanently disabled, on every inland tile.
-- [ ] 🟡 "Send the assassin" costs 10,000 gold against an income near 120, and there is no smaller intrigue to do in the meantime.
+- [x] ❓ A disabled button shows its cost but never says *why* it is disabled (no gold, no deeds, no stone?). True of almost every button in the game.
+- [x] ❓ No subtitle at all: Appoint, Replace, Dismiss (court and districts), Redraw on the map, Appoint a duke, Name heir, Disinherit, Show, Send away, Declare war (War tab), Treaties and marriages, food relief "None".
+- [x] 🟡 "Build a fishery" is offered, permanently disabled, on every inland tile.
+- [x] 🟡 "Send the assassin" costs 10,000 gold against an income near 120, and there is no smaller intrigue to do in the meantime.
 
 ## Mechanics that contradict their text, or are never felt
 
-- [ ] ❌ Treaty alliance: "we are bound to theirs". Allies never call on us; there is no obligation at all.
-- [ ] ❌ Allies are always said to honour "our marriage alliance", even with no marriage.
+- [x] ❌ Treaty alliance: "we are bound to theirs". Allies never call on us; there is no obligation at all.
+- [x] ❌ Allies are always said to honour "our marriage alliance", even with no marriage.
 - [ ] 🟡 Secrets are flavour text: "a plot to depose the crown" and "forged coin" are the same +35%.
-- [ ] 🟡 Suitor traits, officer skills and knight stats are three unrelated systems for describing a person.
-- [ ] 🟡 Foreign rulers are replaced by a random stranger when they die: no heirs, no grudges, no family.
+- [x] 🟡 Suitor traits, officer skills and knight stats are three unrelated systems for describing a person.
+- [x] 🟡 Foreign rulers are replaced by a random stranger when they die: no heirs, no grudges, no family.
 - [ ] 🟡 Taking a town is a single roll. There are no sieges, commanders, captives or ransoms.
 - [ ] 🟡 Fleets only explore and settle. They never fight or carry soldiers.
 - [ ] 🟡 Peace terms are four presets.
@@ -48,7 +48,7 @@ Made by reading all of `src/game.src.html` and by opening every tab, land card a
 ## The player has it, the AI does not (or the reverse)
 
 - [ ] City buildings, castles, fleets, colonies, inventions, quarantine: player only.
-- [ ] Spies, assassins, plots: player only. Nobody ever plots against you.
+- [x] Spies, assassins, plots: player only. Nobody ever plots against you.
 - [ ] Treaties and alliances: only ever with the player, never between two AI kingdoms.
 - [ ] AI wars are fought one land and one town at a time with no plan; kingdoms never join against a strong one.
 
@@ -56,4 +56,4 @@ Made by reading all of `src/game.src.html` and by opening every tab, land card a
 
 - [ ] One save, overwritten by "New reign". No slots, export or import.
 - [ ] No tutorial beyond one wall of text.
-- [ ] Tests lived outside the repository and were lost.
+- [x] Tests lived outside the repository and were lost.

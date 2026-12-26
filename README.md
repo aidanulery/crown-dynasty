@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.4**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.5**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -96,3 +96,9 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - **A court that acts for itself**: people chase their ambitions, steal, marry, feud, form factions that send ultimatums, and plot to poison or overthrow you. A coup can put another of your house on the throne, and you play on as them.
   - Renown and tyranny; allies now call on you when attacked; dukes who hate you lead the revolt.
   - Every greyed-out button says why. Children are now born only to parents of 18 or more. Saves from v0.5.3 still load.
+- v0.5.5 — the palace (phase 2 of the drama and war update):
+  - **The Palace tab** (or "Enter the palace" in your capital): a cutaway of twelve rooms, each with its own business and the real people of your court standing in it.
+  - **Rooms:** throne room (petitions, honours, decrees), great hall (feasts where something always happens), council chamber (advice that divides), bedchamber, nursery and schoolroom (tutors and upbringing that shape a child for life), chapel, treasury vault (find thieves, borrow, sell plate), war room (yearly war plans), spymaster's chamber (sweeps, letters, forgeries that start wars between others), dungeon, gardens and tiltyard (tournaments you can ride in).
+  - Who is where follows season, war, office, faith, love and plots. Conspirators stand together; those who hate you stay away. Click anyone to deal with them on the spot.
+  - Every room can be improved three times with timber, stone and iron, each with its own effect.
+  - Five audiences a season instead of four. No one under 18 is ever described as lustful or chaste. Saves from v0.5.3 and v0.5.4 still load.
