@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.5.10**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.5.11**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -137,4 +137,8 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - War: strength and war score as bars, other powers compared with us. Treasury: where the gold comes from as bars, goods as cards. Districts and cities: unrest, supply, people and walls at a glance. Romance, Knights, Court: portraits. Social Web: faces instead of initials.
   - International Relations has filters and a search, and unmet courts are small tiles instead of eighty long cards. The spymaster and the assassin pick a kingdom from a list instead of showing every city in Europe.
   - On a phone the top bar is one row that slides sideways.
+  - Reigns from v0.5.3 on still load.
+- v0.5.11 — city lands, and buildings you can recognise:
+  - **Works beside a city yield half as much again.** Farms, fisheries, gold mines and all five resource buildings on a land touching one of your own cities give +50% (a level IV farm 8 food instead of 5, level I 38 instead of 25). It counts for every ruler, holds for what is already built, and ends if the city is lost. Villages and land left wild do not count. The land card says so before you build, and on the map the level is gold with a plus.
+  - **The buildings on the map are drawn as what they are**: a red barn and wheat, a fishing boat at its jetty, a mine mouth with a cart of gold, a sawmill, a quarry with its crane, a smoking bloomery, salt pans, a peat bank, thatched cottages, and a market round a church. The works grow as you raise their level. The same pictures are on the land card and the build buttons.
   - Reigns from v0.5.3 on still load.
