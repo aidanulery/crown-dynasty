@@ -262,7 +262,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:8px}.ptile{display:flex;gap:10px;text-align:left;padding:8px;border:1px solid #6b4a1e88;border-radius:8px;background:rgba(255,240,205,.28);color:var(--ink)}.ptile:hover{background:rgba(255,245,220,.55);box-shadow:0 0 0 2px #b8892d}.ptile .fig{width:58px;height:70px}.ptile .pt{flex:1;display:flex;flex-direction:column;min-width:0}.ptile .pt b{font-weight:600}.ptile .meta{font-size:12.5px;color:var(--muted);line-height:1.3}.ptile.jail .fig{background:repeating-linear-gradient(90deg,#0000 0 9px,#2a1808aa 9px 11px),rgba(60,40,20,.35)}
 .crowns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0}.selfcard{display:flex;gap:12px}.selfcard .btn.mini{margin:6px 0 0}
 .charhead{display:flex;gap:18px;margin:12px 0}.charhead .fig.big{width:140px;height:166px}.charhead .ci{flex:1}.charhead h2{margin-right:0}.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 22px;margin:6px 0}
-.palwrap{overflow-x:auto;margin:10px 0 14px;border:2px solid #6b4a1e;border-radius:8px;box-shadow:inset 0 0 0 1px #e9cf8a66,0 6px 18px #0004}.pal{display:block;width:100%;height:auto}.palace{min-width:920px}
+.palwrap{overflow-x:auto;margin:10px 0 14px;border:2px solid #6b4a1e;border-radius:8px;box-shadow:inset 0 0 0 1px #e9cf8a66,0 6px 18px #0004}.pal{display:block;width:100%;height:auto}.palace{min-width:980px}
 .pal text{font:400 15px "IM Fell English",Georgia,serif;fill:#2a1808;pointer-events:none}.pal .st{fill:#ffd76a;font-size:17px;paint-order:stroke;stroke:#2a1808;stroke-width:3px}.prm,.pfig[data-pw]{cursor:pointer;outline:none}.prm:hover .fr,.prm:focus-visible .fr{stroke:#ffd76a;stroke-width:6}.scene .pfig:hover,.scene .pfig:focus-visible{filter:drop-shadow(0 0 7px #ffd76a)}
 .alert{animation:fglow 1.8s ease-in-out infinite}.scene{border:2px solid #6b4a1e;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px #0004;margin:8px 0 12px;background:#2a1808}.ntag text{font-size:13.500px;fill:#fff4d6;paint-order:stroke;stroke:#1a0f05;stroke-width:3.500px;stroke-linejoin:round}.bub text{font-size:15px}.bub{pointer-events:none}
 .flame{transform-box:view-box;animation:fflame .9s ease-in-out infinite alternate}.glow{animation:fglow 2.2s ease-in-out infinite}.sway{animation:fsway 5s ease-in-out infinite alternate}.pennon{transform-box:view-box;animation:fpennon 1.6s ease-in-out infinite alternate}.snow circle{animation:fsnow 5s linear infinite}.water{animation:fglow 1s ease-in-out infinite}
@@ -466,7 +466,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.7.12";
+const VERSION = "pre-alpha v0.7.13";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);

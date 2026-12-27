@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.7.12**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.7.13**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -221,3 +221,4 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - Other kingdoms grow by the same rules and now pay for every house. Fixed: the farm's description wrongly mentioned stone; that belongs to the gold mine.
 - v0.7.11 — The name of a governed territory no longer has a pale band behind it on the map.
 - v0.7.12 — City layouts (stage 4 of 9). Every city has a real plan: gates, main streets, a square, wards, blocks and lots, with a coast or often a river and its bridges. The plan is kept for good. Development opens more of it, the walls move outwards, and each house you build stands on its own lot, so the city fills in as it grows. Row houses and tenements look different from plain houses. Buildings stand in their own quarters: trade by the square, church and learning together, workshops by the water, soldiers by the castle. What the city is known for shows in its roofs, a landmark in the square, and the life around it: quays and merchantmen, bastions and a drill field, a cathedral, water mills and smoke. Plots are now limited (52 at first, 14 more with each development), so larger homes matter.
+- v0.7.13 — One cohesive palace (stage 5 of 9). The palace and the castle wing are one building now, drawn in one style and rebuilt with every level of the castle in your capital: the old royal hall, the hall on its motte behind a palisade, a stone keep, a walled castle with round towers, and a royal palace under slate roofs and a gilded dome. Each room has its place: horses by the tiltyard, kitchens, vault and cells below ground, business on the first floor, show above it, beds and secrets at the top. All twenty rooms, the people in them and everything you can do there are as before.

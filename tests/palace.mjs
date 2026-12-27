@@ -4,7 +4,7 @@ const g=await launch(); await g.start('albion','Edmund','m',{age:34});
 await g.ev(()=>{ const s=cdState(); s.gold=9000; for(const k in s.goods) s.goods[k]=900; for(const o in OFFICES) actAppointOfficer(o,courtCandidates(o)[0].id); render(); });
 await g.page('palace'); await g.wait(900); await g.shot('palace'); 
 ok(await g.p.$$eval('.prm',e=>e.length)===12,'twelve rooms in the cutaway');
-ok(await g.ev(()=>openRooms().length===12&&/opens with a motte and bailey/.test(document.body.textContent)),'the castle wing is only marked out');
+ok(await g.ev(()=>openRooms().length===12&&/Royal Kitchens and the Royal Stables/.test(document.body.textContent)),'the next castle names the rooms it opens');
 await g.ev(()=>{ owned(S.player).find(p=>p.capital).bld.castle=4; render(); }); ok(await g.p.$$eval('.prm',e=>e.length)===20,'a royal palace opens all twenty'); await g.shot('palace-wing');
 const ks=await g.ev(()=>Object.keys(ROOMS)); 
 // put two in the dungeon, start a plot
