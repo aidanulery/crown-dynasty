@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.7.9**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.7.10**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -213,3 +213,9 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - People age: rounder faces as children, lines from their forties, hair that greys little by little, and some men who go bald. A healed wound leaves a scar, and an open one a bandage.
   - Clothes follow rank, the part of Europe someone comes from (furs in the north, frogged coats in the east, veils and rich colours in the south, doublets in the west), temper and the century: ruffs, lace, cravats, high collars.
   - The same face is drawn in portraits, the palace, the social web and, new, on every card of the family tree.
+- v0.7.10 — Living cities (stage 3 of 9).
+  - Cities grow by themselves. How fast depends on food, sickness, unrest, taxes and whether there is work; the city and the Cities page show the rate, the reasons and what holds it back. Work comes from development, buildings and the works on the land around.
+  - Growth needs homes, and you build them. A crowded city grows slowly, falls sick more often and grows restless; beyond a fifth too many, people leave. One button builds what is needed. Row houses (development 3) and tenements (development 5) replace plain houses on the same plots.
+  - Cities become known for what is built in them: trade port, university town, fortress, holy city, city of crafts, city of bankers. Each has three levels, a gift and a price, and can be changed once in two years.
+  - A metropolis now needs 2,000 people and a city known for something at level 2, besides the 8 buildings, 300 visitors and 30 years.
+  - Other kingdoms grow by the same rules and now pay for every house. Fixed: the farm's description wrongly mentioned stone; that belongs to the gold mine.
