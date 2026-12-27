@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.7.8**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.7.9**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -208,3 +208,8 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - Wounds and births are real causes now: an open wound carries a small risk of death each season until it heals, and a birth is fatal about 7 times in 1,000. The Physician's Rooms lower both.
   - A level I gold mine also yields 2 stone a season, shown on the tile and in the stone breakdown, for every kingdom.
   - The Romance page lists everyone of your blood who is free to marry. For each: every court abroad with its odds and what it brings, matches at court, suitors with a dowry, and matches within the family. Children are promised and wed at sixteen; at court both must be eighteen.
+- v0.7.9 — Character designs (stage 2 of 9).
+  - Every person has one look, kept for life: face shape, skin, eyes, nose, mouth, brows, build, freckles and chin come mostly from father and mother; hairstyle, beard, hats and jewels are their own.
+  - People age: rounder faces as children, lines from their forties, hair that greys little by little, and some men who go bald. A healed wound leaves a scar, and an open one a bandage.
+  - Clothes follow rank, the part of Europe someone comes from (furs in the north, frogged coats in the east, veils and rich colours in the south, doublets in the west), temper and the century: ruffs, lace, cravats, high collars.
+  - The same face is drawn in portraits, the palace, the social web and, new, on every card of the family tree.

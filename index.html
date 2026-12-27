@@ -188,7 +188,9 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .tree>ul>li{padding-top:0}.tree>ul>li::before,.tree>ul>li::after{display:none}
 .couple{display:inline-flex;align-items:center;gap:4px}
 .couple .hrt{color:#a3302a;font-size:16px}
-.pc{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:152px;height:84px;box-sizing:border-box;padding:6px 8px;border:1px solid #6b4a1e;border-radius:6px;background:rgba(255,240,205,.35);font-size:12px;line-height:1.25;box-shadow:0 2px 4px #0003;vertical-align:top}
+.pc{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:186px;height:84px;box-sizing:border-box;padding:6px 6px 6px 54px;border:1px solid #6b4a1e;border-radius:6px;background:rgba(255,240,205,.35);font-size:12px;line-height:1.25;box-shadow:0 2px 4px #0003;vertical-align:top}
+.pc .pcf{position:absolute;left:5px;top:50%;transform:translateY(-50%)}.pc .pcf .fig{width:46px;height:56px;animation:none}.pc .pcf .fig *{animation:none!important}
+.pc.unk{padding-left:8px}
 .pc b{display:block;font:400 15px/1.15 "IM Fell English",serif}
 .pc>b,.pc>.pcl,.pc>.tags{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc>.pcl{color:#4a3418}
@@ -474,7 +476,7 @@ const TERRAIN="cmmmmmfccffffffffcfccfccmmmfcfffffccccfffcssmmmfcffffffffcccfffcf
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.7.8";
+const VERSION = "pre-alpha v0.7.9";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1647,7 +1649,7 @@ function courtSeason(summary){
    summary.push(`<b>Heartbreak.</b> ${sp.name} has left the court and returned to ${sp.realm?S.realms[sp.realm].name:"House "+sp.house}.${sp.realm?" The alliance is broken.":""}`); log(`${sp.name} leaves ${r.name}. The marriage is over.`, true); }
   else if(Math.random()<mortal(sp)){ const how=passAway(sp); S.spouseId=null; summary.push(`<b>${sp.name} ${how}.</b> The court is draped in black.`); log(`${sp.name}, royal consort, ${how}.`, true); }
  }
- kinSeason(summary);
+ kinSeason(summary); scarSeason();
  for(const d of S.districts||[]){ const p=person(d.duke); if(p && p.noble && living(p) && Math.random()<mortal(p)) passAway(p); if(p && d.duke && !living(p)){ summary.push(`${p.name}, ${dukeTitle(p)} of ${d.name}, ${p.cod?.how||"has died"}. The district has no ${p.gender==="f"?"duchess":"duke"}.`); log(`${p.name}, ${dukeTitle(p)} of ${d.name}, dies.`); d.duke=null; } }
  betrothalSeason(summary);
  for(const c of r.children.map(person)){ if(!living(c) || !childWed(c)) continue; const sp=c.spouses.map(person).find(living), mo=c.gender==="f"?c:sp;
@@ -2009,52 +2011,6 @@ let COURTPICK = null;
 const hashStr = t => { let h=2166136261; for(const c of String(t)) h=Math.imul(h^c.charCodeAt(0),16777619); return h>>>0; };
 const SKINS=["#f1d2b6","#e8c09a","#d9a77e","#c48b62","#a86f4c","#f5dcc6"], HAIRS=["#2a1a10","#4a2c17","#7a4a22","#a8743a","#c9a25a","#1d1d1d","#6b3a1e","#b85a2a"];
 const ROBES={monarch:["#8e1b22","#5c1016"], consort:["#2d4f9e","#1d3570"], heir:["#6b2f8e","#4a1f63"], spymaster:["#2f4a33","#1d2f20"], chancellor:["#2a2a33","#16161c"], jester:["#c8322a","#e6b422"], assassin:["#2b2b2e","#141416"], duke:null};
-function figureSVG(p, role="duke", opts={}){
- if(!p) return `<div class="fig vacant"><svg viewBox="0 0 60 72"><path d="M10 72 Q12 50 30 46 Q48 50 50 72Z" fill="none" stroke="#6b4a1e" stroke-dasharray="3 3"/><ellipse cx="30" cy="28" rx="11" ry="13" fill="none" stroke="#6b4a1e" stroke-dasharray="3 3"/><text x="30" y="33" text-anchor="middle" font-size="14" fill="#6b4a1e">?</text></svg></div>`;
- const h=hashStr(p.id||p.name), rnd=k=>((h>>>(k*3))%97)/97, f=p.gender==="f", a=p.born!=null?age(p):(p.age||40), dead=opts.dead || (p.died!=null && !opts.alive);
- const skin=SKINS[h%SKINS.length], hair = a>=58 ? "#c9c4bc" : a>=48 && rnd(2)<.5 ? "#8d8378" : HAIRS[(h>>>4)%HAIRS.length];
- const robeA = ROBES[role] || [`hsl(${(h>>>6)%360},42%,34%)`,`hsl(${(h>>>6)%360},42%,22%)`], d=-(rnd(5)*4).toFixed(2);
- let back="", front="", hat="", extra="", face="";
- // hair behind the head
- if(f) back += `<path d="M18 26 Q17 12 30 12 Q43 12 42 26 L44 44 Q30 48 16 44Z" fill="${hair}"/>`;
- // robe and shoulders
- let body = `<path d="M8 72 Q9 52 30 47 Q51 52 52 72Z" fill="${robeA[0]}"/><path d="M30 47 L26 72 M30 47 L34 72" stroke="${robeA[1]}" stroke-width="1.2" opacity=".6"/>`;
- if(role==="jester") body = `<path d="M8 72 Q9 52 30 47 L30 72Z" fill="${robeA[0]}"/><path d="M30 47 Q51 52 52 72 L30 72Z" fill="${robeA[1]}"/><path d="M16 52 L22 58 L28 52 L34 58 L40 52 L46 58" fill="none" stroke="#fff4d6" stroke-width="1.6"/>`;
- if(role==="monarch"||role==="heir") body += `<path d="M14 56 Q30 49 46 56 L46 60 Q30 54 14 60Z" fill="#f7f2e8"/><circle cx="20" cy="57" r=".9" fill="#111"/><circle cx="27" cy="55" r=".9" fill="#111"/><circle cx="34" cy="55" r=".9" fill="#111"/><circle cx="41" cy="57" r=".9" fill="#111"/>`;
- if(role==="chancellor") body += `<path d="M19 51 Q30 64 41 51" fill="none" stroke="#e2b93b" stroke-width="2" stroke-dasharray="2 1.2"/><circle cx="30" cy="60" r="2.6" fill="#e2b93b"/>
-  <g class="fx-quill"><rect x="40" y="58" width="9" height="11" rx="1" fill="#efe3c2" stroke="#8a6b3a" stroke-width=".6"/><path d="M47 52 L50 64" stroke="#f6f6f6" stroke-width="1.6"/></g>`;
- if(role==="consort") body += `<path d="M18 52 Q30 60 42 52" fill="none" stroke="#e8d7a0" stroke-width="1.4"/><circle cx="30" cy="57" r="1.8" fill="#c43a5a"/>`;
- if(role==="spymaster") body += `<g class="fx-glass"><rect x="40" y="55" width="11" height="3.2" rx="1.2" fill="#8a6b3a"/><circle cx="51" cy="56.6" r="2" fill="#bfe0e8" stroke="#8a6b3a" stroke-width=".6"/></g>`;
- if(role==="assassin") body += `<g class="fx-dagger"><path d="M44 52 L47 66 L45.4 66.4Z" fill="#cfd6dc"/><rect x="42.6" y="50" width="5" height="1.6" fill="#5a4630"/><path class="glint" d="M45 56 l1 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></g>`;
- if(role==="knight") body = `<path d="M8 72 Q9 52 30 47 Q51 52 52 72Z" fill="#8c949c"/><path d="M12 66 H48 M10 70 H50 M15 60 H45 M20 55 H40" stroke="#5d656d" stroke-width="1" stroke-dasharray="2 1.4"/><path d="M20 53 L30 58 L40 53 L38 72 H22Z" fill="${robeA[0]}"/><path d="M30 59 v11 M25.5 64 h9" stroke="#efe3c2" stroke-width="1.6"/>`;
- if(role==="duke") body += `<path d="M20 52 Q30 58 40 52" fill="none" stroke="#c9a84a" stroke-width="1.6"/>`;
- // neck and head
- const head = `<rect x="26.5" y="38" width="7" height="10" rx="2" fill="${skin}"/><ellipse cx="30" cy="28" rx="11" ry="13" fill="${skin}"/>`;
- // hair on top
- let top = f ? `<path d="M19 26 Q18 14 30 14 Q42 14 41 26 Q36 18 30 18 Q24 18 19 26Z" fill="${hair}"/>`
-             : `<path d="M19 25 Q18 14 30 14 Q42 14 41 25 Q40 19 30 18.5 Q20 19 19 25Z" fill="${hair}"/>`;
- // eyes, brows, mouth
- const ey = dead ? `<path d="M24 28 h4 M32 28 h4" stroke="#3a2a1a" stroke-width="1"/>` : `<g class="eyes"><ellipse cx="25.8" cy="28" rx="1.4" ry="1.6" fill="#2a1a10"/><ellipse cx="34.2" cy="28" rx="1.4" ry="1.6" fill="#2a1a10"/></g>`;
- face += ey + `<path d="M23.5 24.6 Q25.8 23.6 28 24.4 M32 24.4 Q34.2 23.6 36.5 24.6" stroke="${hair}" stroke-width="1" fill="none"/>`;
- face += dead ? `<path d="M27 35 h6" stroke="#7a4a3a" stroke-width="1"/>` : role==="jester" ? `<path d="M25.5 34 Q30 38.5 34.5 34" fill="#7a2a2a"/>` : `<path d="M27 35 Q30 36.6 33 35" stroke="#7a4a3a" stroke-width="1" fill="none"/>`;
- if(!f && a>=22 && rnd(3)<0.55 && role!=="assassin") face += `<path d="M19.5 30 Q20 41 30 42 Q40 41 40.5 30 Q37 37 30 37.5 Q23 37 19.5 30Z" fill="${hair}" opacity=".95"/><path d="M26 34.8 Q30 33.6 34 34.8" stroke="${hair}" stroke-width="1.6" fill="none"/>`;
- if(f) face += `<circle cx="23.5" cy="32" r="1.6" fill="#e48a8a" opacity=".35"/><circle cx="36.5" cy="32" r="1.6" fill="#e48a8a" opacity=".35"/>`;
- // trappings of office on the head
- if(role==="monarch") hat = `<g class="fx-crown"><path d="M19 17 L19 9 L23.5 13 L30 6 L36.5 13 L41 9 L41 17Z" fill="#e2b93b" stroke="#9a7420" stroke-width=".7"/><circle cx="30" cy="12" r="1.5" fill="#c4283a"/><circle cx="23" cy="15" r="1" fill="#2e6fd0"/><circle cx="37" cy="15" r="1" fill="#2e6fd0"/><path class="shine" d="M22 10 l2 6" stroke="#fff8d0" stroke-width="1.2" opacity=".0"/></g>`;
- if(role==="heir") hat = `<path d="M20 17 L20 13 L25 15 L30 11 L35 15 L40 13 L40 17Z" fill="#e2b93b" stroke="#9a7420" stroke-width=".6"/>`;
- if(role==="consort") hat = `<path d="M20 17 Q30 10 40 17" fill="none" stroke="#e2b93b" stroke-width="2.2"/><circle cx="30" cy="12.6" r="1.6" fill="#7ad0e8"/>`;
- if(role==="duke") hat = `<path d="M20 17 L40 17" stroke="#c9a84a" stroke-width="2.4"/><circle cx="22" cy="15" r="1.3" fill="#e2d6b0"/><circle cx="30" cy="14.4" r="1.3" fill="#e2d6b0"/><circle cx="38" cy="15" r="1.3" fill="#e2d6b0"/>`;
- if(role==="jester"){ top=""; hat = `<path d="M18 22 Q19 12 30 13 Q41 12 42 22Z" fill="${robeA[1]}"/>
-  <g class="fx-bell b1"><path d="M20 16 Q10 10 7 20" fill="none" stroke="${robeA[0]}" stroke-width="4" stroke-linecap="round"/><circle cx="7" cy="21.5" r="2" fill="#e2b93b"/></g>
-  <g class="fx-bell b2"><path d="M30 13 Q31 3 38 1" fill="none" stroke="${robeA[1]}" stroke-width="4" stroke-linecap="round"/><circle cx="39.5" cy="1.5" r="2" fill="#e2b93b"/></g>
-  <g class="fx-bell b3"><path d="M40 16 Q50 10 53 20" fill="none" stroke="${robeA[0]}" stroke-width="4" stroke-linecap="round"/><circle cx="53" cy="21.5" r="2" fill="#e2b93b"/></g>`;
-  extra = `<g class="fx-juggle"><circle cx="12" cy="44" r="2.2" fill="#3aa0d8"/><circle cx="48" cy="44" r="2.2" fill="#e2b93b"/><circle cx="30" cy="42" r="2.2" fill="#c8322a"/></g>`; }
- if(role==="spymaster"||role==="assassin"){ top=""; back=""; hat = `<path d="M15 34 Q14 10 30 9 Q46 10 45 34 Q42 22 30 21 Q18 22 15 34Z" fill="${robeA[0]}"/><path d="M15 34 Q16 46 22 48 L38 48 Q44 46 45 34 Q42 44 30 45 Q18 44 15 34Z" fill="${robeA[1]}" opacity=".9"/>`;
-  if(role==="assassin") face += `<path d="M19.6 31 Q30 34 40.4 31 L40 37 Q30 42 20 37Z" fill="#1c1c1e"/>`; }
- if(opts.parts) return {inner:`${extra}<g class="torso">${back}${body}</g><g class="headg">${head}${top}${face}${hat}</g>`, robe:robeA, skin, f, d};
- const cls = `fig ${dead?"dead":""} r-${role}`;
- return `<div class="${cls}" title="${p.name}"><svg viewBox="0 0 60 72" style="--d:${d}s">${extra}<g class="torso">${back}${body}</g><g class="headg">${head}${top}${face}${hat}</g></svg></div>`;
-}
 /* =====================================================================
    District unrest. A district wants to be supplied (its lands trade with the capital's network) and
    developed (a farm, fishery, mine or village for every six lands, a city counting for two plus two
@@ -2132,7 +2088,7 @@ function pcard(p){
  const origin = p.house!==S.dynasty ? `House ${p.house}${R2?`, ${R2.name}`:p.origin==="noble"?", nobility":""}` : p.left ? `left court ${p.left}` : `House ${p.house}`;
  const crown = isR ? `<span class="crown" title="The reigning sovereign">${CROWN_SVG}</span>` : li>=0 ? `<span class="crown" title="${ord(li+1)} in line to the throne">${CROWN_SVG}${li+1}</span>` : "";
  const title = [p.name, p.died!=null?`${p.born}–${p.died}`:yrs, ...(cod?[cod.how]:[]), origin, ...tags.map(t=>t.replace(/<[^>]+>/g,""))].join(" · ");
- return `<span class="pc${p.ruled?" ruler":""}${p.died!=null||p.left?" dead":""}${BLOOD.has(p.id)?" blood":""}${FTFOCUS_ID===p.id?" focus":""}" data-pid="${p.id}" title="${title} · click to show their bloodline">${crown}<b>${p.name}</b><div class="pcl">${yrs}</div><div class="pcl">${origin}</div>${tags.length?`<div class="tags">${tags.join(" ")}</div>`:""}</span>`;
+ return `<span class="pc${p.ruled?" ruler":""}${p.died!=null||p.left?" dead":""}${BLOOD.has(p.id)?" blood":""}${FTFOCUS_ID===p.id?" focus":""}" data-pid="${p.id}" title="${title} · click to show their bloodline">${crown}<i class="pcf">${figureSVG(p,p.ruled?"monarch":p.id===S.spouseId?"consort":figRole(p))}</i><b>${p.name}</b><div class="pcl">${yrs}</div><div class="pcl">${origin}</div>${tags.length?`<div class="tags">${tags.join(" ")}</div>`:""}</span>`;
 }
 /* Bloodline: everyone who shares blood with a person — their ancestors, and every descendant of those ancestors
    (so parents, children, brothers and sisters, cousins, nephews and nieces). Spouses who married in are not of the blood. */
@@ -2198,7 +2154,7 @@ function ensureParents(p){
  const m=newPerson({name:pick(FEMALE), gender:"f", born:fb+RI(-3,6), house:pick(NOBLE_HOUSES), origin:"noble", inlaw:!ours, filled:true});
  if(ours && p.ruled && !p.ruledRealm){ f.ruled=[p.ruled[0]-RI(12,30), p.ruled[0]]; f.died=p.ruled[0]; }
  f.spouses.push(m.id); m.spouses.push(f.id); f.children.push(p.id); m.children.push(p.id); p.father=f.id; p.mother=m.id; oldAge(f); oldAge(m); }
-const PEDW = 172, PEDUP = 4;
+const PEDW = 206, PEDUP = 4;
 function pedSlots(p,d){ if(!p || d>=PEDUP) return 1; const f=person(p.father), m=person(p.mother); if(!f && !m) return 1; return 2*Math.max(pedSlots(f,d+1), pedSlots(m,d+1)); }
 const unknownCard = lbl => `<span class="pc unk"><b>Unknown</b><div class="pcl">${lbl}</div></span>`;
 const GEN_NAMES = ["", ["father","mother"], ["grandfather","grandmother"], ["great-grandfather","great-grandmother"], ["great-great-grandfather","great-great-grandmother"]];
@@ -2214,7 +2170,7 @@ function familyOf(p){
  let h = pedParents(p, 1);
  const kids=p.children.map(person).filter(Boolean).sort((a,b)=>a.born-b.born), sps=p.spouses.map(person).filter(Boolean);
  const self = `<div class="pself${kids.length&&sps.length===1?" kidsdown":""}">${pcard(p)}${sps.map(sp=>`<span class="hrt">♥</span>${pcard(sp)}`).join("")}</div>` + (kids.length ? `<div class="pvl"></div><div class="psibs${kids.length>1?" many":""}">${kids.map(k=>`<div class="psib">${pcard(k)}</div>`).join("")}</div>` : "");
- const selfW = 152*(1+sps.length) + 26*sps.length, tick = sps.length ? ` style="--tick:calc(50% - ${(selfW/2-76).toFixed(0)}px)"` : "";
+ const selfW = 186*(1+sps.length) + 26*sps.length, tick = sps.length ? ` style="--tick:calc(50% - ${(selfW/2-93).toFixed(0)}px)"` : "";
  h += `<div class="psibs${sibs.length>1?" many":""}${f||m?"":" top"}">${sibs.map(x=>`<div class="psib${x===p?" me":""}${x===p&&sps.length?" wed":""}"${x===p?tick:""}>${x===p ? self : pcard(x)}</div>`).join("")}</div>`;
  return h; }
 /* Ancestry of whoever is selected: parents, grandparents and great-grandparents. */
@@ -3859,6 +3815,146 @@ function naturalCause(p){ const a=age(p), w=openWound(p), winter=S.season===3, s
  return {k:"accident",how:winter?"died after a fall on the ice":a<14?"died after a fall from a pony":pick(["died after a fall while hunting","died after a fall from a horse"])}; }
 /* marks someone dead of whatever took them, and gives back the words */
 function passAway(p, how, k){ const c=how?{k:k||codKind(how),how}:naturalCause(p); p.died=S.year; p.cod=c; return c.how; }
+
+/* ===== src/parts/16-faces.js ===== */
+/* =====================================================================
+   WHAT PEOPLE LOOK LIKE. Every person has one look, made once and kept in p.look: the bones, skin, hair and eyes come mostly from father
+   and mother; how they wear their hair is their own. What changes is age, wounds, temper and rank. One drawing (figureSVG) serves the
+   portraits, the family tree, the social web, and the people standing about in the palace.
+   ===================================================================== */
+const TONES=["#f8e3d1","#f1d2b6","#e8c09a","#d9a77e","#c48b62","#a86f4c","#8a5a3c","#6e4630"];
+const HAIRC=["#1b1613","#2a1a10","#4a2c17","#6b3a1e","#7a4a22","#a8743a","#c9a25a","#e0c27e","#b85a2a","#8e3b1c"];
+const EYEC=["#3b2414","#5a3a1c","#6f6a34","#4c6b45","#4a7391","#7b8c99"];
+const hexOf=(c)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), toHex=a=>"#"+a.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("");
+const blend=(a,b,k)=>{ const x=hexOf(a), y=hexOf(b); return toHex(x.map((v,i)=>v+(y[i]-v)*k)); }, darker=(c,k)=>blend(c,"#1a0c04",k);
+const toneCol = t => { const i=clamp(t,0,TONES.length-1), n=Math.floor(i); return n>=TONES.length-1?TONES.at(-1):blend(TONES[n],TONES[n+1],i-n); };
+/* where a realm lies decides what people there wear, and a little of how they look */
+const REGIONS={};
+function regionOf(rid){ if(REGIONS[rid]) return REGIONS[rid]; const L=(S?.places||[]).filter(p=>p.owner===rid), p=L.find(p=>p.capital)||L[0]; if(!p) return "west"; const r=p.y<360?"north":p.x>MAP_W*0.66?"east":p.y>690?"south":"west"; if(rid!==S.player||p.capital) REGIONS[rid]=r; return r; }
+const homeRealm = p => p.ruledRealm&&S.realms[p.ruledRealm]?p.ruledRealm : p.realm&&S.realms[p.realm]?p.realm : p.origin&&S.realms[p.origin]?p.origin : S.player;
+/* a small steady dice for one person: the same answers every time */
+const dice = s => { let x=hashStr(String(s))||1; return n=>{ x^=x<<13; x^=x>>>17; x^=x<<5; x>>>=0; const v=x/4294967296; return n==null?v:Math.floor(v*n); }; };
+function lookOf(p, d=0){
+ if(p.look) return p.look; const r=dice((p.id||p.name)+"|"+(p.id?"":p.name)); r(); r(); const F=S?.people&&d<4?person(p.father):null, M=S?.people&&d<4?person(p.mother):null, f=F&&lookOf(F,d+1), m=M&&lookOf(M,d+1);
+ const reg=p.id&&S?.realms?regionOf(homeRealm(p)):"west", base={north:0.7,west:1.5,east:1.7,south:2.9}[reg];
+ const own={ tone:clamp(base+(r()+r()-1)*1.9+(r()<0.06?2.6:0),0,7), hair:reg==="north"?[5,6,7,8,4,3,2,9,6][r(9)]:reg==="south"?[0,1,1,2,0,3,2,4,1][r(9)]:[0,1,2,3,4,5,6,8,2,9][r(10)], eye:reg==="north"?[4,5,4,3,2,1][r(6)]:reg==="south"?[0,0,1,1,2,3][r(6)]:[0,1,2,3,4,1][r(6)], face:r(6), nose:r(6), mouth:r(4), brow:r(4), lid:r(4), curl:r(3), build:r(3), ear:r(3), bald:r(4)===0?1:0, spots:r(9)===0?1:0, chin:r(5)===0?1:0 };
+ if(f||m){ for(const k in own){ const x=r(); if(k==="tone"){ own.tone=clamp(((f||own).tone+(m||own).tone)/2+(r()-0.5)*0.7,0,7); continue; } if(x<0.44&&f) own[k]=f[k]; else if(x<0.88&&m) own[k]=m[k]; } }
+ const L={...own, tone:+own.tone.toFixed(2), style:r(8), beard:r(7), hat:r(7), hue:r(360), jewel:r(5), mole:r(10)<2?1+r(3):0, reg}; if(p.id&&S?.people?.[p.id]===p) p.look=L; return L; }
+/* scars are kept: a wound that heals leaves its mark */
+function scarSeason(){ for(const p of [ruler(),...atCourt()]) if(openWound(p)&&p.hurtT!==p.hurt){ p.hurtT=p.hurt; if(!["illness","poison"].includes(p.hurtBy?.k)&&(p.scars||[]).length<3){ const n=1+Math.floor(Math.random()*4); if(!(p.scars||[]).includes(n)) (p.scars ||= []).push(n); } } }
+
+const FACES=[[10.8,6.4,41.2],[11.7,8,40.3],[10,5.9,43],[11.1,8.6,41.6],[11.4,4.8,41.8],[9.9,5.2,41.6]];
+const headD=(cw,jw,ch)=>`M${30-cw} 26C${30-cw} 11 ${30+cw} 11 ${30+cw} 26C${30+cw} 32 ${30+jw+1.2} 34.500 ${30+jw} 37Q${30+jw*.5} ${ch+.5} 30 ${ch}Q${30-jw*.5} ${ch+.5} ${30-jw} 37C${30-jw-1.2} 34.500 ${30-cw} 32 ${30-cw} 26Z`;
+/* the age's fashion */
+const fashion = y => y<1550?0:y<1625?1:y<1700?2:y<1790?3:4;
+
+function figureSVG(p, role="duke", opts={}){
+ if(!p) return `<div class="fig vacant"><svg viewBox="0 0 60 72"><path d="M10 72 Q12 50 30 46 Q48 50 50 72Z" fill="none" stroke="#6b4a1e" stroke-dasharray="3 3"/><ellipse cx="30" cy="28" rx="11" ry="13" fill="none" stroke="#6b4a1e" stroke-dasharray="3 3"/><text x="30" y="33" text-anchor="middle" font-size="14" fill="#6b4a1e">?</text></svg></div>`;
+ const L=lookOf(p), f=p.gender==="f", dead=opts.dead||(p.died!=null&&!opts.alive), a=p.born!=null?(p.died!=null?p.died-p.born:age(p)):(p.age||40), kid=a<15, tot=a<4, T=p.tr||[], is=k=>T.includes(k), seed=hashStr(p.id||p.name), d=-((seed%41)/10).toFixed(2);
+ const plain=role==="court"||role==="duke", royal=["monarch","heir","consort"].includes(role), hood=role==="spymaster"||role==="assassin", yr=p.died??S?.year??1500, era=fashion(yr), reg=L.reg;
+ // skin, hair and the years
+ let skin=toneCol(L.tone); if(a>=60) skin=blend(skin,"#cdb8a4",.16); if(openWound(p)&&!dead) skin=blend(skin,"#dfe0d6",.18); const sk2=darker(skin,.28), sk3=darker(skin,.5);
+ const grey=clamp((a-(40+seed%13))/20,0,1), hair0=HAIRC[L.hair], hair=blend(kid&&L.hair>2&&L.hair<7?blend(hair0,"#f0d79a",.25):hair0,"#dedad2",grey*.95), hd=darker(hair,.3);
+ const bare=!f&&L.bald&&a>=36+seed%9, thin=!f&&!bare&&a>=48&&L.brow%2;
+ // clothes: hue by person, richness by rank, mood by temper
+ const sat=is("gloomy")||is("pious")||is("humble")?20:is("merry")||is("proud")?48:38, lum=is("gloomy")?25:is("merry")?40:34, hues={north:[205,28,150,350,95],south:[8,350,42,285,190],east:[350,150,215,18,265],west:[210,265,130,20,330]}[reg], hue=(hues[L.hue%5]+(L.hue%31)-15+360)%360;
+ const robe=ROBES[role]||[`hsl(${hue},${sat}%,${lum}%)`,`hsl(${hue},${sat}%,${lum-12}%)`], trim=is("greedy")||is("proud")||royal?"#e2b93b":is("pious")?"#cfc6ae":["#c9a84a","#d8d0bc","#b98a4a","#cfa04a","#e4d9be"][L.jewel];
+ let back="", body="", top="", hat="", face="", extra="", over="";
+ const [cw0,jw0,ch0]=FACES[L.face], cw=kid?11.3-(a>9?.4:0):cw0+(a>=50&&L.build===2?.6:0), jw=tot?8.4:kid?7.4-(a>9?.6:0):f?jw0*.88:jw0+(a>=50?.5:0), ch=tot?38.6:kid?39.4+(a>9?.6:0):f?ch0-.5:ch0+(L.chin?.4:0);
+
+ /* ----- the body ----- */
+ const wide=kid?-3:L.build===2?2.6:L.build===0?-1.8:0, x0=8-wide, x1=52+wide; const cut=`M${x0} 72Q${x0+1.5} 52 23.500 48.500Q30 52.500 36.500 48.500Q${x1-1.5} 52 ${x1} 72Z`;
+ body=`<path d="${cut}" fill="${robe[0]}"/>`;
+ if(role==="jester") body=`<path d="M8 72Q9 52 30 47L30 72Z" fill="${robe[0]}"/><path d="M30 47Q51 52 52 72L30 72Z" fill="${robe[1]}"/><path d="M16 52L22 58L28 52L34 58L40 52L46 58" fill="none" stroke="#fff4d6" stroke-width="1.6"/>`;
+ else if(role==="knight"){ body=`<path d="${cut}" fill="#8c949c"/><path d="M${x0+4} 66H${x1-4}M${x0+2} 70H${x1-2}M15 60H45M20 55H40" stroke="#5d656d" stroke-width="1" stroke-dasharray="2 1.4"/><path d="M20 53L30 58L40 53L38 72H22Z" fill="${robe[0]}"/><path d="M${x0+1} 64Q${x0+2} 53 17 52L20 60Z M${x1-1} 64Q${x1-2} 53 43 52L40 60Z" fill="#aab1b8" stroke="#5d656d" stroke-width=".7"/>`+[`<path d="M30 59v11M25.500 64h9" stroke="#efe3c2" stroke-width="1.6"/>`,`<path d="M25 61L30 67L35 61" stroke="#efe3c2" stroke-width="1.8" fill="none"/>`,`<circle cx="30" cy="64" r="3.200" fill="none" stroke="#efe3c2" stroke-width="1.6"/>`,`<path d="M30 60l1.500 3.200 3.500.300-2.600 2.300.800 3.400-3.200-1.800-3.200 1.800.800-3.400-2.600-2.300 3.500-.300Z" fill="#efe3c2"/>`][seed%4]; }
+ else if(plain&&!kid){ const c=L.style%4;
+  if(reg==="east") body+=`<path d="M30 47V72" stroke="${robe[1]}" stroke-width="1.600"/>${[55,60,65].map(y=>`<path d="M25 ${y}H35" stroke="${trim}" stroke-width="1.300"/><circle cx="25" cy="${y}" r=".9" fill="${trim}"/><circle cx="35" cy="${y}" r=".9" fill="${trim}"/>`).join("")}${c<2?`<path d="M19 51Q30 60 41 51L43 56Q30 66 17 56Z" fill="${c?"#6b4a30":"#3a2a20"}"/>`:""}`;
+  else if(reg==="north") body+=`<path d="M14 54Q30 46 46 54L47 60Q30 51 13 60Z" fill="${["#7a6248","#4a3a2c","#a89880","#5d4a3a"][c]}"/><path d="M13 58l2 2 2-2 2 2 2-2M39 58l2 2 2-2 2 2 2-2" stroke="${["#5c4834","#33271d","#867862","#43352a"][c]}" stroke-width=".9" fill="none"/><circle cx="30" cy="56" r="2.200" fill="${trim}" stroke="#6b4a1e" stroke-width=".6"/>`;
+  else if(f) body+=c<2?`<path d="M20 51Q30 62 40 51L38 49Q30 55 22 49Z" fill="${toneCol(L.tone)}"/><path d="M19.500 51Q30 63 40.500 51" fill="none" stroke="${trim}" stroke-width="1.300"/>`:`<path d="M22 50L30 60L38 50" fill="${blend(toneCol(L.tone),"#ffffff",.05)}"/><path d="M21 50L30 61L39 50" fill="none" stroke="#f3ead2" stroke-width="1.500"/>`;
+  else body+=[`<path d="M30 48V72" stroke="${robe[1]}" stroke-width="1.400"/>${[53,58,63,68].map(y=>`<circle cx="30" cy="${y}" r="1" fill="${trim}"/>`).join("")}`,`<path d="M22 50L30 72L38 50" fill="${robe[1]}"/><path d="M22 50L30 71L38 50" stroke="${trim}" stroke-width="1" fill="none"/>`,`<path d="M16 53L22 72M24 50L26 72M44 53L38 72M36 50L34 72" stroke="${robe[1]}" stroke-width="1.300"/>`,`<path d="M17 52Q30 62 43 52L45 72H15Z" fill="${robe[1]}"/><path d="M17 52Q30 62 43 52" stroke="${trim}" stroke-width="1.300" fill="none"/>`][c]; }
+ else body+=`<path d="M30 47L26 72M30 47L34 72" stroke="${robe[1]}" stroke-width="1.200" opacity=".6"/>`;
+ if(kid&&plain) body+=`<path d="M22 51Q30 57 38 51" stroke="#f3ead2" stroke-width="2" fill="none"/>`;
+ if(role==="monarch"||role==="heir") body+=`<path d="M14 56Q30 49 46 56L46 60Q30 54 14 60Z" fill="#f7f2e8"/>${[[20,57],[27,55],[34,55],[41,57]].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r=".9" fill="#111"/>`).join("")}${role==="monarch"&&!kid?`<path d="M19 60Q30 68 41 60" stroke="#e2b93b" stroke-width="1.400" stroke-dasharray="1.800 1" fill="none"/><circle cx="30" cy="65.500" r="1.900" fill="${["#c4283a","#2e6fd0","#2f8a4a"][seed%3]}" stroke="#e2b93b" stroke-width=".8"/>`:""}`;
+ if(role==="chancellor") body+=`<path d="M19 51Q30 64 41 51" fill="none" stroke="#e2b93b" stroke-width="2" stroke-dasharray="2 1.2"/><circle cx="30" cy="60" r="2.6" fill="#e2b93b"/><g class="fx-quill"><rect x="40" y="58" width="9" height="11" rx="1" fill="#efe3c2" stroke="#8a6b3a" stroke-width=".6"/><path d="M47 52L50 64" stroke="#f6f6f6" stroke-width="1.6"/></g>`;
+ if(role==="consort") body+=`<path d="M18 52Q30 60 42 52" fill="none" stroke="#e8d7a0" stroke-width="1.400"/><circle cx="30" cy="57" r="1.800" fill="#c43a5a"/>`;
+ if(role==="spymaster") body+=`<g class="fx-glass"><rect x="40" y="55" width="11" height="3.200" rx="1.200" fill="#8a6b3a"/><circle cx="51" cy="56.600" r="2" fill="#bfe0e8" stroke="#8a6b3a" stroke-width=".6"/></g>`;
+ if(role==="assassin") body+=`<g class="fx-dagger"><path d="M44 52L47 66L45.400 66.400Z" fill="#cfd6dc"/><rect x="42.600" y="50" width="5" height="1.600" fill="#5a4630"/><path class="glint" d="M45 56l1 0" stroke="#fff" stroke-width="1.400" stroke-linecap="round"/></g>`;
+ if(role==="duke"&&!kid) body+=`<path d="M17 53Q30 63 43 53" fill="none" stroke="#c9a84a" stroke-width="1.700"/><circle cx="30" cy="59.500" r="1.700" fill="#c9a84a"/>`;
+ // the collar of the age: ruffs, falling lace, cravats, high collars
+ if(!kid&&!hood&&!["jester","knight"].includes(role)&&(plain?reg==="west"||reg==="south"||era>2:royal||role==="chancellor")){ if(era===1) over=`<g fill="#fbf6ea" stroke="#cbbf9f" stroke-width=".6"><ellipse cx="30" cy="45.500" rx="${f?12:11}" ry="4"/>${[...Array(9)].map((_,i)=>`<path d="M${20+i*2.500} 43.500q1.200 2.200 0 4.200" fill="none"/>`).join("")}</g>`; else if(era===2) over=`<path d="M19 47Q30 43 41 47L44 53Q30 49 16 53Z" fill="#fbf6ea" stroke="#cbbf9f" stroke-width=".7"/>`; else if(era===3) over=f?`<path d="M24 45.500Q30 48 36 45.500" stroke="#2a1a1a" stroke-width="1.500" fill="none"/>`:`<path d="M25 44h10l-2 4 2 11q-5 3-10 0l2-11Z" fill="#fbf6ea" stroke="#cbbf9f" stroke-width=".7"/>`; else if(era===4) over=f?`<path d="M23 44Q30 48 37 44L38 48Q30 52 22 48Z" fill="#fbf6ea" stroke="#cbbf9f" stroke-width=".7"/>`:`<path d="M23 43L30 48L37 43V48L30 53L23 48Z" fill="#fbf6ea" stroke="#cbbf9f" stroke-width=".6"/><path d="M26.500 47L30 50L33.500 47L33 52H27Z" fill="#26262c"/>`; }
+ // what they wear about the neck
+ if(!kid&&plain&&!over) body+=is("pious")?`<path d="M23 50Q30 60 37 50" stroke="#6b5230" stroke-width=".8" fill="none"/><path d="M30 56v7M27.500 58.500h5" stroke="#e2c35a" stroke-width="1.300"/>`:f&&L.jewel<3?`<path d="M23.500 48.500Q30 54 36.500 48.500" stroke="${["#f6f1e2","#e2b93b","#8a1f2a"][L.jewel]}" stroke-width="1.500" stroke-dasharray="1.300 .7" fill="none"/>`:is("greedy")?`<path d="M20 51Q30 64 40 51" stroke="#e2b93b" stroke-width="1.800" fill="none"/>`:"";
+
+ /* ----- the head ----- */
+ const nw=kid?3.300:f?3.700:4.700+(L.build===2?.7:0), neck=`<path d="M${30-nw} 35V44Q${30-nw-.4} 47 ${30-nw-4} 48.800Q30 53 ${30+nw+4} 48.800Q${30+nw+.4} 47 ${30+nw} 44V35Z" fill="${darker(skin,.1)}"/><path d="M${30-nw} 39Q30 ${ch+4.500} ${30+nw} 39V41.500Q30 ${ch+6.500} ${30-nw} 41.500Z" fill="${sk2}" opacity=".7"/>`;
+ let head=`<ellipse cx="${30-cw+.2}" cy="28.500" rx="${1.500+L.ear*.35}" ry="2.600" fill="${sk2}"/><ellipse cx="${30+cw-.2}" cy="28.500" rx="${1.500+L.ear*.35}" ry="2.600" fill="${sk2}"/><path d="${headD(cw,jw,ch)}" fill="${skin}"/>`;
+ // hair: a boy's or man's, a girl's or woman's
+ const H=hair, cap=(y=25)=>`<path d="M${30-cw-.6} ${y}C${30-cw-1} 10.500 ${30+cw+1} 10.500 ${30+cw+.6} ${y}`, wave=L.curl===1?"q-1.500 4 0 8t0 8":L.curl===2?"q-3 3 0 6t0 6t0 5":"v16", s=tot?1:kid?(f?[0,1,5,0,1,5,0,1]:[0,4,0,2,4,0,2,1])[L.style]:L.style;
+ if(!hood&&role!=="jester"){
+  if(f){ const long=`<path d="M${30-cw-1.500} 25Q${30-cw-2} 10.500 30 10.500Q${30+cw+2} 10.500 ${30+cw+1.500} 25`;
+   if(s===0||s===7) back=long+(L.curl===2?`q3 5 1 9t1 9q-3 3-14 3t-14-3q-1-5 1-9t1-9Z`:`L${44} 47Q30 51 16 47Z`)+`" fill="${H}"/>`;
+   else if(s===1) back=long+`L43 34Q30 40 17 34Z" fill="${H}"/>`+[16.500,43.500].map(x=>`<path d="M${x} 32q-2.600 4 0 7t0 7t0 7" stroke="${H}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${x-1.500} 39h3M${x-1.500} 46h3" stroke="${hd}" stroke-width=".8"/><path d="M${x-1.600} 53h3.200" stroke="${trim}" stroke-width="1.500"/>`).join("");
+   else if(s===2) back=long+`L41 34H19Z" fill="${H}"/>`+[17.500,42.500].map(x=>`<circle cx="${x}" cy="28" r="4.600" fill="${H}"/><path d="M${x-2.400} 28a2.400 2.400 0 1 1 2.400 2.400" stroke="${hd}" stroke-width=".9" fill="none"/>`).join("");
+   else if(s===3||s===6) back=long+`L41 32H19Z" fill="${H}"/>`+(s===6?`<circle cx="30" cy="10.500" r="5.200" fill="${H}"/><path d="M26.500 11a3.600 3.600 0 0 1 7 0" stroke="${hd}" stroke-width=".9" fill="none"/>`:"");
+   else back=long+`q4 3 1 7t1 8q2 5-2 6q-4 3-12 3t-12-3q-4-1-2-6q-2-4 1-8t1-7Z" fill="${H}"/>`;
+   top=[`${cap()}Q${30+cw-3} 17.500 30 17Q${30-cw+3} 17.500 ${30-cw-.6} 25Z" fill="${H}"/>`,`${cap(26)}Q${30+cw-1} 19 30 15.500Q${30-cw+1} 19 ${30-cw-.6} 26Z" fill="${H}"/>`,`${cap(24)}Q34 20 26 16Q21 19 ${30-cw-.6} 24Z" fill="${H}"/>`,`${cap(23)}Q30 14.500 ${30-cw-.6} 23Z" fill="${H}"/><path d="M${30-cw} 19Q30 9 ${30+cw} 19" stroke="${hd}" stroke-width="2.600" stroke-dasharray="2.200 1.200" fill="none"/>`][s===7?2:s===6?1:s===5?0:s===4?1:s];
+   }
+  else { const long=n=>`<path d="M${30-cw-1.200} 25Q${30-cw-1.500} 11 30 11Q${30+cw+1.500} 11 ${30+cw+1.200} 25L${30+cw+1.600} ${n}Q30 ${n+3} ${30-cw-1.600} ${n}Z" fill="${H}"/>`;
+   if(s===3) back=long(43); else if(s===4) back=long(33); else if(s===6&&!bare) back=long(37);
+   if(bare){ back=`<path d="M${30-cw-1} 24V33Q30 38 ${30+cw+1} 33V24Z" fill="${H}"/>`; top=`<path d="M25 16.500q4-2 8 0" stroke="#fff" stroke-width="1.200" opacity=".35" fill="none"/>`; }
+   else top=(thin?`${cap(24)}Q${30+cw-1} 17 ${30+4} 15Q30 13.500 ${30-4} 15Q${30-cw+1} 17 ${30-cw-.6} 24Z" fill="${H}"/>`:[`${cap()}Q${30+cw-1} 18.500 30 18.200Q${30-cw+1} 18.500 ${30-cw-.6} 25Z" fill="${H}"/>`,`${cap()}Q${30+cw-1} 19 24 16.500Q20 19 ${30-cw-.6} 25Z" fill="${H}"/>`,`${cap(24)}Q${30+cw-2} 19 ${30+5} 18.500q-2.500 2-5 0q-2.500 2-5 0q-3 1-5.800 5.500Z" fill="${H}"/>`+[20.500,24.500,29,33.500,38].map((x,i)=>`<circle cx="${x}" cy="${[16.500,13.600,12.400,13.400,16][i]}" r="2.700" fill="${H}"/>`).join(""),`${cap(27)}Q${30+cw-1.500} 20 30 16Q${30-cw+1.500} 20 ${30-cw-.6} 27Z" fill="${H}"/>`,`${cap(27)}V22Q30 20.500 ${30-cw-.6} 22Z" fill="${H}"/>`,`${cap(23)}Q${30+cw-2} 16 30 15Q${30-cw+2} 16 ${30-cw-.6} 23Z" fill="${H}"/><path d="M23 14.500Q30 11.500 37 14.500" stroke="${hd}" stroke-width=".8" fill="none"/>`,`${cap(26)}Q${30+cw-1} 20 33 17.500L30 20L27 17.500Q${30-cw+1} 20 ${30-cw-.6} 26Z" fill="${H}"/>`,`${cap(24)}Q${30+cw-1} 18 36 18.500Q30 16.500 ${30-cw-.6} 24Z" fill="${H}"/>`][s]); }
+ }
+ // eyes
+ const ex=kid?4.400:4.200, ey=kid?28.800:27.800, big=tot?1.250:kid?1.120:1, iris=EYEC[L.eye], hv=[0,.5,-.4,.2][L.lid];
+ face+=dead?`<path d="M${30-ex-2} 28.300q2 1.200 4 0M${30+ex-2} 28.300q2 1.200 4 0" stroke="#3a2a1a" stroke-width="1" fill="none"/>`:`<g class="eyes">${[-1,1].map(q=>`<ellipse cx="${30+q*ex}" cy="${ey}" rx="${2.250*big}" ry="${(1.500+hv*.25)*big}" fill="#fbf7ee"/><circle cx="${30+q*ex+(is("shy")?.5:0)}" cy="${ey+(is("shy")?.3:0)}" r="${1.250*big}" fill="${iris}"/><circle cx="${30+q*ex+(is("shy")?.5:0)}" cy="${ey+(is("shy")?.3:0)}" r="${.62*big}" fill="#120a05"/><path d="M${30+q*ex-2.300*big} ${ey-.4-hv*.2}Q${30+q*ex} ${ey-2.100*big-hv*.3} ${30+q*ex+2.300*big} ${ey-.4-hv*.2}" stroke="${f?"#2a160c":sk3}" stroke-width="${f?.95:.7}" fill="none"/>${f&&!kid?`<path d="M${30+q*(ex+2.100)} ${ey-.7}l${q*1.100} -.8" stroke="#2a160c" stroke-width=".7"/>`:""}`).join("")}</g>`;
+ // brows carry the temper
+ const angry=is("wrathful")||is("cruel"), sad=is("gloomy")||is("shy"), bw=[.9,1.300,1.050,1.500][L.brow]*(f?.72:1), by=kid?25.200:24.200, inn=angry?1:sad?-1:0; if(!tot) face+=[-1,1].map(q=>`<path d="M${30+q*(ex+2.500)} ${by+(is("proud")&&q>0?-1:0)+(inn<0?.6:0)}Q${30+q*ex} ${by-1.200+(is("proud")&&q>0?-1:0)} ${30+q*(ex-2.300)} ${by+.3+inn*.9}" stroke="${darker(hair,.15)}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`).join("");
+ // nose
+ if(!tot) face+=[`<path d="M30 28.500V32.200Q29 33.200 28.500 32.600" />`,`<path d="M30.500 27.500L31.800 32.400Q30.500 33.600 28.600 32.900"/>`,`<path d="M29.500 27.500Q31.800 29.500 31.200 32.300Q30 33.500 28.500 32.800"/>`,`<path d="M28.200 32.200Q30 34 31.800 32.200"/>`,`<path d="M30 28V32.800M28 32.600Q30 34.200 32 32.600"/>`,`<path d="M30.600 28.500Q29.600 31.500 31.500 32.500Q30.200 33.300 29 32.700"/>`][kid?3:L.nose].replace("/>",` stroke="${sk3}" stroke-width="${f||kid?.75:.95}" fill="none" stroke-linecap="round" opacity=".75"/>`);
+ // mouth
+ const smile=is("merry")||is("kind")?1.500:is("gloomy")||is("wrathful")?-1:is("cruel")||is("cynical")?.3:1.100, my=kid?35:36, mw=[2.800,3.400,2.500,3.100][L.mouth], lip=f&&!kid?blend(skin,"#b0303a",.55):darker(blend(skin,"#8a2f2a",.35),.18);
+ face+=dead?`<path d="M27 ${my}h6" stroke="${sk3}" stroke-width="1"/>`:role==="jester"?`<path d="M25.500 34.500Q30 39 34.500 34.500" fill="#7a2a2a"/>`:is("merry")&&!kid?`<path d="M${30-mw} ${my-.4}Q30 ${my+3} ${30+mw} ${my-.4}Z" fill="#7a2f2f"/><path d="M${30-mw+.6} ${my}H${30+mw-.6}" stroke="#fdf8ee" stroke-width=".9"/>`:`<path d="M${30-mw} ${my-(is("cruel")||is("cynical")?.8:0)}Q30 ${my+smile} ${30+mw} ${my}" stroke="${lip}" stroke-width="${f&&!kid?1.500:1.100}" fill="none" stroke-linecap="round"/>`;
+ if(L.chin&&!f&&!kid) face+=`<path d="M30 ${ch-2.200}v1.300" stroke="${sk3}" stroke-width=".7" opacity=".6"/>`;
+ if(L.spots&&L.tone<3) face+=[[24,31.500],[26,32.600],[34,32.600],[36,31.500],[25,33.200],[35,33.200]].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r=".45" fill="${darker(skin,.32)}"/>`).join("");
+ if(L.mole&&!kid) face+=`<circle cx="${[0,24.500,35.500,33.500][L.mole]}" cy="${[0,33.500,34,38][L.mole]}" r=".6" fill="${sk3}"/>`;
+ if(f||kid) face+=`<circle cx="23.600" cy="32.300" r="1.900" fill="#e06a5a" opacity="${kid?.3:.22}"/><circle cx="36.400" cy="32.300" r="1.900" fill="#e06a5a" opacity="${kid?.3:.22}"/>`;
+ // the years
+ if(a>=42) face+=`<g stroke="${sk3}" stroke-width=".55" fill="none" opacity="${a>=60?.7:.45}"><path d="M${30-ex-2.600} ${ey+.6}l-1.400 .8M${30+ex+2.600} ${ey+.6}l1.400 .8M${30-ex-1.800} ${ey+2.400}q1.800 .9 3.400 0M${30+ex-1.600} ${ey+2.400}q1.800 .9 3.400 0"/>${a>=52?`<path d="M26.200 33Q25 34.800 25.400 36.400M33.800 33Q35 34.800 34.600 36.400"/>`:""}${a>=58?`<path d="M25.500 19.800Q30 18.800 34.500 19.800M26 21.600Q30 20.800 34 21.600"/>`:""}</g>`;
+ // beards
+ const b=f||a<19||hood?0:a<23?Math.min(1,L.beard%3):[0,1,2,3,4,5,4][L.beard], J=headD(cw+.15,jw+.2,ch+.6);
+ if(b===1) face+=`<path d="M${30-jw-1} 34Q${30-jw} ${ch} 30 ${ch+.2}Q${30+jw} ${ch} ${30+jw+1} 34Q34 38.500 30 38.500Q26 38.500 ${30-jw-1} 34Z" fill="${hair}" opacity=".32"/>`;
+ if([2,3,4,5].includes(b)&&!(b===3&&L.jewel>2)) face+=`<path d="M25.500 35Q28 33.200 30 34.200Q32 33.200 34.500 35Q32 35.900 30 35Q28 35.900 25.500 35Z" fill="${hair}"/>`;
+ if(b===3) face+=`<path d="M27.300 38.200Q30 37.200 32.700 38.200L31.600 ${ch+2.600}Q30 ${ch+4} 28.400 ${ch+2.600}Z" fill="${hair}"/>`;
+ if(b>=4) face+=`<path d="M${30-cw} 28.500Q${30-cw+.4} 36 ${30-jw} 39Q${30-jw*.6} ${ch+(b===5?9:3)} 30 ${ch+(b===5?11:3.400)}Q${30+jw*.6} ${ch+(b===5?9:3)} ${30+jw} 39Q${30+cw-.4} 36 ${30+cw} 28.500Q${30+cw-2} 34 34.800 34.600Q32.500 38.600 30 38.600Q27.500 38.600 25.200 34.600Q${30-cw+2} 34 ${30-cw} 28.500Z" fill="${hair}"/>${b===5?`<path d="M27.500 41V${ch+7}M30 42V${ch+9}M32.500 41V${ch+7}" stroke="${hd}" stroke-width=".7"/>`:""}`;
+ if(b>=4&&!dead&&role!=="jester") face+=`<path d="M27.600 36.700Q30 ${36.700+smile*.7} 32.400 36.700" stroke="${lip}" stroke-width="1" fill="none"/>`;
+ // scars, and a bandage while a wound is open
+ for(const n of p.scars||[]) face+=[``,`<path d="M36.500 23L34 33.500" stroke="#b4705c" stroke-width="1"/>`,`<path d="M22.500 31.500L27 34.500" stroke="#b4705c" stroke-width="1.100"/><path d="M23.500 33.400l1-1.600M25.300 34.600l1-1.600" stroke="#b4705c" stroke-width=".6"/>`,`<path d="M25 18.500L29 22" stroke="#b4705c" stroke-width="1.100"/>`,`<path d="M33.500 37L36 40" stroke="#b4705c" stroke-width="1"/>`][n]||"";
+ if(openWound(p)&&!dead&&!hood) face+=`<path d="M${30-cw-.4} 21.500L${30+cw+.4} 18.500V22.500L${30-cw-.4} 25Z" fill="#f4eee0" stroke="#cfc3a8" stroke-width=".5"/><circle cx="35.500" cy="21" r="1.300" fill="#a3302a" opacity=".75"/>`;
+ // earrings
+ if(f&&!kid&&L.jewel!==4&&s!==0) face+=[30-cw-.4,30+cw+.4].map(x=>`<circle cx="${x}" cy="32" r="1" fill="${L.jewel%2?"#e2b93b":"#f6f1e2"}" stroke="#8a6414" stroke-width=".3"/>`).join("");
+
+ /* ----- on the head ----- */
+ if(role==="monarch"){ const c=seed%3; hat=`<g class="fx-crown">${c===0?`<path d="M19 17L19 9L23.5 13L30 6L36.5 13L41 9L41 17Z" fill="#e2b93b" stroke="#9a7420" stroke-width=".7"/>`:c===1?`<path d="M19 17V10l3 2 1.500-4 3 3.500 3.500-5 3.500 5 3-3.500 1.500 4 3-2v7Z" fill="#e2b93b" stroke="#9a7420" stroke-width=".7"/>`:`<path d="M20 16Q18 6 30 6Q42 6 40 16Z" fill="${robe[0]}"/><path d="M19.500 17V12l3 1.500 2.500-2.500 5 2 5-2 2.500 2.500 3-1.500v5Z" fill="#e2b93b" stroke="#9a7420" stroke-width=".7"/><path d="M30 13V5.500M21 13Q23 6 30 5.500Q37 6 39 13" stroke="#e2b93b" stroke-width="1.400" fill="none"/><circle cx="30" cy="4.600" r="1.500" fill="#e2b93b"/>`}<circle cx="30" cy="14" r="1.400" fill="#c4283a"/><circle cx="23" cy="15" r="1" fill="#2e6fd0"/><circle cx="37" cy="15" r="1" fill="#2e6fd0"/><path class="shine" d="M22 10l2 6" stroke="#fff8d0" stroke-width="1.2" opacity=".0"/></g>`; }
+ if(role==="heir") hat=`<path d="M20 17L20 13L25 15L30 11L35 15L40 13L40 17Z" fill="#e2b93b" stroke="#9a7420" stroke-width=".6"/>`;
+ if(role==="consort") hat=`<path d="M19.500 17.500Q30 9.500 40.500 17.500" fill="none" stroke="#e2b93b" stroke-width="2.200"/><circle cx="30" cy="12.800" r="1.700" fill="${["#7ad0e8","#c4283a","#2f8a4a"][seed%3]}"/><circle cx="24.500" cy="14.500" r="1" fill="#f6f1e2"/><circle cx="35.500" cy="14.500" r="1" fill="#f6f1e2"/>`;
+ if(role==="duke"&&!kid) hat=`<path d="M19.500 17.500Q30 13.500 40.500 17.500" stroke="#c9a84a" stroke-width="2.400" fill="none"/>${[[22,15.600],[30,14],[38,15.600]].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="1.300" fill="#e2d6b0"/>`).join("")}`;
+ if(role==="court"&&!kid){ const w=L.hat, c1=robe[1], c2=robe[0];
+  if(f){ if(is("pious")||a>=62&&w<4) { hat=`<path d="M${30-cw-3} 46Q${30-cw-3} 11 30 10.500Q${30+cw+3} 11 ${30+cw+3} 46L${30+cw-1} 41Q${30+cw} 17 30 16.500Q${30-cw} 17 ${30-cw+1} 41Z" fill="${is("pious")?"#efe9da":"#d9d0ba"}" stroke="#bfb393" stroke-width=".7"/>`; }
+   else if(reg==="south"&&w<3) hat=`<path d="M${30-cw-3} 44Q${30-cw-2} 9 30 8.500Q${30+cw+2} 9 ${30+cw+3} 44Q${30+cw+1} 20 30 15Q${30-cw-1} 20 ${30-cw-3} 44Z" fill="#26201f" opacity=".82"/><path d="M26 9.500l1.500-4 2.500 3 2.500-3 1.500 4Z" fill="#b98a4a"/>`;
+   else if(reg==="north"&&w<2) hat=`<path d="M18.500 18Q30 9 41.500 18L41 21Q30 13 19 21Z" fill="${trim}"/>`; else if(reg==="east"&&w<3) hat=`<path d="M18 19Q18 9 30 8Q42 9 42 19Q30 13 18 19Z" fill="${c2}" stroke="${trim}" stroke-width="1"/>${[22,26,30,34,38].map(x=>`<circle cx="${x}" cy="${17-Math.abs(x-30)*-.12-1.500}" r=".9" fill="#f6f1e2"/>`).join("")}`;
+   else if(w===3) hat=`<path d="M18.500 20Q30 8 41.500 20Q30 14 18.500 20Z" fill="${c1}"/><path d="M19 20Q30 13.500 41 20" stroke="${trim}" stroke-width="1.200" fill="none"/>`; }
+  else { if(reg==="east"&&w<4) hat=`<path d="M19.500 17Q19 7 30 6Q41 7 40.500 17Z" fill="${c2}"/><path d="M17.500 20Q17 14.500 21 14.500H39Q43 14.500 42.500 20Q30 16.500 17.500 20Z" fill="${["#4a3626","#6b4a30","#2e241c","#8a7050"][w]}"/>`;
+   else if(reg==="north"&&w<3) hat=`<path d="M18.500 20Q18 9 30 8.500Q42 9 41.500 20Q30 15.500 18.500 20Z" fill="${c1}"/><path d="M18.500 20Q30 15.500 41.500 20" stroke="${["#7a6248","#a89880","#4a3a2c"][w]}" stroke-width="2.800" fill="none"/>`;
+   else if(w===1&&era<3) hat=`<path d="M15.500 18Q17 9.500 31 10Q45 10.500 44.500 17Q30 13.500 15.500 18Z" fill="${c1}"/><path d="M40 13Q47 5 50 11Q46 11 42 16" fill="${["#f3ead2","#c4283a","#e2b93b"][seed%3]}"/>`;
+   else if(w===2&&era<3) hat=`<path d="M17 21Q16 9 30 9Q44 9 43 21Q30 15 17 21Z" fill="${c2}"/><path d="M42 18Q50 26 45 40Q43 30 39 21Z" fill="${c1}"/><path d="M17 21Q30 14.500 43 21" stroke="${c1}" stroke-width="2.400" fill="none"/>`;
+   else if(w===1&&era===3) hat=`<path d="M12 17Q20 6 30 11Q40 6 48 17Q38 13.500 30 16.500Q22 13.500 12 17Z" fill="#2b2320" stroke="${trim}" stroke-width=".9"/>`; else if(w===1&&era===4) hat=`<path d="M21 15V2H39V15Z" fill="#26262c"/><path d="M15 16Q30 11.500 45 16Q30 18.500 15 16Z" fill="#26262c"/><path d="M21 12H39" stroke="${robe[0]}" stroke-width="2"/>`;
+   else if(is("pious")&&w>4) hat=`<path d="M20 17Q20 11 30 11Q40 11 40 17Q30 14 20 17Z" fill="#2b2320"/>`; } }
+ if(role==="jester"){ top=""; back=""; hat=`<path d="M18 22Q19 12 30 13Q41 12 42 22Z" fill="${robe[1]}"/><g class="fx-bell b1"><path d="M20 16Q10 10 7 20" fill="none" stroke="${robe[0]}" stroke-width="4" stroke-linecap="round"/><circle cx="7" cy="21.5" r="2" fill="#e2b93b"/></g><g class="fx-bell b2"><path d="M30 13Q31 3 38 1" fill="none" stroke="${robe[1]}" stroke-width="4" stroke-linecap="round"/><circle cx="39.5" cy="1.5" r="2" fill="#e2b93b"/></g><g class="fx-bell b3"><path d="M40 16Q50 10 53 20" fill="none" stroke="${robe[0]}" stroke-width="4" stroke-linecap="round"/><circle cx="53" cy="21.5" r="2" fill="#e2b93b"/></g>`; extra=`<g class="fx-juggle"><circle cx="12" cy="44" r="2.2" fill="#3aa0d8"/><circle cx="48" cy="44" r="2.2" fill="#e2b93b"/><circle cx="30" cy="42" r="2.2" fill="#c8322a"/></g>`; }
+ if(hood){ hat=`<path d="M15 34Q14 10 30 9Q46 10 45 34Q42 22 30 21Q18 22 15 34Z" fill="${robe[0]}"/><path d="M15 34Q16 46 22 48L38 48Q44 46 45 34Q42 44 30 45Q18 44 15 34Z" fill="${robe[1]}" opacity=".9"/>`; if(role==="assassin") face+=`<path d="M19.6 31Q30 34 40.4 31L40 37Q30 42 20 37Z" fill="#1c1c1e"/>`; }
+ const sm=tot?` transform="translate(30 40) scale(.9) translate(-30 -38)"`:"";
+ if(opts.parts) return {inner:`${extra}<g class="torso">${back}${neck}${body}${over}</g><g class="headg"><g${sm}>${head}${top}${face}${hat}</g></g>`, robe, skin, f, d};
+ return `<div class="fig ${dead?"dead":""} r-${role}" title="${p.name}"><svg viewBox="0 0 60 72" style="--d:${d}s">${extra}<g class="torso">${back}${neck}${body}${over}</g><g class="headg"><g${sm}>${head}${top}${face}${hat}</g></g></svg></div>`;
+}
 
 /* ===== src/parts/20-palace-art.js ===== */
 /* =====================================================================
