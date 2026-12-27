@@ -18,8 +18,8 @@ const YIELDS = {market:{gold:12},tavern:{gold:6},harbour:{gold:6,food:3},mill:{f
 const yieldOf = (k,l,what) => { const v=YIELDS[k]?.[what]; return v&&l?Math.round(v*RANKUP[l]):0; };
 const smithPts = l => [0,1,1.4,1.8,2.2][l];                    // smithies, barracks, banks and foundries count together, up to a limit
 const ILL = {chapel:[1,.5,.44,.38,.32], hospital:[1,.34,.29,.24,.19]};
-const illMult = p => pwIll(p)*ILL.chapel[bl(p,"chapel")]*ILL.hospital[bl(p,"hospital")];
-const towerDef = p => [0,.12,.17,.22,.28][bl(p,"watchtower")];
+const illMult = p => pwIll(p)*qMul(p,"ill")*ILL.chapel[bl(p,"chapel")]*ILL.hospital[bl(p,"hospital")];
+const towerDef = p => [0,.12,.17,.22,.28][bl(p,"watchtower")]+qSum(p,"wall");
 const rankWork = l => l?60+40*(l-1):0;
 const buildWork = p => Object.keys(BLD).reduce((s,k)=>s+rankWork(bl(p,k)),0);
 /* in words, for one level */
@@ -45,6 +45,6 @@ const QNAME = {square:"Around the square",cloister:"Church and learning",works:"
 const quarterOf = k => k==="harbour"?"water":QUARTER[k];
 function buildCard(p,k){ const B=BLD[k], l=bl(p,k), c=rankPrice(k,l+1), why=l?rankWhy(p,k):(B.dev&&p.dev<B.dev?`Needs development ${B.dev}`:""), pay=S.over||!canAct()||!canPay(c.g,c.r,c.kind);
  return `<div class="bcard ${l?"has":""}${CSEL===k?" sel":""}" data-bcard="${k}"><div class="ct"><b>${rankName(k,l||1)}</b>${l?dots(l,RANKMAX):""}</div><div class="meta">${l?cap1(rankText(k,l)):B.blurb}</div>${l>=RANKMAX?`<div class="meta">At its height.</div>`:l?btn(`Raise to ${aThing(rankName(k,l+1))}`,why?`${cap1(rankText(k,l+1))}`:`${costText(c.g,c.r,c.kind)} · 1 deed · ${rankText(k,l+1)}`,()=>actRaise(p,k),why||pay):btn(`Build ${aThing(rankName(k,1))}`,`${costText(B.g,B.r,B.kind)} · 1 deed`,()=>actBuilding(p,k),why||pay)}</div>`; }
-function buildingsPanel(p){ const b=p.bld||{}, open=k=>OPENLED.has(`q_${p.id}_${k}`); let h=`<h4>Buildings</h4><p class="note">Buildings grow with their city: the second level needs ${RANKNEED[2].pop.toLocaleString()} people, the third ${RANKNEED[3].pop.toLocaleString()}, the fourth a metropolis of ${RANKNEED[4].pop.toLocaleString()}.</p>`;
- for(const q in QNAME){ const ks=Object.keys(BLD).filter(k=>quarterOf(k)===q&&(!BLD[k].port||p.port)&&(!BLD[k].inv||hasInv(BLD[k].inv)||b[k])); if(!ks.length) continue; const n=ks.filter(k=>bl(p,k)).length, up=ks.filter(k=>canRaise(p,k)).length; h+=`<details class="led quarter" data-led="q_${p.id}_${q}"${open(q)?" open":""}><summary>${QNAME[q]} <span class="meta">${n} of ${ks.length} built${up?` · <b class="good">${up} can be raised</b>`:""}</span></summary>${ks.sort((a,c)=>!!bl(p,c)-!!bl(p,a)).map(k=>buildCard(p,k)).join("")}</details>`; }
+function buildingsPanel(p){ const b=p.bld||{}, open=k=>OPENLED.has(`q_${p.id}_${k}`); let h=`<h4>Quarters and buildings</h4><p class="note">Buildings grow with their city: the second level needs ${RANKNEED[2].pop.toLocaleString()} people, the third ${RANKNEED[3].pop.toLocaleString()}, the fourth a metropolis of ${RANKNEED[4].pop.toLocaleString()}.</p>`;
+ for(const q in QNAME){ const ks=Object.keys(BLD).filter(k=>quarterOf(k)===q&&(!BLD[k].port||p.port)&&(!BLD[k].inv||hasInv(BLD[k].inv)||b[k])); if(!ks.length) continue; const n=ks.filter(k=>bl(p,k)).length, up=ks.filter(k=>canRaise(p,k)).length; h+=`<details class="led quarter" data-led="q_${p.id}_${q}"${open(q)?" open":""}><summary>${QNAME[q]}${qRank(p,q)?`: ${qName(p,q)}`:""} <span class="meta">${n} of ${ks.length} built${up?` · <b class="good">${up} can be raised</b>`:""}</span></summary>${quarterCard(p,q)}${ks.sort((a,c)=>!!bl(p,c)-!!bl(p,a)).map(k=>buildCard(p,k)).join("")}</details>`; }
  const locked=INVENTIONS.filter(v=>!hasInv(v.k)&&Object.values(BLD).some(B=>B.inv===v.k)); if(locked.length) h+=`<p class="note">Still to be invented: ${locked.map(v=>`${Object.values(BLD).find(B=>B.inv===v.k).name.toLowerCase()} (${v.name.replace(/^The /,"").toLowerCase()})`).join(", ")}.</p>`; return h; }
