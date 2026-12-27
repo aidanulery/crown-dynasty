@@ -469,7 +469,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.8.2";
+const VERSION = "pre-alpha v0.8.3";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1366,6 +1366,7 @@ function aiCityWorks(r){   // building in their cities takes a deed each time, a
   { const miss=housesNeeded(p)-p.houses, free=plotsOf(p)-p.houses, need=Math.min(free,40,miss+Math.ceil(p.houses*0.06)); if(miss>0 && need>0 && r.gold>=need*HOUSE_COST+60){ r.gold-=need*HOUSE_COST; p.houses+=need; r.ap--; continue; }
    if(miss>0 && free<miss){ const k=p.dev>=5?"ten":p.dev>=3?"row":null, H=HOMES[k], n=k?Math.min(10,rebuildCount(p,k)):0; if(n&&r.gold>=H.g*n*1.5&&aiPay(r,H.g*n,H.r*n,true,"build")){ rebuildHomes(p,k,n); continue; } } }
   if(p.dev>=2&&r.gold>250&&Math.random()<0.05) aiLand(r,p);
+  if(p.dev>=2&&r.ap>=1&&r.gold>400&&Math.random()<0.04) aiPw(r,p);
   if(r.gold<500) continue;
   const c=TOWNCOST.develop(p); if(Math.random()<0.25 && r.gold>=c.g*2 && aiPay(r,c.g,c.r,false,"develop")){ p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; r.ap--; continue; }
   const fc=TOWNCOST.fortify(p); if(p.fort<4 && Math.random()<0.15 && r.gold>=fc.g*2 && aiPay(r,fc.g,fc.r,true,"fortify")){ p.fort++; continue; }
@@ -2328,7 +2329,7 @@ function cityBonus(rid){   // realm-wide effects of city buildings
  for(const p of owned(rid)){
   smiths+=smithPts(bl(p,"blacksmith")); barracks+=smithPts(bl(p,"barracks")); banks+=smithPts(bl(p,"bank")); foundries+=smithPts(bl(p,"foundry"));
   for(const k in YIELDS){ const l=bl(p,k); if(l) for(const x in YIELDS[k]){ const v=yieldOf(k,l,x); if(x in B.goods) B.goods[x]+=v; else B[x]+=v; } }
-  for(const w of ["gold","food"]) B[w]+=landSum(p,w); for(const w of ["timber","stone"]) B.goods[w]+=landSum(p,w); specBonus(p,B,rid); if(metroLive(p)){ B.gold+=METRO.gold; B.learn+=METRO.learn; } }
+  pwBonus(p,B); for(const w of ["gold","food"]) B[w]+=landSum(p,w); for(const w of ["timber","stone"]) B.goods[w]+=landSum(p,w); specBonus(p,B,rid); if(metroLive(p)){ B.gold+=METRO.gold; B.learn+=METRO.learn; } }
  B.quality = 0.08*Math.min(4,smiths) + 0.1*Math.min(3,foundries) + (rid===S.player && hasInv("artillery") ? 0.05 : 0); B.rally += 0.06*Math.min(4,barracks);
  B.goldMul += 0.08*Math.min(4,banks) + (rid===S.player ? (hasInv("clock")?0.05:0) + (hasInv("automobile")?0.1:0) : 0);
  if(rid===S.player) B.food+=4*palaceLvl("kitchens");
@@ -2407,7 +2408,7 @@ function renderCity(){
  h += `<h4>${p.capital?"The royal castle":"The castle"}</h4><div class="row"><span>${lv?CASTLE[lv].name:"None yet"}</span><span>${lv?`+${CASTLE[lv].def} defence`:""}</span></div>`;
  h += nx ? btn(lv?`Upgrade to a ${nx.name.toLowerCase()}`:`Build a ${nx.name.toLowerCase()}`, `${costText(nx.g,nx.r,"stone")} · 1 deed · +${nx.def} defence${p.capital?` · opens the ${Object.values(ROOMS).filter(r=>r.lvl===lv+1).map(r=>r.n.toLowerCase()).join(" and the ")} in the palace · the consort's affection fades more slowly`:lv===CASTLE.length-2?" · a city with a royal palace can become the capital":""}`, ()=>actCastle(p), S.over||!canAct()||!canPay(nx.g,nx.r,"stone")) : `<p class="note">The finest seat in the kingdom.</p>`;
  h += capitalBtn(p);
- h += buildingsPanel(p)+landPanel(p);
+ h += buildingsPanel(p)+pwPanel(p)+landPanel(p);
  h += `<h4>The city</h4>`;
  { const c=TOWNCOST.develop(p); h += btn("Develop the city", `${costText(c.g,c.r,"develop")} · 1 deed · +${PEOPLE_PER_DEV} people, work for ${PEOPLE_PER_DEV} more, and more streets`, ()=>actImprove(p), S.over||!canAct()||!canPay(c.g,c.r,"develop")); }
  { const c=TOWNCOST.fortify(p); h += btn("Fortify walls", p.fort>=4?"Walls at their height":`${costText(c.g,c.r,"fortify")} · 1 deed · ${FORT_NAME[p.fort+1].toLowerCase()}`, ()=>actFortify(p), S.over||!canAct()||p.fort>=4||!canPay(c.g,c.r,"fortify")); }
@@ -2558,7 +2559,7 @@ function endSeason(){
  villagesSeason(summary);
  viceSeason(summary, E); govSeason(summary, E);
  districtSeason(summary);
- housingSeason(summary); rankSeason(); metroSeason(S.player,summary);
+ housingSeason(summary); rankSeason(); pwSeason(); metroSeason(S.player,summary);
  diseaseSeason(summary); researchSeason(summary);
  if(!S.starving) regrow(S.player);
  for(const r of Object.values(S.realms)) if(r.alive && r.id!==S.player) regrow(r.id);

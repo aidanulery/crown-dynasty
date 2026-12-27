@@ -16,7 +16,7 @@ const cityWork = p => townPeople(p)+buildWork(p)+landWork(p)+25*Math.min(10,city
 function cityGrowth(p){ const mine=p.owner===S.player, pop=p.pop??townPeople(p), work=cityWork(p), b=p.bld||{}, d=mine?districtOf(p.tile):null, un=d?.unrest||0, r=S.realms[p.owner], starving=mine?S.starving:r?.starving, L=[], add=(n,v)=>{ if(v) L.push({n,v}); };
  add("Families and newcomers",0.010); if(starving) add("Hunger",-0.03); else if((mine?S.food:r?.food||0)>60) add("Full granaries",0.003); if(mine&&relief()) add("Food relief",0.003);
  if(p.sick) add("Sickness",-0.012); if(b.hospital) add("Hospital",0.002); if(b.chapel) add("Chapel",0.002); if(b.tavern) add("Tavern",0.001); if(b.power) add("Electric light",0.003);
- add(pop<work*0.92?"Work to be had":"",pop<work*0.92?0.006:0); if(pop<townPeople(p)*0.6) add("Empty streets to fill",0.015);
+ add("Clean water",0.001*pw(p,"water")); add("Green places to walk",0.001*pw(p,"park")); add(pop<work*0.92?"Work to be had":"",pop<work*0.92?0.006:0); if(pop<townPeople(p)*0.6) add("Empty streets to fill",0.015);
  if(mine){ if(d) add(un===0?"A contented district":un>=4?"Riots":un>=2?"Unrest":"",un===0?0.003:un>=4?-0.014:un>=2?-0.006:0); const t=taxOf().regrow; if(t!==1) add(t>1?"Low taxes":"Heavy taxes",+((t-1)*0.008).toFixed(4)); }
  const s=specOf(p); if(s==="fort") add("Soldiers' town",-0.002*specLvl(p)); if(s==="port") add("Ships and strangers",0.002*specLvl(p));
  let g=L.reduce((a,x)=>a+x.v,0); const c=crowding(p), hold=[]; if(starving) hold.push("hunger"); if(p.sick) hold.push("sickness"); if(un>=2) hold.push("unrest");
@@ -25,7 +25,7 @@ function cityGrowth(p){ const mine=p.owner===S.player, pop=p.pop??townPeople(p),
  return {rate:clamp(g,-0.03,0.035), L, hold, work, crowd:c, homes:Math.max(0,housesNeeded(p)-(p.houses||0)), next:Math.round(pop*clamp(g,-0.03,0.035))}; }
 function regrow(rid){ for(const t of owned(rid)){ if(t.hungryT===turn()) continue; cityInit(t); const G=cityGrowth(t); t.pop=Math.max(MIN_TOWN_PEOPLE,Math.min(Math.max(t.pop,Math.ceil(G.work)),t.pop+(G.rate>0?Math.ceil(t.pop*G.rate):Math.round(t.pop*G.rate)))); } }
 /* sickness finds crowded rooms, foreign ships and smoke */
-const sickRisk = p => { const c=crowding(p), s=specOf(p), l=specLvl(p); return (c>1.12?2.2:c>1?1.4:1)*(1+0.3*Math.min(1,tensOf(p)/20))*(s==="port"?1+0.25*l:s==="craft"?1+0.15*l:s==="holy"?1-0.2*l:1); };
+const sickRisk = p => { const c=crowding(p), s=specOf(p), l=specLvl(p); return pwSick(p)*(c>1.12?2.2:c>1?1.4:1)*(1+0.3*Math.min(1,tensOf(p)/20))*(s==="port"?1+0.25*l:s==="craft"?1+0.15*l:s==="holy"?1-0.2*l:1); };
 function housingSeason(summary){ for(const p of S.places){ if(!S.realms[p.owner]?.alive) continue; cityInit(p); specSeason(p,summary); const c=crowding(p); if(c<=1.2) { if(p.owner===S.player&&c>1.08&&turn()-(p.cryT??-99)>=4){ p.cryT=turn(); summary.push(`<b>${p.name} is crowded.</b> ${p.pop.toLocaleString()} people share homes for ${housing(p).toLocaleString()}. Build ${housesNeeded(p)-p.houses} more houses.`); } continue; }
   const leave=Math.ceil((p.pop-housing(p)*1.2)*0.35); p.pop=Math.max(MIN_TOWN_PEOPLE,p.pop-leave); if(p.owner===S.player){ S.left=(S.left||0)+leave; summary.push(`<b>${leave.toLocaleString()} people left ${p.name}</b>, tired of sleeping four to a bed. Build more houses there.`); } } }
 /* homes of a larger kind take the place of smaller ones on the same plots */
