@@ -19,7 +19,7 @@ const yieldOf = (k,l,what) => { const v=YIELDS[k]?.[what]; return v&&l?Math.roun
 const smithPts = l => [0,1,1.4,1.8,2.2][l];                    // smithies, barracks, banks and foundries count together, up to a limit
 const ILL = {chapel:[1,.5,.44,.38,.32], hospital:[1,.34,.29,.24,.19]};
 const illMult = p => pwIll(p)*qMul(p,"ill")*ILL.chapel[bl(p,"chapel")]*ILL.hospital[bl(p,"hospital")];
-const towerDef = p => [0,.12,.17,.22,.28][bl(p,"watchtower")]+qSum(p,"wall");
+const towerDef = p => [0,.12,.17,.22,.28][bl(p,"watchtower")]+qSum(p,"wall")+gwEach(p,"wall");
 const rankWork = l => l?60+40*(l-1):0;
 const buildWork = p => Object.keys(BLD).reduce((s,k)=>s+rankWork(bl(p,k)),0);
 /* in words, for one level */

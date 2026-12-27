@@ -15,7 +15,7 @@ const metroNeed = (k,rid=S.player) => metrosOf(rid).length*(METRO.goods[k]||0);
 
 /* ---------- who comes, and why ---------- */
 const DRAWS = {market:["trade",60],harbour:["trade",80],bank:["trade",40],guildhall:["trade",30],tavern:["trade",25],station:["trade",60],factory:["trade",20], university:["study",140],library:["study",50],observatory:["study",70],printing:["study",40],chapel:["study",15]};
-function metroVisitors(p){ const L=[]; for(const k in DRAWS) if(bl(p,k)) L.push({n:bldName(p,k),w:DRAWS[k][0],v:drawOf(k,bl(p,k))}); if(pw(p,"mon")) L.push({n:pwName("mon",pw(p,"mon")),w:"trade",v:8*pw(p,"mon")});
+function metroVisitors(p){ const L=[]; for(const k in DRAWS) if(bl(p,k)) L.push({n:bldName(p,k),w:DRAWS[k][0],v:drawOf(k,bl(p,k))}); for(const k of gws(p)) if(GW[k].vis) L.push({n:GW[k].n,w:GW[k].give.learn?"study":"trade",v:GW[k].vis}); if(pw(p,"mon")) L.push({n:pwName("mon",pw(p,"mon")),w:"trade",v:8*pw(p,"mon")});
  const n=Math.min(6,routesOf(p.owner).filter(k=>k.split("-").includes(String(p.tile))).length); if(n) L.push({n:`${n} trade route${n>1?"s":""} into the city`,w:"trade",v:n*15});
  if(p.bld?.market&&p.owner===S.player){ const a=Object.keys(S.trade||{}).filter(r=>S.realms[r]?.alive).length+myDeals().length; if(a) L.push({n:"Trade with other kingdoms",w:"trade",v:Math.min(100,a*25)}); }
  const sum=w=>L.filter(x=>x.w===w).reduce((s,x)=>s+x.v,0); return {L, trade:sum("trade"), study:sum("study"), all:sum("trade")+sum("study")}; }
