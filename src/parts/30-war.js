@@ -97,7 +97,7 @@ function stepInto(a,i){ const o=S.tiles[i]; a.tile=i; a.mv=Math.max(0,a.mv-stepC
 
 /* ---------- sieges ---------- */
 const garrison = p => Math.round((p.metro?METRO.men:1)*(specOf(p)==="fort"?1+0.1*specLvl(p):1)*((p.pop??600)*0.09+45*p.fort+(p.capital?70:0)+(p.bld?.castle?CASTLE[p.bld.castle].def*0.22:0))*(unsupplied(p)?0.7:1)*(owned(p.owner).length===1?1.35:1)*Math.sqrt(p.owner===S.player?1:(S.realms[p.owner].might??1)));
-const walls = p => 1+0.32*p.fort+(p.bld?.castle||0)*0.12+(p.bld?.watchtower?0.12:0)+(p.metro?METRO.walls:0)+(specOf(p)==="fort"?0.15*specLvl(p):0);
+const walls = p => 1+0.32*p.fort+(p.bld?.castle||0)*0.12+towerDef(p)+(p.metro?METRO.walls:0)+(specOf(p)==="fort"?0.15*specLvl(p):0);
 const siegeNeed = p => Math.round((45+28*p.fort+(p.bld?.castle||0)*10+(p.capital?15:0))*(p.metro?METRO.siege:1));
 const townPower = (p,s) => garrison(p)*walls(p)*(1-0.55*Math.min(1,(s?.prog||0)/siegeNeed(p)))*(1-0.12*Math.min(3,s?.breach||0))*(p.owner===S.player&&planOn("defend")?1.15:1)*(p.owner===S.player?1+warPath("defend"):1);
 const blockaded = p => !p.port || (p.owner===S.player ? ships(S.player)<1 : ((S.blockade||{})[p.owner]||0)>turn()) || !p.port;

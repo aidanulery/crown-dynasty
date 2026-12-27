@@ -266,7 +266,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .pal text{font:400 15px "IM Fell English",Georgia,serif;fill:#2a1808;pointer-events:none}.pal .st{fill:#ffd76a;font-size:17px;paint-order:stroke;stroke:#2a1808;stroke-width:3px}.prm,.pfig[data-pw]{cursor:pointer;outline:none}.prm:hover .fr,.prm:focus-visible .fr{stroke:#ffd76a;stroke-width:6}.scene .pfig:hover,.scene .pfig:focus-visible{filter:drop-shadow(0 0 7px #ffd76a)}
 .alert{animation:fglow 1.8s ease-in-out infinite}.scene{border:2px solid #6b4a1e;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px #0004;margin:8px 0 12px;background:#2a1808}.ntag text{font-size:13.500px;fill:#fff4d6;paint-order:stroke;stroke:#1a0f05;stroke-width:3.500px;stroke-linejoin:round}.bub text{font-size:15px}.bub{pointer-events:none}
 #modal .btn small{text-align:left}.bfield{width:100%;max-height:min(230px,30vh);background:#2a1808;border:2px solid #6b4a1e;border-radius:6px;margin:6px 0}.bfield text{font-size:13px;fill:#2a1808;paint-order:stroke;stroke:#fff6dc;stroke-width:3px}.lbar{display:grid;grid-template-columns:74px 1fr 104px;gap:8px;align-items:center;font-size:14px;margin:3px 0;text-align:left}.lbar i{height:11px;background:#0002;border:1px solid #6b4a1e;border-radius:6px;overflow:hidden}.lbar em{display:block;height:100%}.whyb{display:grid;gap:4px;font-size:14px;text-align:left}.whyb>div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(40px,1fr) minmax(0,1.1fr);gap:8px;align-items:center}.whyb i{height:9px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--w),#0001 var(--w))}.whyb i.up{--c:#2f7a2a}.whyb i.dn{--c:#8a1f1f}.whyb b.up{color:#235c1f}.whyb b.dn{color:#8a1f1f}.supline{pointer-events:none}.supline.cut{animation:fglow 1.4s infinite}.campaign{border-top:1px solid #b8892d66;margin-top:8px;padding-top:6px}.hours{text-align:left;font-size:15px;margin:6px 0 6px 18px;padding:0}
-.find{cursor:pointer;outline:none}.find:hover path,.find:focus path{filter:brightness(1.12)}.glint{animation:fglint 3.4s ease-in-out infinite;pointer-events:none}@keyframes fglint{0%,55%,100%{opacity:0;transform:scale(.3)}75%{opacity:1;transform:scale(1) rotate(20deg)}}@media(prefers-reduced-motion:reduce){.glint{animation:none}}
+.bcard{border:1px solid #b8892d55;border-radius:6px;padding:8px 10px;margin:8px 0;background:#fff6}.bcard.has{background:#fffaf0;border-color:#b8892d}.bcard .btn{margin-top:6px;width:100%}.quarter>summary .meta{font-weight:400}.find{cursor:pointer;outline:none}.find:hover path,.find:focus path{filter:brightness(1.12)}.glint{animation:fglint 3.4s ease-in-out infinite;pointer-events:none}@keyframes fglint{0%,55%,100%{opacity:0;transform:scale(.3)}75%{opacity:1;transform:scale(1) rotate(20deg)}}@media(prefers-reduced-motion:reduce){.glint{animation:none}}
 .oldpaper{margin:10px 0;padding:16px 20px;background:#f7edcf linear-gradient(160deg,#fffaf0 0,#f1e3bb 100%);border:1px solid #c9b27a;box-shadow:0 2px 8px #0003,inset 0 0 26px #b98f4a33;font:italic 400 18px/1.55 "IM Fell English",Georgia,serif;color:#3a2410;transform:rotate(-.35deg);text-align:left}
 .flame{transform-box:view-box;animation:fflame .9s ease-in-out infinite alternate}.glow{animation:fglow 2.2s ease-in-out infinite}.sway{animation:fsway 5s ease-in-out infinite alternate}.pennon{transform-box:view-box;animation:fpennon 1.6s ease-in-out infinite alternate}.snow circle{animation:fsnow 5s linear infinite}.water{animation:fglow 1s ease-in-out infinite}
 @keyframes fflame{from{transform:scale(1,.92) skewX(-3deg)}to{transform:scale(.94,1.08) skewX(4deg)}}@keyframes fglow{0%,100%{opacity:.75}50%{opacity:1}}.glow{animation-name:fglow2}@keyframes fglow2{0%,100%{opacity:.09}50%{opacity:.17}}@keyframes fsway{from{transform:skewX(-1deg)}to{transform:skewX(1.400deg)}}@keyframes fpennon{from{transform:scaleX(1) skewY(-3deg)}to{transform:scaleX(.88) skewY(5deg)}}@keyframes fsnow{from{transform:translate(0,-60px)}to{transform:translate(-30px,420px)}}
@@ -469,7 +469,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.7.20";
+const VERSION = "pre-alpha v0.8.0";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -921,7 +921,7 @@ function tradeNets(rid=S.player){
  for(const st of sets){ const id=remap(comp.get(st.tile)); st.net=id;
   if(!nets.has(id)) nets.set(id,{id, members:[], food:0, eat:0, res:0, grain:0, goods:{timber:0,stone:0,iron:0,salt:0,peat:0}, people:0, royal:false});
   const N=nets.get(id); N.members.push(st); N.people+=st.people;
-  if(st.town){ if(st.town.capital) N.royal=true; const b=st.town.bld||{}; if(b.mill) N.food+=4; if(b.harbour) N.food+=3; if(b.granary) N.food+=3; if(b.station) N.food+=5; if(st.town.capital&&rid===S.player) N.food+=4*palaceLvl("kitchens"); } }
+  if(st.town){ if(st.town.capital) N.royal=true; for(const k of ["mill","harbour","granary","station"]) N.food+=yieldOf(k,bl(st.town,k),"food"); if(st.town.capital&&rid===S.player) N.food+=4*palaceLvl("kitchens"); } }
  if(!nets.size) return {nets:[], royal:null, tileNet:new Map()};
  const royal = [...nets.values()].find(n=>n.royal) || [...nets.values()].sort((a,b)=>b.people-a.people)[0]; royal.royal=true;
  const best = new Map();   // tile -> [steps, town first, network]
@@ -1109,7 +1109,7 @@ function fleetInit(p){
   away.forEach(e=>{ if(e.ships==null) e.ships=1; }); delete p.ships; }
  p.store ||= {gold:0, salt:0, timber:0}; if(p.store.res!=null){ p.store.timber=(p.store.timber||0)+p.store.res; delete p.store.res; } p.store.salt ??= 0; p.store.timber ??= 0;
 }
-const fleetCap = p => p.port ? (p.bld?.harbour ? FLEET_CAP_HARBOUR : 1) : 0;
+const fleetCap = p => p.port ? (p.bld?.harbour ? FLEET_CAP_HARBOUR+4*(bl(p,"harbour")-1) : 1) : 0;
 const shipsAtSea = p => S.expeditions.filter(e=>e.port===p.id).reduce((n,e)=>n+(e.ships||0),0);
 const fleetTotal = p => (p.fleet||0) + (p.keel!=null?1:0) + shipsAtSea(p);
 const shipPorts = () => owned(S.player).filter(p=>p.port && p.fleet>0);
@@ -2225,8 +2225,8 @@ const CASTLE = [null,
  {name:"Curtain-walled castle", g:800, r:160, def:500},
  {name:"Royal palace",     g:1500, r:280, def:750}];
 const BLD = {
- blacksmith:{name:"Blacksmith", g:120, r:20, kind:"iron", blurb:"Arms the militants: fighting quality +0.08 (up to three smithies count)"},
- barracks:  {name:"Barracks",   g:160, r:30, kind:"arms", blurb:"Drills the levy: knights rally 6% more militants (up to three count)"},
+ blacksmith:{name:"Blacksmith", g:120, r:20, kind:"iron", blurb:"Arms the militants: fighting quality +0.08 (several smithies add up, to a limit)"},
+ barracks:  {name:"Barracks",   g:160, r:30, kind:"arms", blurb:"Drills the levy: knights rally 6% more militants (they add up, to a limit)"},
  market:    {name:"Market",     g:150, r:20, kind:"build", blurb:"+12 gold a season"},
  tavern:    {name:"Tavern",     g:80, r:10, kind:"build", blurb:"+6 gold a season, and the town regrows a little faster"},
  mill:      {name:"Mill",       g:90, r:25, kind:"mill", blurb:"+4 food a season"},
@@ -2236,11 +2236,11 @@ const BLD = {
  hospital:  {name:"Hospital",   g:160, r:30, kind:"stone", blurb:"Disease kills a third as many here, and outbreaks burn out sooner"},
  watchtower:{name:"Watchtower", g:90,  r:20, kind:"stone", blurb:"The town defends 15% better against assault"},
  guildhall: {name:"Guildhall",  g:180, r:30, kind:"build", blurb:"Craft guilds: +1 timber, stone, iron, salt and peat a season"},
- bank:      {name:"Counting house", g:200, r:20, kind:"build", blurb:"Bankers and moneylenders: +8% to all the realm's gold (up to three count)"},
+ bank:      {name:"Counting house", g:200, r:20, kind:"build", blurb:"Bankers and moneylenders: +8% to all the realm's gold (they add up, to a limit)"},
  library:   {name:"Library",    g:140, r:20, kind:"build", blurb:"+1 learning a season towards great inventions"},
  university:{name:"University", g:320, r:50, kind:"stone", blurb:"+3 learning a season towards great inventions", dev:3},
  printing:  {name:"Printing house", g:160, r:20, kind:"iron", blurb:"+2 learning and +5 gold a season", inv:"printing"},
- foundry:   {name:"Cannon foundry", g:260, r:50, kind:"iron", blurb:"Great guns: fighting quality +0.1 (up to two count)", inv:"artillery"},
+ foundry:   {name:"Cannon foundry", g:260, r:50, kind:"iron", blurb:"Great guns: fighting quality +0.1 (they add up, to a limit)", inv:"artillery"},
  observatory:{name:"Observatory", g:220, r:40, kind:"stone", blurb:"+2 learning a season, and our explorers see farther", inv:"telescope"},
  factory:   {name:"Factory",    g:500, r:80, kind:"iron", blurb:"+30 gold, +3 timber and +3 iron a season", inv:"factory"},
  station:   {name:"Railway station", g:420, r:80, kind:"iron", blurb:"+15 gold and +5 food a season: the railway brings grain and buyers", inv:"railway"},
@@ -2300,7 +2300,7 @@ function diseaseSeason(summary){
   if(Math.random() < (0.004 + Math.min(0.012, pop/400000))*(p.bld?.hospital?0.6:1)*sickRisk(p)) startOutbreak(p, summary, ""); }
  const spread=[];
  for(const p of S.places){ const k=p.sick; if(!k) continue; const rid=p.owner;
-  const mult=(p.bld?.chapel?0.5:1)*(p.bld?.hospital?0.34:1)*(k.q?0.5:1)*diseaseMod(rid);
+  const mult=illMult(p)*(k.q?0.5:1)*diseaseMod(rid);
   const n=killPeople(rid, (p.pop ?? townPeople(p))*k.sev*mult, p);
   if(rid===S.player && n) summary.push(`The pestilence in ${p.name} kills ${n.toLocaleString()}.${k.q?" The quarantine holds it inside the walls.":""}`);
   if(rid===S.player && p.capital) royalContagion(summary, mult);
@@ -2324,14 +2324,12 @@ function showInvention(k){ const v=INVENTIONS.find(x=>x.k===k); if(!v) return; c
  modal({title:v.name, body:`<div style="display:flex;gap:14px;align-items:center"><div class="invbig">${invIcon(k)}</div><div><p>In ${S.year}, the scholars and craftsmen of ${pr().name} bring forth ${v.name.replace(/^The /,"the ")}${early>0?`, ${early} years before the rest of the world would have`:""}.</p><p>${v.blurb}</p></div></div>`}); }
 function cityBonus(rid){   // realm-wide effects of city buildings
  const B = {gold:0, food:0, quality:0, rally:0, learn:0, goods:{timber:0,stone:0,iron:0,salt:0,peat:0}, goldMul:1}; let smiths=0, barracks=0, banks=0, foundries=0;
- for(const p of owned(rid)){ const b=p.bld||{};
-  if(b.market) B.gold+=12; if(b.tavern) B.gold+=6; if(b.harbour){ B.gold+=6; B.food+=3; } if(b.mill) B.food+=4;
-  if(b.blacksmith) smiths++; if(b.barracks) barracks++; if(b.bank) banks++; if(b.foundry) foundries++;
-  if(b.granary) B.food+=3; if(b.library) B.learn+=1; if(b.university) B.learn+=3; if(b.printing){ B.learn+=2; B.gold+=5; } if(b.observatory) B.learn+=2;
-  if(b.guildhall) for(const k in B.goods) B.goods[k]+=1;
-  if(b.factory){ B.gold+=30; B.goods.timber+=3; B.goods.iron+=3; } if(b.station){ B.gold+=15; B.food+=5; } if(b.power) B.gold+=40; specBonus(p,B,rid); if(metroLive(p)){ B.gold+=METRO.gold; B.learn+=METRO.learn; } }
- B.quality = 0.08*Math.min(3,smiths) + 0.1*Math.min(2,foundries) + (rid===S.player && hasInv("artillery") ? 0.05 : 0); B.rally += 0.06*Math.min(3,barracks);
- B.goldMul += 0.08*Math.min(3,banks) + (rid===S.player ? (hasInv("clock")?0.05:0) + (hasInv("automobile")?0.1:0) : 0);
+ for(const p of owned(rid)){
+  smiths+=smithPts(bl(p,"blacksmith")); barracks+=smithPts(bl(p,"barracks")); banks+=smithPts(bl(p,"bank")); foundries+=smithPts(bl(p,"foundry"));
+  for(const k in YIELDS){ const l=bl(p,k); if(l) for(const x in YIELDS[k]){ const v=yieldOf(k,l,x); if(x in B.goods) B.goods[x]+=v; else B[x]+=v; } }
+  specBonus(p,B,rid); if(metroLive(p)){ B.gold+=METRO.gold; B.learn+=METRO.learn; } }
+ B.quality = 0.08*Math.min(4,smiths) + 0.1*Math.min(3,foundries) + (rid===S.player && hasInv("artillery") ? 0.05 : 0); B.rally += 0.06*Math.min(4,barracks);
+ B.goldMul += 0.08*Math.min(4,banks) + (rid===S.player ? (hasInv("clock")?0.05:0) + (hasInv("automobile")?0.1:0) : 0);
  if(rid===S.player) B.food+=4*palaceLvl("kitchens");
  return B;
 }
@@ -2439,10 +2437,7 @@ function renderCity(){
  h += `<h4>${p.capital?"The royal castle":"The castle"}</h4><div class="row"><span>${lv?CASTLE[lv].name:"None yet"}</span><span>${lv?`+${CASTLE[lv].def} defence`:""}</span></div>`;
  h += nx ? btn(lv?`Upgrade to a ${nx.name.toLowerCase()}`:`Build a ${nx.name.toLowerCase()}`, `${costText(nx.g,nx.r,"stone")} · 1 deed · +${nx.def} defence${p.capital?` · opens the ${Object.values(ROOMS).filter(r=>r.lvl===lv+1).map(r=>r.n.toLowerCase()).join(" and the ")} in the palace · the consort's affection fades more slowly`:lv===CASTLE.length-2?" · a city with a royal palace can become the capital":""}`, ()=>actCastle(p), S.over||!canAct()||!canPay(nx.g,nx.r,"stone")) : `<p class="note">The finest seat in the kingdom.</p>`;
  h += capitalBtn(p);
- h += `<h4>Buildings</h4>`;
- for(const k in BLD){ const B=BLD[k]; if(B.port && !p.port) continue; if(B.inv && !hasInv(B.inv) && !b[k]) continue;
-  h += b[k] ? `<div class="row"><span>${B.name} ✓</span><span style="max-width:65%">${B.blurb}</span></div>` : btn(`Build a ${B.name.toLowerCase()}`, `${costText(B.g,B.r,B.kind)} · 1 deed · ${B.blurb}${B.dev&&p.dev<B.dev?` · needs a city of development ${B.dev}`:""}`, ()=>actBuilding(p,k), S.over||!canAct()||!canPay(B.g,B.r,B.kind)||(B.dev&&p.dev<B.dev)); }
- { const locked=INVENTIONS.filter(v=>!hasInv(v.k) && Object.values(BLD).some(B=>B.inv===v.k)); if(locked.length) h += `<p class="note">Still to be invented: ${locked.map(v=>`${Object.values(BLD).find(B=>B.inv===v.k).name.toLowerCase()} (${v.name.replace(/^The /,"").toLowerCase()})`).join(", ")}.</p>`; }
+ h += buildingsPanel(p);
  h += `<h4>The city</h4>`;
  { const c=TOWNCOST.develop(p); h += btn("Develop the city", `${costText(c.g,c.r,"develop")} · 1 deed · +${PEOPLE_PER_DEV} people, work for ${PEOPLE_PER_DEV} more, and more streets`, ()=>actImprove(p), S.over||!canAct()||!canPay(c.g,c.r,"develop")); }
  { const c=TOWNCOST.fortify(p); h += btn("Fortify walls", p.fort>=4?"Walls at their height":`${costText(c.g,c.r,"fortify")} · 1 deed · ${FORT_NAME[p.fort+1].toLowerCase()}`, ()=>actFortify(p), S.over||!canAct()||p.fort>=4||!canPay(c.g,c.r,"fortify")); }
@@ -2593,7 +2588,7 @@ function endSeason(){
  villagesSeason(summary);
  viceSeason(summary, E); govSeason(summary, E);
  districtSeason(summary);
- housingSeason(summary); metroSeason(S.player,summary);
+ housingSeason(summary); rankSeason(); metroSeason(S.player,summary);
  diseaseSeason(summary); researchSeason(summary);
  if(!S.starving) regrow(S.player);
  for(const r of Object.values(S.realms)) if(r.alive && r.id!==S.player) regrow(r.id);

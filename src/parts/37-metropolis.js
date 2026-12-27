@@ -15,7 +15,7 @@ const metroNeed = (k,rid=S.player) => metrosOf(rid).length*(METRO.goods[k]||0);
 
 /* ---------- who comes, and why ---------- */
 const DRAWS = {market:["trade",60],harbour:["trade",80],bank:["trade",40],guildhall:["trade",30],tavern:["trade",25],station:["trade",60],factory:["trade",20], university:["study",140],library:["study",50],observatory:["study",70],printing:["study",40],chapel:["study",15]};
-function metroVisitors(p){ const L=[]; for(const k in DRAWS) if(p.bld?.[k]) L.push({n:BLD[k].name,w:DRAWS[k][0],v:DRAWS[k][1]});
+function metroVisitors(p){ const L=[]; for(const k in DRAWS) if(bl(p,k)) L.push({n:bldName(p,k),w:DRAWS[k][0],v:drawOf(k,bl(p,k))});
  const n=Math.min(6,routesOf(p.owner).filter(k=>k.split("-").includes(String(p.tile))).length); if(n) L.push({n:`${n} trade route${n>1?"s":""} into the city`,w:"trade",v:n*15});
  if(p.bld?.market&&p.owner===S.player){ const a=Object.keys(S.trade||{}).filter(r=>S.realms[r]?.alive).length+myDeals().length; if(a) L.push({n:"Trade with other kingdoms",w:"trade",v:Math.min(100,a*25)}); }
  const sum=w=>L.filter(x=>x.w===w).reduce((s,x)=>s+x.v,0); return {L, trade:sum("trade"), study:sum("study"), all:sum("trade")+sum("study")}; }
@@ -38,7 +38,7 @@ function metroSeason(rid, out){ const G=rid===S.player?goodsOf(S):goodsOf(S.real
 
 /* ---------- other kingdoms: the same tests, the same price, the same deed ---------- */
 function aiMetro(r){ if(r.ap<1||r.gold<METRO.g||metrosOf(r.id).length>=1) return; const E=economy(r.id); for(const p of owned(r.id)) if(metroReady(p)&&E.netFood>=METRO.food+5&&Object.keys(METRO.goods).every(k=>E.goods[k]>=METRO.goods[k]||goodsOf(r)[k]>=METRO.goods[k]*20)){ if(!aiPay(r,METRO.g,METRO.r,true,"charter")){ aiMarket(r,METRO.r,"charter"); return; } raiseMetro(p); log(`${p.name} in ${r.name} becomes a metropolis.`); if(known(r.id)) ABROAD.push(`${p.name}, in ${r.name}, has become a metropolis.`); return; } }
-function aiCityBuild(r,p){ if(!p.capital&&p.dev<4) return; const L=Object.keys(BLD).filter(k=>{ const b=BLD[k]; return !p.bld[k]&&!b.inv&&(!b.port||p.port)&&!(b.dev&&p.dev<b.dev)&&r.gold>=b.g*2; }); const k=pick(L); if(k&&aiPay(r,BLD[k].g,BLD[k].r,true,BLD[k].kind)) p.bld[k]=1; }
+function aiCityBuild(r,p){ if(!p.capital&&p.dev<4) return; cityInit(p); const L=cityChoices(p,()=>false).filter(c=>r.gold>=c.g*2), c=pick(L); if(c&&aiPay(r,c.g,c.r,true,c.kind)){ p.bld[c.k]=c.l; if(c.l>=3&&known(r.id)) ABROAD.push(`${p.name}, in ${r.name}, now has ${aThing(rankName(c.k,c.l))}.`); } }
 
 /* ---------- the panel, in the city and on the Cities page ---------- */
 function metroPanel(p){ if(p.metro){ const s=p.metro.short||0; return `<div class="inset">${sec("The metropolis",`since ${when(p.metro.since)}`)}${s?`<div class="notice bad">${ic("warn",16)}<span>It went short ${s} season${s>1?"s":""} running. At ${METRO.falls} it is a metropolis no longer.</span></div>`:""}<div class="facts"><span>${ic("star",14)} works beside it +${METRO.near}, a land further +${METRO.far}</span><span>${ic("gold",14)} +${METRO.gold} gold, +${METRO.learn} learning</span><span>${ic("shield",14)} far harder to take</span></div><div class="meta">Consumes ${metroBill()}.</div></div>`; }

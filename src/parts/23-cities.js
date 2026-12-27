@@ -11,7 +11,7 @@ const housesNeeded = p => (p.houses||0)+Math.ceil(((p.pop??townPeople(p))-housin
 const crowding = p => (p.pop??townPeople(p))/Math.max(1,housing(p));
 const cityWorks = p => { let n=0; const seen=new Set([p.tile]); let ring=[p.tile]; for(let d=0;d<2;d++){ const nx=[]; for(const i of ring) for(const j of NEI[i]) if(!seen.has(j)&&S.tiles[j]===p.owner){ seen.add(j); nx.push(j); if(hasDevs(j)&&!devsAt(j).village) n++; } ring=nx; } return n; };
 /* how many people the city can give work to */
-const cityWork = p => townPeople(p)+60*Object.keys(p.bld||{}).filter(k=>k!=="castle"&&p.bld[k]).length+25*Math.min(10,cityWorks(p))+(specOf(p)?80*specLvl(p):0);
+const cityWork = p => townPeople(p)+buildWork(p)+25*Math.min(10,cityWorks(p))+(specOf(p)?80*specLvl(p):0);
 
 function cityGrowth(p){ const mine=p.owner===S.player, pop=p.pop??townPeople(p), work=cityWork(p), b=p.bld||{}, d=mine?districtOf(p.tile):null, un=d?.unrest||0, r=S.realms[p.owner], starving=mine?S.starving:r?.starving, L=[], add=(n,v)=>{ if(v) L.push({n,v}); };
  add("Families and newcomers",0.010); if(starving) add("Hunger",-0.03); else if((mine?S.food:r?.food||0)>60) add("Full granaries",0.003); if(mine&&relief()) add("Food relief",0.003);
@@ -20,7 +20,7 @@ function cityGrowth(p){ const mine=p.owner===S.player, pop=p.pop??townPeople(p),
  if(mine){ if(d) add(un===0?"A contented district":un>=4?"Riots":un>=2?"Unrest":"",un===0?0.003:un>=4?-0.014:un>=2?-0.006:0); const t=taxOf().regrow; if(t!==1) add(t>1?"Low taxes":"Heavy taxes",+((t-1)*0.008).toFixed(4)); }
  const s=specOf(p); if(s==="fort") add("Soldiers' town",-0.002*specLvl(p)); if(s==="port") add("Ships and strangers",0.002*specLvl(p));
  let g=L.reduce((a,x)=>a+x.v,0); const c=crowding(p), hold=[]; if(starving) hold.push("hunger"); if(p.sick) hold.push("sickness"); if(un>=2) hold.push("unrest");
- if(g>0&&pop>=work){ g=0; hold.push("no more work: develop the city, or put up buildings"); } if(pop>work*1.12) g=Math.min(g,-0.005);
+ if(g>0&&pop>=work){ g=0; hold.push("no more work: develop the city, or put up or raise buildings"); } if(pop>work*1.12) g=Math.min(g,-0.005);
  if(c>1.12&&g>0){ g=0; hold.push("no homes left"); } else if(c>=1&&g>0){ g*=0.4; hold.push("too few homes"); }
  return {rate:clamp(g,-0.03,0.035), L, hold, work, crowd:c, homes:Math.max(0,housesNeeded(p)-(p.houses||0)), next:Math.round(pop*clamp(g,-0.03,0.035))}; }
 function regrow(rid){ for(const t of owned(rid)){ if(t.hungryT===turn()) continue; cityInit(t); const G=cityGrowth(t); t.pop=Math.max(MIN_TOWN_PEOPLE,Math.min(Math.max(t.pop,Math.ceil(G.work)),t.pop+(G.rate>0?Math.ceil(t.pop*G.rate):Math.round(t.pop*G.rate)))); } }
