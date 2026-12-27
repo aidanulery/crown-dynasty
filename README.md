@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.7.7**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.7.8**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -203,3 +203,8 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
 - v0.5.26 — Governors over several districts. On the Districts page two or more districts (not the capital's) can be joined into one territory with a name of its own, such as "American Mexico", under one governor. It costs no deed. You choose how freely it runs itself, and can change that at any time: under orders (keeps a quarter of its gold, one work a season, and we can still build there), self-governing (half, two works and city buildings) or home rule (three quarters, four works and city buildings). A governor calms every district of the territory as a duke would. Districts can be added or taken out one by one, and the whole territory can be brought back under the crown at once and free, chest included. A governor who hates you may declare independence, but not while under orders. Territories have a gold border and their name on the map. Viceroys and governors now also build a mix of farms and mines instead of one after another of the same.
 - v0.5.27 — Territories under a governor no longer have a gold border on the map. Their lands show in a slightly lighter shade of the kingdom's own color instead, and return to the full color when they are brought back under the crown.
 - v0.7.7 (renamed from v0.5.27) — the same game as v0.5.27 under a new version number. Saves from v0.5.3 on still load.
+- v0.7.8 — Causes of death, stone from gold mines, and marriages for the whole bloodline (stage 1 of 9).
+  - The death screen says what killed the sovereign, in its own box: battle, an old wound, a duel, murder, poison, childbirth, the pestilence, illness, an accident, old age and more, with where and against whom when the game knows. The cause also stands on the person's page, on their family card and in the Chronicle. Sovereigns who died in older saves are read back from the log.
+  - Wounds and births are real causes now: an open wound carries a small risk of death each season until it heals, and a birth is fatal about 7 times in 1,000. The Physician's Rooms lower both.
+  - A level I gold mine also yields 2 stone a season, shown on the tile and in the stone breakdown, for every kingdom.
+  - The Romance page lists everyone of your blood who is free to marry. For each: every court abroad with its odds and what it brings, matches at court, suitors with a dowry, and matches within the family. Children are promised and wed at sixteen; at court both must be eighteen.

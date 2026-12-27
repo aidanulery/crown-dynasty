@@ -2,6 +2,7 @@
    the lines that count always add up to the figure in the top bar (test: tests/ledger.mjs). */
 function goodLedger(k, T=tradeNets(S.player), E=economy(S.player)){ const me=S.player, W=Object.keys(GOOD_WORKS).find(t=>GOOD_WORKS[t].good===k), L=[], lost=[]; let wild=0, wildLost=0, raw=0, stuck=0;
  for(let i=0;i<S.tiles.length;i++){ if(S.tiles[i]!==me) continue; const d=S.devs[i], roy=!!T.royal&&T.tileNet.get(i)===T.royal.id, un=!!S.unint?.[i];
+  if(k==="stone"&&mineStone(i)){ const row={i,y:MINE_STONE,n:"Gold mine, level I",w:"good stone from the richest vein"}; if(un) lost.push({...row,why:"conquered land in no district"}), stuck+=MINE_STONE; else if(!roy) lost.push({...row,why:"cut off from the capital"}), stuck+=MINE_STONE; else L.push(row), raw+=MINE_STONE; }
   if(d?.[W]){ const y=siteYield(i,W), c=cityBeside(i), t=S.places[S.homes?.[i]], row={i, y, n:`${DEV[W].name}, level ${MINE[workLvl(d[W])].lvl}`, w:c?`beside ${c.name}`:t?`countryside of ${t.name}`:"far from any town"}; if(un) lost.push({...row,why:"conquered land in no district"}), stuck+=y; else if(!roy) lost.push({...row,why:"cut off from the capital"}), stuck+=y; else L.push(row), raw+=y; }
   else if(!TOWNAT.has(i)&&!hasDevs(i)&&!un&&tileGood(i)===k){ if(roy) wild++; else wildLost++; } }
  raw+=wild*RES_PER_WILD_TILE; const cb=cityBonus(me).goods?.[k]||0; raw+=cb; stuck+=wildLost*RES_PER_WILD_TILE; return {W, L:L.sort((a,b)=>b.y-a.y), lost:lost.sort((a,b)=>b.y-a.y), wild, wildLost, guild:cb, top:Math.max(0,E.goods[k]-raw), total:E.goods[k], trade:dealNet(k), stuck}; }

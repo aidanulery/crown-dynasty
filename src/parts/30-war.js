@@ -48,10 +48,10 @@ function disband(a){ S.armies=armies().filter(x=>x!==a); }
 
 /* ---------- what becomes of commanders ---------- */
 function kingFalls(how){ const sum=[]; succession(sum,how); if(S.over) return; if(DEATH_EVT){ showDeathScreen(DEATH_EVT); DEATH_EVT=null; } }
-function cmdFate(a, won, by, late){ const p=cmdOf(a); if(!p) return null; const x=Math.random()*100, brave=has(p,"brave")?1.4:has(p,"craven")?0.5:1, k=(won?3:10)*brave, c=(won?0:17)*(has(p,"craven")?1.5:1), w=(won?7:13)*brave, mine=a.rid===S.player, R0=S.realms[a.rid];
- if(x<k){ a.cmd=null; if(p.id===S.rulerId){ late.push(()=>kingFalls("fell in battle")); return {p,k:"killed",t:`${p.name}, the sovereign, was killed`}; } if(realmOfRuler(p)){ aiRulerDies(R0,[], "has fallen in battle"); if(living(p)){ p.died=S.year; } } else if(mine){ dies(p,"fell in battle"); ripple(p,-6,`${p.name} died in your war`,30); } else p.died=S.year; return {p,k:"killed",t:`${p.name} was killed`}; }
+function cmdFate(a, won, by, late, at=a.tile){ const p=cmdOf(a); if(!p) return null; const where=at!=null&&at>=0?` at ${placeName(at)}`.replace(" at the "," in the "):"", foe=S.realms[by]?.name; const x=Math.random()*100, brave=has(p,"brave")?1.4:has(p,"craven")?0.5:1, k=(won?3:10)*brave, c=(won?0:17)*(has(p,"craven")?1.5:1), w=(won?7:13)*brave, mine=a.rid===S.player, R0=S.realms[a.rid];
+ if(x<k){ a.cmd=null; if(p.id===S.rulerId){ late.push(()=>kingFalls(`fell in battle${where}${foe?`, against ${foe}`:""}`)); return {p,k:"killed",t:`${p.name}, the sovereign, was killed`}; } if(realmOfRuler(p)){ aiRulerDies(R0,[], "has fallen in battle"); if(living(p)) passAway(p,`fell in battle${where}`); } else if(mine){ dies(p,`fell in battle${where}`); ripple(p,-6,`${p.name} died in your war`,30); } else passAway(p,`fell in battle${where}`); return {p,k:"killed",t:`${p.name} was killed`}; }
  if(x<k+c){ a.cmd=null; if(by===S.player){ p.jail={t:turn(),why:"taken in battle"}; if(!S.prison.includes(p.id)) S.prison.push(p.id); addScore(S.player,a.rid,realmOfRuler(p)?35:8); } else if(mine){ if(p.id===S.rulerId){ late.push(()=>modal(()=>EVENTS.kingTaken({by}))); return {p,k:"captured",t:`${p.name}, the sovereign, was taken prisoner`}; } strip(p); p.captive={by,t:turn(),g:60+power(p)*10}; addScore(by,S.player,6); S.events.push({kind:"captive",id:p.id}); } else { p.captive={by,t:turn(),g:0}; if(realmOfRuler(p)){ addScore(by,a.rid,35); p.captive=null; } } return {p,k:"captured",t:`${p.name} was captured`}; }
- if(x<k+c+w){ p.hurt=turn()+RI(2,5); return {p,k:"wounded",t:`${p.name} was wounded`}; }
+ if(x<k+c+w){ wounded(p,RI(2,5),`a wound taken in battle${where}`); return {p,k:"wounded",t:`${p.name} was wounded`}; }
  return {p,k:"well",t:`${p.name} came through unhurt`}; }
 
 /* ---------- battle in the field ---------- */
