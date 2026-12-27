@@ -1,4 +1,4 @@
-# What every tab and button is for (v0.7.15)
+# What every tab and button is for (v0.7.16)
 
 The audit this work started from is in `AUDIT-v0.5.3.md`, with each item ticked off. This is where things stand now.
 `node tests/audit-ui.mjs` prints the full list of buttons as the game draws them; `tests/finish.mjs` fails if a tab is
