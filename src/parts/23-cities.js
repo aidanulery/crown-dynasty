@@ -5,13 +5,13 @@
    ===================================================================== */
 const HOMES = {house:{n:"house",cap:25,g:8}, row:{n:"row house",cap:60,g:22,r:1,dev:3,from:"plain houses"}, ten:{n:"tenement",cap:140,g:55,r:3,dev:5,from:"row houses, then plain houses"}};
 const rowsOf = p => p.rows||0, tensOf = p => p.tens||0, plainOf = p => Math.max(0,(p.houses||0)-rowsOf(p)-tensOf(p));
-const housing = p => plainOf(p)*HOMES.house.cap+rowsOf(p)*HOMES.row.cap+tensOf(p)*HOMES.ten.cap;
+const housing = p => plainOf(p)*HOMES.house.cap+rowsOf(p)*HOMES.row.cap+tensOf(p)*HOMES.ten.cap+landHomes(p);
 /* in plain houses: what is standing, and what is still missing (or, below that, to spare) */
 const housesNeeded = p => (p.houses||0)+Math.ceil(((p.pop??townPeople(p))-housing(p))/PEOPLE_PER_HOUSE);
 const crowding = p => (p.pop??townPeople(p))/Math.max(1,housing(p));
 const cityWorks = p => { let n=0; const seen=new Set([p.tile]); let ring=[p.tile]; for(let d=0;d<2;d++){ const nx=[]; for(const i of ring) for(const j of NEI[i]) if(!seen.has(j)&&S.tiles[j]===p.owner){ seen.add(j); nx.push(j); if(hasDevs(j)&&!devsAt(j).village) n++; } ring=nx; } return n; };
 /* how many people the city can give work to */
-const cityWork = p => townPeople(p)+buildWork(p)+25*Math.min(10,cityWorks(p))+(specOf(p)?80*specLvl(p):0);
+const cityWork = p => townPeople(p)+buildWork(p)+landWork(p)+25*Math.min(10,cityWorks(p))+(specOf(p)?80*specLvl(p):0);
 
 function cityGrowth(p){ const mine=p.owner===S.player, pop=p.pop??townPeople(p), work=cityWork(p), b=p.bld||{}, d=mine?districtOf(p.tile):null, un=d?.unrest||0, r=S.realms[p.owner], starving=mine?S.starving:r?.starving, L=[], add=(n,v)=>{ if(v) L.push({n,v}); };
  add("Families and newcomers",0.010); if(starving) add("Hunger",-0.03); else if((mine?S.food:r?.food||0)>60) add("Full granaries",0.003); if(mine&&relief()) add("Food relief",0.003);
