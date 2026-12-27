@@ -4,7 +4,7 @@ A historical strategy game set in fictional 1500s Europe. Rule a kingdom, wage w
 
 - `src/game.src.html` + `src/parts/*.js` + `src/mapdata.js` — the source; `node tools/build.mjs` inlines them.
 - `tests/` — browser tests: `cd tests && npm i`, then `node tests/run.mjs`. `tools/release.sh` does a whole release.
-- `index.html` — latest build (currently **pre-alpha v0.7.10**). Open it in a browser.
+- `index.html` — latest build (currently **pre-alpha v0.7.11**). Open it in a browser.
 - `versions/` — every released version, one folder each.
 - `src/` — game source (`game.src.html`), map data (`mapdata.js`), town list (`places.json`) and the map generator (`gen.mjs`).
 - `tools/` — `build.mjs` (builds `index.html`), `audit-coast.mjs` (coastline audit), `coast-shots.mjs` (coastline screenshots).
@@ -219,3 +219,4 @@ python3 tools/terrain.py          # writes TERRAIN into src/mapdata.js
   - Cities become known for what is built in them: trade port, university town, fortress, holy city, city of crafts, city of bankers. Each has three levels, a gift and a price, and can be changed once in two years.
   - A metropolis now needs 2,000 people and a city known for something at level 2, besides the 8 buildings, 300 visitors and 30 years.
   - Other kingdoms grow by the same rules and now pay for every house. Fixed: the farm's description wrongly mentioned stone; that belongs to the gold mine.
+- v0.7.11 — The name of a governed territory no longer has a pale band behind it on the map.
