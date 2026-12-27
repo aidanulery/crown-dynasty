@@ -31,8 +31,8 @@ function housingSeason(summary){ for(const p of S.places){ if(!S.realms[p.owner]
 /* homes of a larger kind take the place of smaller ones on the same plots */
 function rebuildCount(p,k){ return k==="row"?plainOf(p):plainOf(p)+rowsOf(p); }
 function rebuildHomes(p,k,n){ if(k==="row"){ p.rows=rowsOf(p)+n; } else { const a=Math.min(n,rowsOf(p)); p.rows=rowsOf(p)-a; p.tens=tensOf(p)+n; } }
-function actRebuild(p,k,n){ const H=HOMES[k]; n=Math.min(n,rebuildCount(p,k)); if(n<1||p.dev<H.dev||S.over||!canPay(H.g*n,H.r*n,"build")||!useAP()) return; payCost(H.g*n,H.r*n,"build"); rebuildHomes(p,k,n); LAYOUT.clear(); toast(`${n} ${H.n}s now stand in ${p.name}: homes for ${housing(p).toLocaleString()}.`); after(); }
-function actHouses(p, n){ cityInit(p); const free = cityLayout(p).houseSlots - p.houses; n = Math.min(n, free); if(n<=0 || S.over || S.gold < n*HOUSE_COST || !useAP()) return; S.gold -= n*HOUSE_COST; p.houses += n; toast(`${n} new house${n>1?"s":""} raised in ${p.name}.`); after(); }
+function actRebuild(p,k,n){ const H=HOMES[k]; n=Math.min(n,rebuildCount(p,k)); if(n<1||p.dev<H.dev||S.over||!canPay(H.g*n,H.r*n,"build")||!useAP()) return; payCost(H.g*n,H.r*n,"build"); rebuildHomes(p,k,n); toast(`${n} ${H.n}s now stand in ${p.name}: homes for ${housing(p).toLocaleString()}.`); after(); }
+function actHouses(p, n){ cityInit(p); const free = plotsOf(p) - p.houses; n = Math.min(n, free); if(n<=0 || S.over || S.gold < n*HOUSE_COST || !useAP()) return; S.gold -= n*HOUSE_COST; p.houses += n; toast(`${n} new house${n>1?"s":""} raised in ${p.name}.`); after(); }
 
 /* ---------- what a city is known for ----------
    Earned by what is built there. The first building of each list is the one it cannot do without; two of the list make it known, three make it

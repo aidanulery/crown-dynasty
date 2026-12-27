@@ -24,7 +24,7 @@ const cityBlds = p => Object.keys(p.bld||{}).filter(k=>k!=="castle"&&p.bld[k]).l
 function metroTests(p){ const V=metroVisitors(p), pop=p.pop??townPeople(p); return [
  {n:"People",a:pop,b:METRO.people}, {n:"Buildings",a:cityBlds(p),b:METRO.blds}, {n:"Visitors a season",a:V.all,b:METRO.visitors,V}, {n:"Years as a city",a:cityYears(p),b:METRO.years}, {n:"Known for something (level)",a:specLvl(p),b:METRO.spec}].map(t=>({...t,ok:t.a>=t.b})); }
 const metroReady = p => !p.metro && !(p.owner===S.player&&districtOf(p.tile)?.colonial) && metroTests(p).every(t=>t.ok);
-function raiseMetro(p){ p.metro={since:turn(),short:0}; LAYOUT.clear(); syncMetros(); }
+function raiseMetro(p){ p.metro={since:turn(),short:0}; syncMetros(); }
 function actMetro(p){ if(p.owner!==S.player||!metroReady(p)||S.over||!canPay(METRO.g,METRO.r,"charter")||!useAP()) return; payCost(METRO.g,METRO.r,"charter"); raiseMetro(p); bump(12); log(`${p.name} becomes a metropolis.`,true);
  modal({title:`${p.name}, a Metropolis`, body:`<p>The mayor asks for a larger chair. Three foreign guidebooks now describe ${p.name}, and two of them have been there.</p><div class="row"><span>Works beside it</span><span>+${METRO.near} or more</span></div><div class="row"><span>Works a land further</span><span>+${METRO.far} or more</span></div><div class="row"><span>The city</span><span>+${METRO.gold} gold, +${METRO.learn} learning, room for ${METRO.levels*PEOPLE_PER_DEV} more people</span></div><div class="row"><span>It consumes</span><span>${metroBill()}</span></div>`, choices:[{label:"Long may it grow"}]}); after(); }
 const metroBill = () => `${METRO.food} food, ${goodsText(METRO.goods)} a season`;
@@ -33,7 +33,7 @@ const metroBill = () => `${METRO.food} food, ${goodsText(METRO.goods)} a season`
 function metroSeason(rid, out){ const G=rid===S.player?goodsOf(S):goodsOf(S.realms[rid]), hungry=rid===S.player?S.starving:S.realms[rid].starving; for(const p of metrosOf(rid)){ const lack=Object.keys(METRO.goods).filter(k=>(G[k]||0)<METRO.goods[k]); for(const k in METRO.goods) G[k]=Math.max(0,(G[k]||0)-METRO.goods[k]);
   if(!lack.length&&!hungry){ if(p.metro.short&&out) out.push(`${p.name} has all it needs again, and its markets are full.`); p.metro.short=0; continue; }
   p.metro.short=(p.metro.short||0)+1; const what=[hungry?"food":"",...lack.map(k=>GOODS[k].name.toLowerCase())].filter(Boolean).join(", "); if(p.metro.short>=3) p.pop=Math.max(MIN_TOWN_PEOPLE,Math.round(p.pop*0.96));
-  if(p.metro.short>=METRO.falls){ delete p.metro; LAYOUT.clear(); log(`${p.name} is a metropolis no longer.`,rid===S.player); out?.push(`<b>${p.name} is a metropolis no longer.</b> Two years without enough ${what} have emptied its grand streets.`); }
+  if(p.metro.short>=METRO.falls){ delete p.metro; log(`${p.name} is a metropolis no longer.`,rid===S.player); out?.push(`<b>${p.name} is a metropolis no longer.</b> Two years without enough ${what} have emptied its grand streets.`); }
   else out?.push(`<b>${p.name} goes short of ${what}.</b> Its hinterland yields as any other land until it is supplied${p.metro.short>=3?", and people are leaving":""}. ${METRO.falls-p.metro.short} more season${METRO.falls-p.metro.short>1?"s":""} like this and it is a metropolis no longer.`); } syncMetros(); }
 
 /* ---------- other kingdoms: the same tests, the same price, the same deed ---------- */

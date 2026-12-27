@@ -466,7 +466,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.7.11";
+const VERSION = "pre-alpha v0.7.12";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1360,7 +1360,7 @@ function aiFoundCity(r, i){ if(charterBlock(i, r.id)) return false;
 }
 function aiCityWorks(r){   // building in their cities takes a deed each time, as it does for us
  for(const p of owned(r.id)){ cityInit(p); if(r.ap<1) return;
-  { const miss=housesNeeded(p)-p.houses, free=cityLayout(p).houseSlots-p.houses, need=Math.min(free,40,miss+Math.ceil(p.houses*0.06)); if(miss>0 && need>0 && r.gold>=need*HOUSE_COST+60){ r.gold-=need*HOUSE_COST; p.houses+=need; r.ap--; continue; }
+  { const miss=housesNeeded(p)-p.houses, free=plotsOf(p)-p.houses, need=Math.min(free,40,miss+Math.ceil(p.houses*0.06)); if(miss>0 && need>0 && r.gold>=need*HOUSE_COST+60){ r.gold-=need*HOUSE_COST; p.houses+=need; r.ap--; continue; }
    if(miss>0 && free<miss){ const k=p.dev>=5?"ten":p.dev>=3?"row":null, H=HOMES[k], n=k?Math.min(10,rebuildCount(p,k)):0; if(n&&r.gold>=H.g*n*1.5&&aiPay(r,H.g*n,H.r*n,true,"build")){ rebuildHomes(p,k,n); continue; } } }
   if(r.gold<500) continue;
   const c=TOWNCOST.develop(p); if(Math.random()<0.25 && r.gold>=c.g*2 && aiPay(r,c.g,c.r,false,"develop")){ p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; r.ap--; continue; }
@@ -2365,56 +2365,6 @@ function segDist(px,py,ax,ay,bx,by){ const dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy||1;
 const LAYOUT = new Map();
 function seaAngle(p){ cellInit(); const [x,y]=CELLC[p.tile], ns=NEI[p.tile]; if(!ns.length) return Math.atan2(y-400,x-500);
  let ax=0, ay=0; for(const j of ns){ ax+=CELLC[j][0]; ay+=CELLC[j][1]; } ax/=ns.length; ay/=ns.length; return Math.atan2(y-ay, x-ax); }
-function cityLayout(p){
- cityInit(p); const lvl=p.dev+(p.metro?METRO.levels:0), key=p.id+":"+p.seed+":"+lvl; if(LAYOUT.has(key)) return LAYOUT.get(key);
- const r=rngFrom(p.seed), R = Math.min(300, 135 + 18*lvl), pattern = ["radial","grid","winding"][Math.floor(r()*3)];
- // coast for ports: the sea lies beyond a wavy line on the seaward side
- let sea=null;
- if(p.port){ const a=seaAngle(p), d=R*0.92+r()*30, nx=Math.cos(a), ny=Math.sin(a), tx=-ny, ty=nx, pts=[];
-  for(let s=-900; s<=900; s+=60){ const w=Math.sin(s/90+r()*2)*14 + (r()-.5)*10; pts.push([CX+nx*(d+w)+tx*s, CY+ny*(d+w)+ty*s]); }
-  sea={a, d, nx, ny, pts}; }
- const inSea = (x,y) => sea && ((x-CX)*sea.nx + (y-CY)*sea.ny) > sea.d - 6;
- // roads
- const roads=[]; const add=(pts,w)=>{ const keep=[]; for(const q of pts){ if(inSea(q[0],q[1])) break; keep.push(q); } if(keep.length>1) roads.push({pts:keep,w}); };
- const gates = 3 + Math.floor(r()*3), rot = r()*Math.PI*2, mains=[];
- for(let g=0; g<gates; g++){ let a = rot + g*2*Math.PI/gates + (r()-.5)*0.6; if(sea && Math.cos(a-sea.a)>0.55) a += Math.PI*0.5;
-  const pts=[[CX+Math.cos(a)*24, CY+Math.sin(a)*24]]; let ang=a;
-  for(let d=60; d<=R+260; d+=55){ ang += (r()-.5)*(pattern==="winding"?0.5:0.18); const last=pts[pts.length-1]; pts.push([last[0]+Math.cos(ang)*55, last[1]+Math.sin(ang)*55]); }
-  add(pts,15); mains.push(a); }
- if(pattern==="grid"){ const sp=52+r()*18, rr=r()*Math.PI, cs=Math.cos(rr), sn=Math.sin(rr);
-  for(let k=-6;k<=6;k++){ for(const dir of [0,1]){ const pts=[]; for(let t=-R;t<=R;t+=18){ const u=k*sp+(r()-.5)*6, v=t; const x=dir?u:v, y=dir?v:u; const X=CX+x*cs-y*sn, Y=CY+x*sn+y*cs; if(Math.hypot(X-CX,Y-CY)<R*0.98) pts.push([X,Y]); else if(pts.length) break; } if(pts.length>3) add(pts,9); } } }
- else if(pattern==="radial"){ for(const f of [0.45,0.78]){ const rr=R*f, a0=r()*Math.PI*2, span=Math.PI*(1.2+r()*0.8), pts=[]; for(let t=0;t<=span;t+=0.12){ const a=a0+t; pts.push([CX+Math.cos(a)*rr*(1+(r()-.5)*0.06), CY+Math.sin(a)*rr*(1+(r()-.5)*0.06)]); } add(pts,10); }
-  for(const a of mains) for(let d=R*0.25; d<R*0.95; d+=36+r()*30){ const side=r()<.5?-1:1, b=a+side*(Math.PI/2+(r()-.5)*0.6), sx=CX+Math.cos(a)*d, sy=CY+Math.sin(a)*d, L=40+r()*70, pts=[[sx,sy]]; let ang=b; for(let s=22;s<=L;s+=22){ ang+=(r()-.5)*0.4; const q=pts[pts.length-1]; pts.push([q[0]+Math.cos(ang)*22, q[1]+Math.sin(ang)*22]); } add(pts,9); } }
- else { const grow=(x,y,a,depth)=>{ const pts=[[x,y]]; let ang=a, L=50+r()*90; for(let s=18;s<=L;s+=18){ ang+=(r()-.5)*0.7; const q=pts[pts.length-1], nx2=q[0]+Math.cos(ang)*18, ny2=q[1]+Math.sin(ang)*18; if(Math.hypot(nx2-CX,ny2-CY)>R) break; pts.push([nx2,ny2]); } add(pts,9);
-   if(depth<2 && pts.length>3 && r()<0.6){ const q=pts[Math.floor(pts.length/2+r()*pts.length/2)]; grow(q[0],q[1],ang+(r()<.5?-1:1)*(1.0+r()*0.7),depth+1); } };
-  for(const a of mains) for(let d=R*0.38; d<R*0.92; d+=70+r()*50) grow(CX+Math.cos(a)*d, CY+Math.sin(a)*d, a+(r()<.5?-1:1)*(Math.PI/2+(r()-.5)*0.5), 1); }
- const segs=[]; for(const rd of roads) for(let k=1;k<rd.pts.length;k++) segs.push([...rd.pts[k-1],...rd.pts[k],rd.w]);
- const clearOfRoads=(x,y,pad)=>segs.every(s=>segDist(x,y,s[0],s[1],s[2],s[3]) > s[4]/2+pad);
- const nearRoad=(x,y)=>segs.some(s=>segDist(x,y,s[0],s[1],s[2],s[3]) < s[4]/2+40);
- const roadGap=(x,y)=>Math.min(...segs.map(s=>segDist(x,y,s[0],s[1],s[2],s[3])-s[4]/2));
- // big sites for buildings near the square, then house plots along every road
- const sites=[], plots=[];
- // the castle takes the open ground furthest from any road, away from the sea and the square
- let castle=[CX,CY-R*0.5], best=-1;
- for(let k=0;k<160;k++){ const a=r()*Math.PI*2, d=R*(0.38+r()*0.3), x=CX+Math.cos(a)*d, y=CY+Math.sin(a)*d; if(inSea(x,y) || (sea && ((x-CX)*sea.nx+(y-CY)*sea.ny) > sea.d-90)) continue; const g=roadGap(x,y); if(g>best){ best=g; castle=[x,y]; } }
- for(let tries=0; tries<1400 && sites.length<8; tries++){ const a=r()*Math.PI*2, d=48+r()*r()*R*0.62, x=CX+Math.cos(a)*d, y=CY+Math.sin(a)*d;
-  if(inSea(x,y) || !clearOfRoads(x,y,20) || !nearRoad(x,y) || Math.hypot(x-castle[0],y-castle[1])<80 || sites.some(s=>Math.hypot(s[0]-x,s[1]-y)<56)) continue; sites.push([x,y]); }
- for(const rd of roads) for(let k=1;k<rd.pts.length;k++){ const [ax,ay]=rd.pts[k-1], [bx,by]=rd.pts[k], L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax);
-  for(let t=6;t<L;t+=9.5) for(const side of [-1,1]) for(const row of [6.5,15.5]){ const off=rd.w/2+row, x=ax+(bx-ax)*t/L - Math.sin(ang)*off*side, y=ay+(by-ay)*t/L + Math.cos(ang)*off*side;
-   const dc=Math.hypot(x-CX,y-CY); if(dc<34 || dc>R*1.02 || inSea(x,y) || Math.hypot(x-castle[0],y-castle[1])<64 || sites.some(s=>Math.hypot(s[0]-x,s[1]-y)<28) || !clearOfRoads(x,y,3.5) || plots.some(q=>Math.hypot(q[0]-x,q[1]-y)<8.6)) continue;
-   plots.push([x,y,ang*180/Math.PI,Math.floor(r()*3)]); } }
- sites.sort((a,b)=>Math.hypot(a[0]-CX,a[1]-CY)-Math.hypot(b[0]-CX,b[1]-CY));     // the town centre takes the community buildings
- plots.sort((a,b)=>Math.hypot(b[0]-CX,b[1]-CY)-Math.hypot(a[0]-CX,a[1]-CY));     // houses fill in from the outskirts towards the centre
- // more sites for the later buildings, in the gaps the houses leave (own random stream, so the rest of the layout is unchanged)
- { let sd=(plots.length*104729 + sites.length*7919 + Math.round(CX*31))>>>0; const r2=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
-   for(let tries=0; tries<3000 && sites.length<22; tries++){ const a=r2()*Math.PI*2, d=40+r2()*R*1.2, x=CX+Math.cos(a)*d, y=CY+Math.sin(a)*d;
-    if(inSea(x,y) || inSea(x+34,y) || inSea(x-34,y) || inSea(x,y+34) || inSea(x,y-34) || (Math.abs(x-CX)<170 && y>CY+R*0.8) || !clearOfRoads(x,y,15) || Math.hypot(x-castle[0],y-castle[1])<72 || sites.some(q=>Math.hypot(q[0]-x,q[1]-y)<46) || plots.some(q=>Math.hypot(q[0]-x,q[1]-y)<17)) continue; sites.push([x,y]); } }
- // farmland strips outside the town
- const fields=[]; for(let k=0;k<26;k++){ const a=r()*Math.PI*2, d=R+60+r()*260, x=CX+Math.cos(a)*d, y=CY+Math.sin(a)*d; if(inSea(x,y)||!clearOfRoads(x,y,30)) continue; fields.push([x,y,a*180/Math.PI+90+(r()-.5)*40, 50+r()*60, 26+r()*30, Math.floor(r()*4)]); }
- const wallPts=[]; const WN=16; for(let k=0;k<WN;k++){ const a=k/WN*Math.PI*2, rr=R+16+(r()-.5)*16; wallPts.push([CX+Math.cos(a)*rr, CY+Math.sin(a)*rr]); }
- const L={R, pattern, sea, roads, sites, plots, fields, castle, wallPts, mains, houseSlots:plots.length};
- LAYOUT.set(key,L); return L;
-}
 
 /* ---------- drawing ---------- */
 const ROOF=[["#b8955a","#8e6e3a"],["#a4553a","#7a3a26"],["#6b6f78","#4a4e56"]];
@@ -2463,38 +2413,6 @@ function drawWalls(L, fort){
  const gates=[]; for(const rd of L.roads){ if(rd.w<15) continue; for(let k=1;k<rd.pts.length;k++){ const A=rd.pts[k-1], B=rd.pts[k], da=Math.hypot(A[0]-CX,A[1]-CY)-ringR(A), db=Math.hypot(B[0]-CX,B[1]-CY)-ringR(B);
   if(da<0 && db>=0){ const f=da/(da-db); gates.push([A[0]+(B[0]-A[0])*f, A[1]+(B[1]-A[1])*f, Math.atan2(B[1]-A[1],B[0]-A[0])]); break; } } }
  for(const [x,y,a] of gates){ s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/Math.PI).toFixed(1)})"><rect x="-8" y="-13" width="16" height="26" fill="${fort===2?"#6a4a24":"#8f8a7e"}" stroke="#3a3428" stroke-width="1.5"/><rect x="-8" y="-5" width="16" height="10" fill="#c8b48a"/></g>`; }
- return s;
-}
-function drawCity(p){
- const L=cityLayout(p), b=p.bld||{};
- const roadD = rd => "M"+rd.pts.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join("L");
- let s = `<defs><pattern id="cgrass" patternUnits="userSpaceOnUse" width="260" height="260"><rect width="260" height="260" fill="#7f8f58"/><image href="${GRASSN}" width="260" height="260"/></pattern></defs>`;
- s += `<rect width="${CW}" height="${CH}" fill="url(#cgrass)"/>`;
- const FC=["#a8a259","#8c9a4e","#c2a65c","#9aa368"];
- for(const f of L.fields) s += `<g transform="translate(${f[0].toFixed(1)} ${f[1].toFixed(1)}) rotate(${f[2].toFixed(1)})"><rect x="${(-f[3]/2).toFixed(1)}" y="${(-f[4]/2).toFixed(1)}" width="${f[3].toFixed(1)}" height="${f[4].toFixed(1)}" fill="${FC[f[5]]}" stroke="#6a6a3a" stroke-width=".8" opacity=".85"/><path d="M${(-f[3]/2).toFixed(1)} 0 H${(f[3]/2).toFixed(1)} M${(-f[3]/2).toFixed(1)} ${(-f[4]/4).toFixed(1)} H${(f[3]/2).toFixed(1)} M${(-f[3]/2).toFixed(1)} ${(f[4]/4).toFixed(1)} H${(f[3]/2).toFixed(1)}" stroke="#6a6a3a" stroke-width=".6" opacity=".6"/></g>`;
- s += `<circle cx="${CX}" cy="${CY}" r="${L.R+8}" fill="#9a9a6a" opacity=".35"/>`;
- for(const rd of L.roads) s += `<path d="${roadD(rd)}" fill="none" stroke="#6e5434" stroke-width="${rd.w+4}" stroke-linecap="round" stroke-linejoin="round"/>`;
- for(const rd of L.roads) s += `<path d="${roadD(rd)}" fill="none" stroke="#c9b083" stroke-width="${rd.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
- s += `<circle cx="${CX}" cy="${CY}" r="34" fill="#c6b48c" stroke="#6e5434" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="34" fill="url(#cgrass)" opacity=".12"/><circle cx="${CX}" cy="${CY}" r="6" fill="#5a6a7a" stroke="#3a3428" stroke-width="2"/>`;
- if(p.metro) s += `<g transform="translate(${CX} ${CY})"><title>The great square</title><circle r="46" fill="#d8c9a2" stroke="#6e5434" stroke-width="3"/><circle r="38" fill="none" stroke="#b39a68" stroke-width="2" stroke-dasharray="5 4"/>${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a}) translate(0,-30)"><circle r="4.500" fill="#5f7d3e" stroke="#33461f"/></g>`).join("")}<rect x="-9" y="2" width="18" height="7" fill="#b8a988" stroke="#3a3428"/><path d="M-4 2L-3 -30H3L4 2Z" fill="#efe6cf" stroke="#3a3428" stroke-width="1.200"/><circle cy="-34" r="5" fill="#d9a930" stroke="#5a3d0c" stroke-width="1.200"/></g>`;
- // houses actually built, from the outskirts inward
- const n=Math.min(p.houses||0, L.plots.length);
- for(let k=0;k<n;k++){ const [x,y,a,t]=L.plots[k], [c1,c2]=ROOF[t]; s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><rect x="-4.2" y="-3.4" width="8.4" height="6.8" fill="${c1}" stroke="#3a2a18" stroke-width=".6"/><path d="M-4.2 0 H4.2" stroke="${c2}" stroke-width=".9"/><rect x="-4.2" y="0" width="8.4" height="3.4" fill="${c2}" opacity=".35"/></g>`; }
- // special buildings take the sites in a fixed order; the harbour goes to the shore
- const order=["market","chapel","tavern","blacksmith","mill","barracks","guildhall","bank","hospital","granary","library","university","printing","watchtower","foundry","observatory","station","factory","power"]; /* community buildings nearest the square */ let si=0; const labels=[];
- for(const k of order){ const site=L.sites[si++]; if(!site || !b[k]) continue; s += `<g transform="translate(${site[0].toFixed(1)} ${site[1].toFixed(1)})"><title>${BLD[k].name}</title>${BLDART[k]}</g>`; labels.push([site[0],site[1]+28,BLD[k].name]); }
- s += drawWalls(L, p.fort);
- if(L.sea){ const sp=L.sea.pts.map(q=>q.map(v=>v.toFixed(1)).join(" ")); const far=[CX+L.sea.nx*1600, CY+L.sea.ny*1600];
-  s += `<path d="M${sp.join("L")} L${(far[0]+L.sea.ny*1600).toFixed(1)} ${(far[1]-L.sea.nx*1600).toFixed(1)} L${(far[0]-L.sea.ny*1600).toFixed(1)} ${(far[1]+L.sea.nx*1600).toFixed(1)}Z" fill="#2c4a52"/><path d="M${sp.join("L")}" fill="none" stroke="#c9b98c" stroke-width="7" stroke-linejoin="round"/><path d="M${sp.join("L")}" fill="none" stroke="#8fb2b0" stroke-width="2" stroke-dasharray="6 5" transform="translate(${(L.sea.nx*12).toFixed(1)} ${(L.sea.ny*12).toFixed(1)})" opacity=".6"/>`;
-  if(b.harbour){ const hx=CX+L.sea.nx*(L.sea.d-4), hy=CY+L.sea.ny*(L.sea.d-4), ang=Math.atan2(L.sea.ny,L.sea.nx)*180/Math.PI-90; s += `<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${ang.toFixed(1)})"><title>Harbour</title>${BLDART.harbour}</g>`; labels.push([hx,hy-16,"Harbour"]); }
-  const nS=Math.min(p.fleet||0, FLEET_CAP_HARBOUR), tx=-L.sea.ny, ty=L.sea.nx, ang=Math.atan2(L.sea.ny,L.sea.nx)*180/Math.PI;
-  for(let k=0;k<nS;k++){ const row=Math.floor(k/4), col=(k%4)-1.5+(row%2?0.5:0), dd=L.sea.d+34+row*30, off=col*30+(b.harbour?0:24);
-   const sx=CX+L.sea.nx*dd+tx*off, sy=CY+L.sea.ny*dd+ty*off;
-   s += `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${(ang+90).toFixed(1)})"><title>Ship</title><path d="M-9 2 Q0 9 9 2 L7 -1 H-7Z" fill="#5a3a1c" stroke="#2a1a0c" stroke-width=".8"/><path d="M0 -1 V-16" stroke="#3a2410" stroke-width="1.2"/><path d="M0 -15 L8 -5 H0Z" fill="#efe4c8" stroke="#6a5a3a" stroke-width=".6"/><path d="M0 -14 L-6 -5 H0Z" fill="#e2d4b0" stroke="#6a5a3a" stroke-width=".6"/></g>`; } }
- if(b.castle){ const [x,y]=L.castle; s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${CASTLE[b.castle].name}</title>${drawCastle(b.castle)}</g>`; labels.push([x, y+(b.castle>=3?(b.castle===4?72:58):44), CASTLE[b.castle].name]); }
- for(const [x,y,t] of labels) s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="clab">${t}</text>`;
- s += `<g transform="translate(150 120)" opacity=".8"><circle r="26" fill="none" stroke="#2a1d12"/><path d="M0,-32 L5,0 0,32 -5,0Z" fill="#2a1d12"/><text y="-36" text-anchor="middle" font-family="IM Fell English" font-size="13" fill="#2a1d12">N</text></g>`;
- s += `<text x="${CX}" y="${CH-86}" text-anchor="middle" class="ctitle">${p.name}</text><text x="${CX}" y="${CH-68}" text-anchor="middle" class="clab">${({radial:"streets radiating from the square",grid:"streets laid out on a grid",winding:"winding lanes"})[L.pattern]}</text>`;
  return s;
 }
 let GRASSN = "";
