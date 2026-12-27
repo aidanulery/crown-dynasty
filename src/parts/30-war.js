@@ -60,8 +60,8 @@ const TACTICS = {
  charge:{n:"Charge at once", d:"best with brave commanders and high spirits · bloody for both sides", m:(a)=>0.94+(has(cmdOf(a),"brave")?0.12:0)+(a.mor-60)/250, own:1.35, foe:1.35},
  flank:{n:"Come at them from the side", d:"best in woods, hills and marsh, and with a cunning commander · if it fails, it fails badly", m:(a,i)=>0.9+({f:0.14,m:0.12,a:0.08,s:0.08}[TERRAIN[i]]||0)+((cmdOf(a)?sk(cmdOf(a),"int"):3)-5)*0.025, own:1.1, foe:1.2}
 };
-const defPower = (D,i) => D.reduce((s,d)=>s+eff(d),0)*(W_TERR[TERRAIN[i]]||1)*(TOWNAT.has(i)&&S.places[TOWNAT.get(i)].owner===D[0].rid?1.2:1)*(D[0].rid===S.player&&planOn("defend")?1.15:1);
-const attPower = (a,i,tac="steady") => eff(a)*TACTICS[tac].m(a,i)*(a.rid===S.player&&planOn("attack")?1.12:1);
+const defPower = (D,i) => D.reduce((s,d)=>s+eff(d),0)*(W_TERR[TERRAIN[i]]||1)*(TOWNAT.has(i)&&S.places[TOWNAT.get(i)].owner===D[0].rid?1.2:1)*(D[0].rid===S.player&&planOn("defend")?1.15:1)*(D[0].rid===S.player?1+warPath("defend"):1);
+const attPower = (a,i,tac="steady") => eff(a)*TACTICS[tac].m(a,i)*(a.rid===S.player&&planOn("attack")?1.12:1)*(a.rid===S.player?1+warPath("attack"):1);
 /* the chance that x·luck beats y·luck, luck running from 0.75 to 1.25 on each side */
 function oddsOf(x,y){ let n=0; for(let i=0;i<20;i++) for(let j=0;j<20;j++) if(x*(0.7625+i*0.025)>y*(0.7625+j*0.025)) n++; return clamp(Math.round(n/4),2,98); }
 function lose(a, share){ const n=Math.min(a.men,Math.round(a.men*share)); a.men-=n; if(!a.merc) killPeople(a.rid,n); return n; }
@@ -91,7 +91,7 @@ function stepInto(a,i){ const o=S.tiles[i]; a.tile=i; a.mv=Math.max(0,a.mv-stepC
 const garrison = p => Math.round((p.metro?METRO.men:1)*(specOf(p)==="fort"?1+0.1*specLvl(p):1)*((p.pop??600)*0.09+45*p.fort+(p.capital?70:0)+(p.bld?.castle?CASTLE[p.bld.castle].def*0.22:0))*(unsupplied(p)?0.7:1)*(owned(p.owner).length===1?1.35:1)*Math.sqrt(p.owner===S.player?1:(S.realms[p.owner].might??1)));
 const walls = p => 1+0.32*p.fort+(p.bld?.castle||0)*0.12+(p.bld?.watchtower?0.12:0)+(p.metro?METRO.walls:0)+(specOf(p)==="fort"?0.15*specLvl(p):0);
 const siegeNeed = p => Math.round((45+28*p.fort+(p.bld?.castle||0)*10+(p.capital?15:0))*(p.metro?METRO.siege:1));
-const townPower = (p,s) => garrison(p)*walls(p)*(1-0.55*Math.min(1,(s?.prog||0)/siegeNeed(p)))*(p.owner===S.player&&planOn("defend")?1.15:1);
+const townPower = (p,s) => garrison(p)*walls(p)*(1-0.55*Math.min(1,(s?.prog||0)/siegeNeed(p)))*(p.owner===S.player&&planOn("defend")?1.15:1)*(p.owner===S.player?1+warPath("defend"):1);
 const blockaded = p => !p.port || (p.owner===S.player ? ships(S.player)<1 : ((S.blockade||{})[p.owner]||0)>turn()) || !p.port;
 function siegeStep(a,p){ return Math.round(24*clamp(a.men/Math.max(40,garrison(p)*1.6),0.35,1.5)*(p.port&&!blockaded(p)?0.55:1)*(S.season===3?0.8:1)*(a.merc?0.9:1)); }
 const assaultOdds = (a,p) => oddsOf(attPower(a,p.tile), townPower(p,a.siege));

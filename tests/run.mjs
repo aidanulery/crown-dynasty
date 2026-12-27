@@ -1,5 +1,7 @@
-// Runs every test in this folder. Build first: node tools/build.mjs && node tests/run.mjs
-import {spawnSync} from 'child_process'; import fs from 'fs'; import path from 'path'; import {fileURLToPath} from 'url';
+// Runs every test in this folder, two at a time. Build first: node tools/build.mjs && node tests/run.mjs
+import {spawn} from 'child_process'; import fs from 'fs'; import path from 'path'; import {fileURLToPath} from 'url';
 const here=path.dirname(fileURLToPath(import.meta.url)), root=path.resolve(here,'..'); let bad=0;
-for(const f of fs.readdirSync(here).filter(f=>f.endsWith('.mjs')&&!['run.mjs','lib.mjs','audit-ui.mjs','sim.mjs'].includes(f))){ console.log('== '+f); const r=spawnSync('node',[path.join(here,f)],{cwd:root,encoding:'utf8',timeout:600000}); const out=(r.stdout+r.stderr).split('\n').filter(l=>/FAIL|Error|^ {3}/.test(l)).slice(0,14).join('\n'); if(out) console.log(out.slice(0,1800)); if(r.status){ bad++; console.log('   -> FAILED'); } else console.log('   -> passed'); }
+const L=fs.readdirSync(here).filter(f=>f.endsWith('.mjs')&&!['run.mjs','lib.mjs','audit-ui.mjs','sim.mjs'].includes(f));
+const one=f=>new Promise(done=>{ const T0=Date.now(); let out=''; const p=spawn('node',[path.join(here,f)],{cwd:root}), t=setTimeout(()=>p.kill('SIGKILL'),600000); p.stdout.on('data',d=>out+=d); p.stderr.on('data',d=>out+=d); p.on('close',code=>{ clearTimeout(t); const o=out.split('\n').filter(l=>/FAIL|Error|^ {3}/.test(l)).slice(0,14).join('\n').slice(0,1800); console.log(`== ${f} ${Math.round((Date.now()-T0)/1000)}s\n${o?o+'\n':''}   -> ${code?'FAILED':'passed'}`); if(code) bad++; done(); }); });
+const work=async()=>{ while(L.length) await one(L.shift()); }; await Promise.all([work(),work()]);
 process.exit(bad?1:0);

@@ -85,7 +85,7 @@ function sceneSVG(k, cast, full){
  F.sort((a,b)=>a.y-b.y); const table=ART[k+"F"], tY={hall:372,council:360,war:372,chapel:356,treasury:374,spies:372,dungeon:350,kitchens:374,stables:420,library:376,physic:374,envoys:384,theatre:380}[k];
  const draw=f=>fullFig(f.p,f.x,f.y,!full&&k==="hall"?120:f.you?178:158+(f.y-340)*0.22,{sit:f.sit,sel:full&&sel===f.p,pose:f.you?(k==="hall"?"up":"hip"):null});
  const back=F.filter(f=>!table||f.y<tY), front=F.filter(f=>table&&f.y>=tY);
- let s=ART[k](l)+back.map(draw).join("")+(table?table(l):"")+front.map(draw).join("");
+ let s=ART[k](l)+pathArt(k,l)+back.map(draw).join("")+(table?table(l):"")+front.map(draw).join("");
  if(full){ const loud=F.filter(f=>!f.you), a=sel&&loud.find(f=>f.p===sel), pickd=a?[a]:loud.filter(f=>f.p._why).slice(0,1).concat(loud.filter((f,i)=>!f.p._why&&hashStr(f.p.id+turn())%3===0)).filter((f,i,L)=>L.slice(0,i).every(g=>Math.abs(g.x-f.x)>240)).slice(0,3);
   for(const f of F) s+=`<g class="ntag"><text x="${f.x}" y="${Math.min(436,f.y+15)}" text-anchor="middle">${f.you?"You":f.p.knight?f.p.name.split(" ").slice(0,2).join(" "):f.p.name}</text></g>`;
   for(const f of pickd){ const t=quip(f.p,k,P); if(t) s+=bubble(f.x,f.y-(158+(f.y-340)*0.22)*(age(f.p)<16?0.42+age(f.p)*0.032:1)-(f.p.knight?4:0),t); } }
@@ -186,7 +186,7 @@ const PLANS = {
  march:{n:"Plan forced marches", g:50, d:"one more march every season", t:"Boots, bread, mules. No one ever sings about mules."}
 };
 const planOn = k => S.warplan&&S.warplan.k===k&&S.warplan.until>turn();
-const palaceMight = mode => 1+modSum("str")+0.03*palaceLvl("war")+0.02*palaceLvl("stables")+(mode==="attack"&&planOn("attack")?0.12:0)+(mode==="defend"&&planOn("defend")?0.15:0);
+const palaceMight = mode => 1+pathMight()+modSum("str")+0.03*palaceLvl("war")+0.02*palaceLvl("stables")+(mode==="attack"&&planOn("attack")?0.12:0)+(mode==="defend"&&planOn("defend")?0.15:0);
 function forgePairs(K){ const O=[]; for(const a of K){ for(const id of neighbours(a.id)){ const c=S.realms[id]; if(!c||id===S.player||a.id>=id||!known(id)||atWar(a.id,id)||truce(a.id,id)) continue; O.push([a,c]); } } return O.sort((x,y)=>strength(y[0].id)+strength(y[1].id)-strength(x[0].id)-strength(x[1].id)).slice(0,5); }
 function choosePerson(title,L,sub,fn){ modal({title, body:L.length?"":"<p>No one suits.</p>", choices:[...L.map(p=>({label:p.name, sub:sub(p), fn:()=>{ fn(p); after(); }})),{label:"No one"}]}); }
 /* something true, overheard */
@@ -248,8 +248,6 @@ function tournament(you){ const r=ruler(), L=adultsAtCourt().filter(p=>age(p)>=1
  pnote(`${W.n} ${W.p===r?"win":"wins"} the tournament.`); modal({title:W.p===r?"The Crowned Champion":"The Tournament", body:txt.join("")+(W.p===r?`<p>You take off your helmet, and for a moment no one makes a sound. Then everyone does.</p>`:""), choices:[{label:"Glory to the victor"}]}); }
 
 /* ---------- the page ---------- */
-function improveBtn(k){ const l=palaceLvl(k); if(l>=3) return `<p class="note">★★★ This room can be made no finer.</p>`; const C=ROOM_COST[l], G=goodsOf(S), miss=Object.keys(C).filter(x=>x==="gold"?S.gold<C.gold:(G[x]||0)<C[x]); const cost=Object.keys(C).map(x=>`${C[x]} ${x}`).join(", ");
- return btn(`Improve the room ${"★".repeat(l+1)}`, `${miss.length?`<b class="whynot">Not enough ${miss.join(" or ")}</b> · `:S.ap<1?`<b class="whynot">No deeds left this season</b> · `:""}1 deed, ${cost} · ${ROOMS[k].lv[l]}`, ()=>{ if(miss.length||!useAP()) return; for(const x in C) if(x==="gold") S.gold-=C.gold; else G[x]-=C[x]; (S.palace ||= {})[k]=l+1; bump(1); log(`The ${ROOMS[k].n.toLowerCase()} is made finer.`); pnote(`The carpenters leave at last. ${cap1(ROOMS[k].lv[l])}.`); after(); }, S.over||miss.length>0||S.ap<1); }
 function renderPalace(){ ensureCast(); S.palace ||= {}; const cast=palaceCast(); if(ROOM&&!roomOpen(ROOM)) ROOM=null;
  if(!ROOM){ let h=`<h2>The Palace</h2>${sec(PALNAME[castleLvl()],`${openRooms().length} of ${Object.keys(ROOMS).length} rooms${castleLvl()?` · ${CASTLE[castleLvl()].name.toLowerCase()} of ${owned(S.player).find(p=>p.capital)?.name}`:""}`)}<div class="palwrap">${palaceSVG(cast)}</div>`+palNextHTML();
   h+=noticeHTML("palace");
@@ -259,11 +257,11 @@ function renderPalace(){ ensureCast(); S.palace ||= {}; const cast=palaceCast();
  if(ROOMSAY?.t===turn()&&ROOMSAY.r===ROOM) h+=`<div class="said">${ROOMSAY.x}</div>`;
  if(P.length) h+=`<p class="note">In the room: ${P.map(nm).join(", ")}. Click a figure to speak with them, or a name for their page.</p>`; else h+=`<p class="note">You are alone here.</p>`;
  if(sel&&living(sel)&&sel!==ruler()) h+=personHere(sel);
- h+=`</div><div class="acts"><h4>What you can do here<br><span class="meta">${attLeft()} audience${attLeft()===1?"":"s"} and ${S.ap} deed${S.ap===1?"":"s"} left</span></h4><div class="${["nursery","dungeon"].includes(ROOM)?"":"btnrow"}">${ACTS[ROOM]()}</div><div class="btnrow" style="margin-top:8px">${improveBtn(ROOM)}</div></div></div>`;
+ h+=`</div><div class="acts"><h4>What you can do here<br><span class="meta">${attLeft()} audience${attLeft()===1?"":"s"} and ${S.ap} deed${S.ap===1?"":"s"} left</span></h4><div class="${["nursery","dungeon"].includes(ROOM)?"":"btnrow"}">${ACTS[ROOM]()}${["nursery","dungeon"].includes(ROOM)?`<div class="btnrow">${pathActs(ROOM)}</div>`:pathActs(ROOM)}</div>${improveHTML(ROOM)}</div></div>`;
  return h; }
 function personHere(p){ const G=Object.keys(GROUPS), v=opinion(p); let h=`<div class="herebox"><div class="charhead">${figureSVG(flesh(p),figRole(p))}<div class="ci"><h3>${nm(p)} ${opTag(v)} <span class="meta">${opWord(v)}</span></h3><div class="meta">aged ${age(p)} · ${rolesOf(p).join(", ")} · House ${p.house}</div><div style="margin:4px 0">${traitChips(p)}</div>${opBar(v)}</div></div>`; if(TALK[p.id]?.t===turn()) h+=`<div class="said">${TALK[p.id].txt}</div>`;
  for(const g of G){ const L=Object.keys(INTER).filter(k=>INTER[k].g===g&&INTER[k].when(p)); if(L.length) h+=`<details${g==="talk"||g==="love"&&["bed","gardens"].includes(ROOM)||g==="justice"&&ROOM==="dungeon"||g==="shadow"&&ROOM==="spies"?" open":""}><summary>${GROUPS[g]} (${L.length})</summary><div class="btnrow">${L.map(k=>interBtn(k,p)).join("")}</div></details>`; }
  return h+btn("Leave them be","",()=>{ PWHO=null; render(); })+`</div>`; }
 /* what the palace does by itself each season */
-function palaceSeason(summary){ S.palace ||= {}; const r=ruler(); if(palaceLvl("throne")>=3) S.renown=clamp(S.renown+0.6,-100,100); if(palaceLvl("gardens")>=3&&S.season===0) bump(3); S.tyr=clamp((S.tyr||0)-0.3*palaceLvl("chapel"),0,100); if(palaceLvl("bed")>=1&&S.spouseId) S.spouseAff=clamp(S.spouseAff+0.6,0,100); if(palaceLvl("ballroom")&&S.spouseId) S.spouseAff=clamp(S.spouseAff+0.5*Math.min(2,palaceLvl("ballroom")),0,100); if(S.season===0) bump(palaceLvl("gallery")+(palaceLvl("ballroom")>=3?3:0)); if(palaceLvl("bed")>=2&&(r.hurt||0)>turn()) r.hurt--;
+function palaceSeason(summary){ S.palace ||= {}; pathSeason(summary); const r=ruler(); if(palaceLvl("throne")>=3) S.renown=clamp(S.renown+0.6,-100,100); if(palaceLvl("gardens")>=3&&S.season===0) bump(3); S.tyr=clamp((S.tyr||0)-0.3*palaceLvl("chapel"),0,100); if(palaceLvl("bed")>=1&&S.spouseId) S.spouseAff=clamp(S.spouseAff+0.6,0,100); if(palaceLvl("ballroom")&&S.spouseId) S.spouseAff=clamp(S.spouseAff+0.5*Math.min(2,palaceLvl("ballroom")),0,100); if(S.season===0) bump(palaceLvl("gallery")+(palaceLvl("ballroom")>=3?3:0)); if(palaceLvl("bed")>=2&&(r.hurt||0)>turn()) r.hurt--;
  if(S.loan&&turn()>S.loan.due){ const L=S.loan; if(S.gold>=L.owe){ S.gold-=L.owe; S.loan=null; summary.push(`The bankers have taken their ${L.owe} gold.`); } else { L.owe=Math.round(L.owe*1.15); L.due=turn()+2; bump(-8); summary.push(`<b>We could not repay the bankers.</b> The debt grows to ${L.owe} gold and all Europe hears of it (−8 renown).`); } } }

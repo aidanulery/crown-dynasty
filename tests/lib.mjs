@@ -4,7 +4,7 @@ import fs from 'fs'; import path from 'path'; import {fileURLToPath} from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SHOTS = path.join(ROOT,'tests','shots'); fs.mkdirSync(SHOTS,{recursive:true});
 // the game's names live inside a block; the test copy adds a way in
-const PAGE=path.join(SHOTS,'test-build.html'); fs.writeFileSync(PAGE, fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('/*TESTHOOK*/','function cdState(s){ if(s) S=s; return S; } function cdEval(c){ return eval(c); }'));
+const PAGE=path.join(SHOTS,'test-build.html'); const TMPB=PAGE+'.'+process.pid; fs.writeFileSync(TMPB, fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('/*TESTHOOK*/','function cdState(s){ if(s) S=s; return S; } function cdEval(c){ return eval(c); }')); fs.renameSync(TMPB,PAGE);
 export async function launch({w=1440,h=900}={}){
  const b = await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome', args:['--no-sandbox','--host-resolver-rules=MAP * ~NOTFOUND'], protocolTimeout:600000});
  const p = await b.newPage(); await p.setViewport({width:w,height:h}); const errs=[];
