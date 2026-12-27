@@ -81,7 +81,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .cell.dsel{stroke:#f6e7b8;stroke-width:1.6}
 .cell.dadd{stroke:#f6e7b8;stroke-width:1.4;stroke-dasharray:3 3}
 .dlabel{font-family:'IM Fell English SC','IM Fell English',serif;letter-spacing:.12em;text-transform:uppercase;fill:#2a1808;paint-order:stroke;stroke:#f2e3bd;stroke-width:2.2px;stroke-opacity:.7;text-anchor:middle;pointer-events:none}
-.dlabel.terrlab{font-size:1.25em;stroke:none;fill:#2a1808}
+.dlabel.terrlab{font-size:1.25em;stroke-linejoin:round;fill:#5a3d0c}
 .cell.col{stroke:#f0c850;stroke-width:2.6;fill:#e8c25a;fill-opacity:.28}
 .toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(36,21,8,.92);color:#f0dcae;padding:8px 16px;border-radius:6px;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;max-width:60%;text-align:center;z-index:4}
 .toast.on{opacity:1}
@@ -480,7 +480,7 @@ const TERRAIN="cmmmmmfccffffffffcfccfccmmmfcfffffccccfffcssmmmfcffffffffcccfffcf
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.7.18";
+const VERSION = "pre-alpha v0.7.19";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -2999,18 +2999,17 @@ function buildMap(){
  <rect x="-500" y="-500" width="${MAP_W+1000}" height="1800" fill="url(#vig)" pointer-events="none"/>`;
  CELLEL=[]; LODK=-1;
 }
-const lighter = (c,k=0.36) => /^#[0-9a-f]{6}$/i.test(c) ? "#"+[1,3,5].map(i=>{ const v=parseInt(c.slice(i,i+2),16); return Math.round(v+(255-v)*k).toString(16).padStart(2,"0"); }).join("") : `color-mix(in srgb, ${c} ${100-k*100}%, white)`;
 function renderCells(){
  if(!CELLEL.length) CELLEL=[...document.querySelectorAll("#map .cell")];
  cellInit();
  const si = selected && !String(selected).includes(":") ? S.places.findIndex(x=>x.id===selected) : -1;
  const st = String(selected||"").startsWith("tile:") ? +selected.slice(5) : -1;
- const war = pr().atWar, GT=new Set((S.govs||[]).flatMap(terrTiles)), GC=lighter(pr().color);   // governed territories: our own color, a little lighter
+ const war = pr().atWar;
  for(const el of CELLEL){
   const i=+el.dataset.i, o=S.tiles[i];
   el.removeAttribute("stroke");
   if(!o){ el.setAttribute("fill","#3b2a16"); el.setAttribute("fill-opacity",(CELLS[i][2]*0.012).toFixed(3)); }
-  else { el.setAttribute("fill",o===S.player&&GT.has(i)?GC:S.realms[o].color); el.setAttribute("fill-opacity", TOWNAT.has(i) ? "0.92" : (0.36+(GT.has(i)&&o===S.player?0.12:0)+CELLS[i][2]*0.026).toFixed(3)); }
+  else { el.setAttribute("fill",S.realms[o].color); el.setAttribute("fill-opacity", TOWNAT.has(i) ? "0.92" : (0.36+CELLS[i][2]*0.026).toFixed(3)); }
   el.classList.toggle("sel", i===st || (si>=0 && S.places[si].tile===i));
   el.classList.toggle("tgt", !!o && war.includes(o) && !TOWNAT.has(i) && tileAdj(S.player,i));
   el.classList.toggle("col", !!COLONY_PICK && colonyTarget(i));
