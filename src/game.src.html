@@ -470,7 +470,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.8.7";
+const VERSION = "pre-alpha v0.8.8";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -880,7 +880,7 @@ function economy(rid, withNets=true){
  E.reliefFood = rid===S.player ? Math.floor(relief()/GOLD_PER_RELIEF_FOOD) : 0; E.food += E.reliefFood;
  const CB = cityBonus(rid); E.goldBld = CB.gold; E.food += CB.food; E.foodBld = CB.food;
  if(rid===S.player && hasInv("steam")) E.goldMines = Math.round(E.goldMines*1.5);
- if(rid===S.player){ E.vice={}; E.goldVice=0; for(const d of S.districts||[]) if(d.vice||govOf(d)){ const v=viceShare(d); E.vice[d.id]=v; E.goldVice+=v; } }
+ if(rid===S.player){ E.vice={}; E.goldVice=0; for(const d of S.districts||[]) if(d.vice||govOf(d)||grandOf(d)){ const v=viceShare(d); E.vice[d.id]=v; E.goldVice+=v; } }
  E.goldInv = Math.round((E.goldTiles + E.goldPeople + E.goldMines + E.goldBld + E.goldTrade)*(CB.goldMul-1));
  E.gold = E.goldTiles + E.goldPeople + E.goldMines + E.goldBld + E.goldTrade + E.goldInv - (rid===S.player ? relief()+E.goldVice : 0); E.learn = CB.learn;
  E.eat = Math.ceil(E.people/PEOPLE_PER_FOOD)+METRO.food*metrosOf(rid).length; E.netFood = E.food - E.eat;
@@ -1647,7 +1647,7 @@ function courtSeason(summary){
   else if(Math.random()<mortal(sp)){ const how=passAway(sp); S.spouseId=null; summary.push(`<b>${sp.name} ${how}.</b> The court is draped in black.`); log(`${sp.name}, royal consort, ${how}.`, true); }
  }
  kinSeason(summary); scarSeason();
- for(const d of S.districts||[]){ const p=person(d.duke); if(p && p.noble && living(p) && Math.random()<mortal(p)) passAway(p); if(p && d.duke && !living(p)){ summary.push(`${p.name}, ${dukeTitle(p)} of ${d.name}, ${p.cod?.how||"has died"}. The district has no ${p.gender==="f"?"duchess":"duke"}.`); log(`${p.name}, ${dukeTitle(p)} of ${d.name}, dies.`); d.duke=null; } }
+ for(const d of S.districts||[]){ if(d.dominion&&hasCapital(d)){ d.duke=S.rulerId; continue; } const p=person(d.duke); if(p&&p.id===S.rulerId) continue; if(p && p.noble && living(p) && Math.random()<mortal(p)) passAway(p); if(p && d.duke && !living(p)){ summary.push(`${p.name}, ${dukeTitle(p)} of ${d.name}, ${p.cod?.how||"has died"}. ${d.dominion?`The dominion has no ${grandWord(p)}.`:`The district has no ${p.gender==="f"?"duchess":"duke"}.`}`); log(`${p.name}, ${dukeTitle(p)} of ${d.name}, dies.`); d.duke=null; } }
  betrothalSeason(summary);
  for(const c of r.children.map(person)){ if(!living(c) || !childWed(c)) continue; const sp=c.spouses.map(person).find(living), mo=c.gender==="f"?c:sp;
   if(age(mo)>=18 && age(mo)<=42 && turn()-(c.lastBirthT??-99)>=4 && Math.random()<0.06) bearGrandchild(c, summary); }
@@ -1719,7 +1719,7 @@ const DUKE_GOLD = 1, DISTRICT_LANDS = 24, INTEGRATE_COST = 20, NOBLE_COST = 60;
 const districtMax = () => S.empire ? EMPIRE.district : DISTRICT_LANDS;   // an empire governs in larger pieces; what was drawn larger stays so if the empire ends
 let DMAP = new Map(), DKEY = "";
 const districtOf = i => DMAP.get(i) || null;
-const dukeTitle = p => viceOf(dukeOf(p)) ? viceTitle(p) : dukeOf(p)?.colonial ? "Governor" : p?.gender==="f" ? "Duchess" : "Duke";
+const dukeTitle = p => dukeOf(p)?.dominion ? grandWord(p) : viceOf(dukeOf(p)) ? viceTitle(p) : dukeOf(p)?.colonial ? "Governor" : p?.gender==="f" ? "Duchess" : "Duke";
 function markConquered(tiles){ S.unint ||= {}; for(const i of tiles) S.unint[i]=1; }
 function districtName(i){
  const used=new Set((S.districts||[]).map(d=>d.name)); cellInit();
@@ -1737,11 +1737,13 @@ function autoDistricts(){
   let town = TOWNAT.has(i) ? S.places[TOWNAT.get(i)] : S.places[S.homes[i]];
   if(!town || town.owner!==S.player){ cellInit(); let bd=1e9; town=null; for(const p of mine){ const d=Math.hypot(p.x-CELLC[i][0],p.y-CELLC[i][1]); if(d<bd){ bd=d; town=p; } } }
   let D = town ? S.districts.find(d=>d.seat===town.id) : S.districts.find(d=>NEI[i].some(j=>d.tiles.includes(j)));
+  if(!D && town) D=S.districts.find(d=>d.dominion&&d.tiles.includes(town.tile));   // a dominion takes in whatever its towns take in
   // the town may have been drawn into another district: then its new land goes there, or to a neighbor with room, rather than becoming a district of one
   if(!D && town && town.tile!==i && (has.has(town.tile)||S.unint[town.tile])){ const col=!!town.colony, ok=d=>d.tiles.length<districtCap(d)&&!!d.colonial===col&&d.tiles.some(t=>NEI[i].includes(t)), L=S.districts.filter(ok); D=L.find(d=>d.tiles.includes(town.tile))||L.sort((a,b)=>!!(viceOf(a)||terrOf(a))-!!(viceOf(b)||terrOf(b))||a.tiles.length-b.tiles.length)[0]; }
   if(!D){ D={id:"d"+(S.nextId++), name: town && !S.districts.some(d=>d.name===town.name) ? town.name : districtName(i), seat: town?.id, tiles:[], duke:null, colonial:!!town?.colony}; S.districts.push(D); }
   D.tiles.push(i); has.add(i); }
  for(const d of S.districts){ if(d.colonial==null) d.colonial=!!S.places.find(p=>p.id===d.seat)?.colony; if(d.colonial&&hasCapital(d)) d.colonial=false; }
+ syncDominions();
  DMAP=new Map(); for(const d of S.districts) for(const t of d.tiles) DMAP.set(t,d);
 }
 function actDistrictTile(i){
@@ -1760,13 +1762,13 @@ function actDistrictTile(i){
 }
 function actRenameDistrict(id){ const D=S.districts.find(x=>x.id===id), v=($("dn_"+id)?.value||"").trim(); if(!D || !v) return; const was=D.name; D.name=v.replace(/[<>]/g,"").slice(0,24)||was; RENAMING=null; if(D.name!==was) log(`The district of ${was} is now called ${D.name}.`); after(); }
 const dukeCandidates = () => Object.values(S.people).filter(p=>living(p) && age(p)>=16 && p.id!==S.rulerId && !S.districts.some(d=>d.duke===p.id) && (p.house===S.dynasty || p.noble || p.spouses.some(x=>person(x)?.house===S.dynasty)));
-function actAppoint(did, pid){ const D=S.districts.find(x=>x.id===did), p=person(pid); if(!D || !living(p) || S.over) return; for(const o of S.districts) if(o.duke===pid) o.duke=null;
+function actAppoint(did, pid){ const D=S.districts.find(x=>x.id===did), p=person(pid); if(!D || !living(p) || S.over || (D.dominion&&hasCapital(D))) return; for(const o of S.districts) if(o.duke===pid) o.duke=null;
  { const old=person(D.duke); if(living(old)&&old!==p) addOp(old,S.rulerId,-35,"you took my duchy",60); addOp(p,S.rulerId,28,"you gave me a duchy",80); for(const q of adultsAtCourt()) if(q!==p&&q.amb==="land"&&has(q,"proud")) addOp(q,S.rulerId,-8,"you passed over me for land",30); }
  if(D.vice) endVice(D,true); D.duke=pid; DUKEPICK=null; if(VICEPICK){ VICEPICK=false; actViceroy(did); return; } log(`${p.name} is made ${dukeTitle(p)} of ${D.name}.`, true); after(); }
 function actRaiseNoble(did){ const D=S.districts.find(x=>x.id===did); if(!D || S.over || S.gold<NOBLE_COST) return; S.gold-=NOBLE_COST;
  const g=Math.random()<0.7?"m":"f", p=newPerson({name:pick(g==="m"?MALE:FEMALE), gender:g, born:S.year-RI(24,48), house:pick(NOBLE_HOUSES), origin:"noble", noble:true});
  actAppoint(did, p.id); }
-function actDismissDuke(did){ const D=S.districts.find(x=>x.id===did), p=person(D?.duke); if(!D) return; if(D.vice) endVice(D,true); D.duke=null; if(living(p)){ addOp(p,S.rulerId,-35,"you took my duchy",60); if(p.noble && !S.courtiers?.includes(p.id)) S.courtiers?.push(p.id); } if(p) log(`${p.name} no longer rules ${D.name}.`); after(); }
+function actDismissDuke(did){ const D=S.districts.find(x=>x.id===did), p=person(D?.duke); if(!D||D.duke===S.rulerId) return; if(D.vice) endVice(D,true); D.duke=null; if(living(p)){ addOp(p,S.rulerId,-35,"you took my duchy",60); if(p.noble && !S.courtiers?.includes(p.id)) S.courtiers?.push(p.id); } if(p) log(`${p.name} no longer rules ${D.name}.`); after(); }
 function renderDistricts(){
  const el=$("dists"), hg=$("hatchg"), lg=$("dlabels"); if(!el || !S.districts) return;
  const U=S.unint||{}, key=JSON.stringify([S.districts.map(d=>[d.name,d.tiles,d.colonial]), Object.keys(U).filter(k=>S.tiles[+k]===S.player), page==="districts", (S.govs||[]).map(t=>[t.id,t.name]), S.districts.map(d=>d.gov||0)]);
@@ -2025,7 +2027,7 @@ function districtMood(d){ const u=d.unrest||0; return `${u>=4?"Rioting":u>=2?"Re
 function districtSeason(summary){
  if(!S.districts?.length) return; const T=tradeNets(S.player), tax=S.tax==="oppressive"?2:S.tax==="heavy"?1:0;
  for(const d of [...S.districts]){ if(!d.tiles.length) continue; const n=districtNeeds(d,T), duke=living(person(d.duke))||!!govOf(d);
-  const vice=!!viceOf(d)||selfRuled(d); let du = (n.developed?0:1) + (n.supplied?0:1) + (vice?0:tax) + (S.starving?1:0) + (townsIn(d.tiles).some(p=>crowding(p)>1.15)?1:0); if(!du) du = duke ? -2 : -1; else if(duke) du = Math.max(0, du-(vice?2:1));
+  const vice=!!viceOf(d)||selfRuled(d)||!!grandOf(d); let du = (n.developed?0:1) + (n.supplied?0:1) + (vice?0:tax) + (S.starving?1:0) + (townsIn(d.tiles).some(p=>crowding(p)>1.15)?1:0); if(!du) du = duke ? -2 : -1; else if(duke) du = Math.max(0, du-(vice?2:1));
   d.unrest = clamp((d.unrest||0)+du, 0, 6);
   if(d.unrest===0){ d.calm=(d.calm||0)+1; if(d.calm>=8 && d.riots){ d.riots--; d.calm=0; } } else d.calm=0;
   if(d.unrest<4) continue;
@@ -2040,7 +2042,7 @@ function districtSeason(summary){
   log(`Riots in the district of ${d.name}.`, true); }
 }
 function breakAway(d, why, summary, leader){
- leader ??= living(person(d.duke)) && opinion(person(d.duke))<0 ? person(d.duke) : null;
+ leader ??= living(person(d.duke)) && d.duke!==S.rulerId && opinion(person(d.duke))<0 ? person(d.duke) : null;
  { const cap=d.tiles.find(i=>S.places[TOWNAT.get(i)]?.capital); if(cap!=null){ const keep=d.tiles.filter(i=>i===cap||NEI[cap].includes(i)); d={...d, tiles:d.tiles.filter(i=>!keep.includes(i))}; const D0=S.districts.find(x=>x.id===d.id); if(D0){ D0.tiles=keep; if(D0.duke&&leader&&D0.duke===leader.id) D0.duke=null; } if(!d.tiles.length) return; } else S.districts=S.districts.filter(x=>x.id!==d.id); }   // the capital itself never breaks away
  const towns=d.tiles.filter(i=>TOWNAT.has(i)).map(i=>S.places[TOWNAT.get(i)]);
  if(!towns.length){ for(const i of d.tiles){ S.tiles[i]=null; delDev(i); } summary.push(`<b>${d.name} rises in revolt and throws off our rule.</b> Its ${d.tiles.length} lands fall to lawlessness (${why}).`); log(`${d.name} revolts: its lands are lost.`, true); return; }
@@ -2563,7 +2565,7 @@ function endSeason(){
  } else S.starving = 0;
  starveCutNets(S.player, E.nets, summary); updateSupply(S.player);
  villagesSeason(summary);
- viceSeason(summary, E); govSeason(summary, E);
+ viceSeason(summary, E); govSeason(summary, E); dominionSeason(summary, E);
  districtSeason(summary);
  housingSeason(summary); rankSeason(); pwSeason(); quarterSeason(summary); gwSeason(summary); metroSeason(S.player,summary);
  diseaseSeason(summary); researchSeason(summary);
@@ -2600,6 +2602,7 @@ function endSeason(){
  courtSeason(summary);
  aiRulersSeason(summary);
  if(!S.over) charSeason(summary); if(!S.over){ palaceSeason(summary); storySeason(); cityStorySeason(); }
+ fallenSeason();
  S.season++;
  if(S.season>3){ S.season=0; S.year++; for(const r of Object.values(S.realms)) if(r.ruler) r.ruler.age++; }
  for(const p of owned(S.player)) if(p.keel!=null && turn()>=p.keel){ p.fleet=(p.fleet||0)+1; p.keel=null; summary.push(`A new ship is launched at ${p.name}: ${p.fleet} at its quays.`); }
@@ -2788,7 +2791,7 @@ function renderPanel(){
 function renderCard(){
  const c=$("card"); { const q=String(selected||""), i=q.startsWith("tile:")?+q.slice(5):S.places.find(x=>x.id===selected)?.tile; RULED=i!=null&&!DEDIT&&!armyById(ARMY)?ruledBy(i):null; }
  if(DEDIT){ const D = DEDIT==="new" ? null : S.districts.find(x=>x.id===DEDIT);
-  let h = `<h3>${D?`Redrawing ${D.name}`:"Founding a new district"}</h3><p class="note">${D?`Click a land of ours bordering ${D.name} (dashed) to bring it in, from another district or from conquered land (${INTEGRATE_COST} gold). ${D.colonial?"A colonial district has no limit":`Up to ${districtMax()} lands`}; it now has ${D.tiles.length}.`:"Click any land of ours to be the first land of the new district."}</p>`;
+  let h = `<h3>${D?`Redrawing ${D.name}`:"Founding a new district"}</h3><p class="note">${D?`Click a land of ours bordering ${D.name} (dashed) to bring it in, from another district or from conquered land (${INTEGRATE_COST} gold). ${D.dominion?"A dominion has no limit":D.colonial?"A colonial district has no limit":`Up to ${districtMax()} lands`}; it now has ${D.tiles.length}.`:"Click any land of ours to be the first land of the new district."}</p>`;
   h += btn("Done", "Back to the Districts page", ()=>{ DEDIT=null; page="districts"; render(); });
   c.innerHTML=h; c.style.display="block"; return; }
  if(ROUTE){ const i=ROUTE.from, left=crewLeft();
