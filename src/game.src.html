@@ -81,6 +81,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
 .cell.dsel{stroke:#f6e7b8;stroke-width:1.6}
 .cell.dadd{stroke:#f6e7b8;stroke-width:1.4;stroke-dasharray:3 3}
 .dlabel{font-family:'IM Fell English SC','IM Fell English',serif;letter-spacing:.12em;text-transform:uppercase;fill:#2a1808;paint-order:stroke;stroke:#f2e3bd;stroke-width:2.2px;stroke-opacity:.7;text-anchor:middle;pointer-events:none}
+#dfind .dlabel{stroke-linejoin:round;fill:#5a1208;stroke-opacity:.95;stroke-width:3px}.dfglow{fill:#ffdc4a;fill-opacity:.6}.dfline{fill:none;stroke:#fff2b0;stroke-width:4;stroke-linecap:round}.dfring{fill:none;stroke:#b5231a;stroke-width:4}.dfglow,.dfring{animation:dfpulse 1.5s ease-in-out infinite}@keyframes dfpulse{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.dfglow,.dfring{animation:none}}#map.clean #dfind .dlabel,#map.notext #dfind .dlabel{display:inline}.dfpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}.dfpick label{display:flex;align-items:center;gap:6px;margin:0;font-weight:600}.dfpick select{font:inherit;padding:6px 10px;border:1px solid #8f6c34;border-radius:6px;background:#fffaf0;color:var(--ink);flex:1 1 240px;max-width:420px;min-height:42px;margin:0}
 .dlabel.terrlab{font-size:1.25em;stroke-linejoin:round;fill:#5a3d0c}
 .cell.col{stroke:#f0c850;stroke-width:2.6;fill:#e8c25a;fill-opacity:.28}
 .toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(36,21,8,.92);color:#f0dcae;padding:8px 16px;border-radius:6px;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;max-width:60%;text-align:center;z-index:4}
@@ -469,7 +470,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.8.6";
+const VERSION = "pre-alpha v0.8.7";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1736,6 +1737,8 @@ function autoDistricts(){
   let town = TOWNAT.has(i) ? S.places[TOWNAT.get(i)] : S.places[S.homes[i]];
   if(!town || town.owner!==S.player){ cellInit(); let bd=1e9; town=null; for(const p of mine){ const d=Math.hypot(p.x-CELLC[i][0],p.y-CELLC[i][1]); if(d<bd){ bd=d; town=p; } } }
   let D = town ? S.districts.find(d=>d.seat===town.id) : S.districts.find(d=>NEI[i].some(j=>d.tiles.includes(j)));
+  // the town may have been drawn into another district: then its new land goes there, or to a neighbor with room, rather than becoming a district of one
+  if(!D && town && town.tile!==i && (has.has(town.tile)||S.unint[town.tile])){ const col=!!town.colony, ok=d=>d.tiles.length<districtCap(d)&&!!d.colonial===col&&d.tiles.some(t=>NEI[i].includes(t)), L=S.districts.filter(ok); D=L.find(d=>d.tiles.includes(town.tile))||L.sort((a,b)=>!!(viceOf(a)||terrOf(a))-!!(viceOf(b)||terrOf(b))||a.tiles.length-b.tiles.length)[0]; }
   if(!D){ D={id:"d"+(S.nextId++), name: town && !S.districts.some(d=>d.name===town.name) ? town.name : districtName(i), seat: town?.id, tiles:[], duke:null, colonial:!!town?.colony}; S.districts.push(D); }
   D.tiles.push(i); has.add(i); }
  for(const d of S.districts){ if(d.colonial==null) d.colonial=!!S.places.find(p=>p.id===d.seat)?.colony; if(d.colonial&&hasCapital(d)) d.colonial=false; }
@@ -2653,7 +2656,7 @@ function render(){
  $("ap").innerHTML = Array.from({length:apMax()},(_,i)=>`<i class="${i<S.ap?"":"used"}"></i>`).join("");
  $("mar").innerHTML = Array.from({length:maxMarches()},(_,i)=>`<i class="${i<S.marches?"":"used"}"></i>`).join("");
  $("endyear").disabled = S.over; undoButton();
- renderCells(); renderAllyBorders(); renderDistricts(); renderRoutes(); renderDevs(); renderPlaces(); renderArmies(); paintReach(); renderRealmLabels(); renderLegend(); renderNotches(); renderPanel(); renderCard(); renderCity(); if(TUT!=null) tutShow();
+ renderCells(); renderAllyBorders(); renderDistricts(); renderFound(); renderRoutes(); renderDevs(); renderPlaces(); renderArmies(); paintReach(); renderRealmLabels(); renderLegend(); renderNotches(); renderPanel(); renderCard(); renderCity(); if(TUT!=null) tutShow();
 }
 function renderPlaces(){
  const war = pr().atWar;
@@ -2779,6 +2782,7 @@ function renderPanel(){
  for(const e of document.querySelectorAll("#panel .palwrap, #panel .scene")) if(e.scrollWidth>e.clientWidth) e.scrollLeft=(e.scrollWidth-e.clientWidth)/2;
  if(page==="people"){ const q=$("cq"); if(q) q.oninput=()=>{ CQ=q.value; const at=q.selectionStart; clearTimeout(q.h); q.h=setTimeout(()=>{ render(); const n=$("cq"); if(n){ n.focus(); n.setSelectionRange(at,at); } },180); }; }
  if(page==="nations"){ const q=$("nq"); if(q) q.oninput=()=>{ NATQ=q.value; const at=q.selectionStart; clearTimeout(q.h); q.h=setTimeout(()=>{ render(); const n=$("nq"); if(n){ n.focus(); n.setSelectionRange(at,at); } },180); }; }
+ if(page==="districts"){ const q=$("dfsel"); if(q) q.onchange=()=>{ if(q.value) findDistrict(q.value); }; }
  if(page==="cities"){ const q=$("csearch"); if(q){ q.oninput=()=>{ CSEARCH=q.value; filterCities(); }; filterCities(); } }
 }
 function renderCard(){
@@ -2814,6 +2818,7 @@ function renderCard(){
   if(!pl.ok) h += `<p class="note"><b>${pl.why}</b></p>`;
   else h += btn(pl.sea?`Send a ship from ${pl.port.name}`:"Send scouts overland", pl.sea?`${pl.cost} gold · ${pl.seasons} seasons: sail out, map the coast, sail home · back by ${when(turn()+pl.seasons)}`:`${pl.cost} gold · reports by the end of this season`, ()=>actExplore(i), !ap||S.gold<pl.cost);
   c.innerHTML=h; c.style.display="block"; return; }
+ { const FD=foundDist(); if(FD){ c.innerHTML=foundCard(FD); c.style.display="block"; return; } }
  if(selected && String(selected).startsWith("tile:")){ const i=+selected.slice(5), o=S.tiles[i], ap=S.marches>0&&!S.over, adj=tileAdj(S.player,i);
   const home = S.homes[i]>=0 ? S.places[S.homes[i]]?.name : null;
   let h = `<button class="x" aria-label="Close">×</button><h3>${o?(o===S.player?"Our lands":"Lands of "+S.realms[o].name):"Unclaimed wilds"}</h3><div class="sub">${o?`<b style="color:${S.realms[o].color}">●</b> `:""}${home?"Countryside of "+home:"Far from any town"}</div>`;
@@ -2923,6 +2928,7 @@ function buildMap(){
   <path id="dists" fill="none" stroke="#24140a" stroke-opacity=".7" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" pointer-events="none"/>
   <path id="cdists" fill="none" stroke="#0f4a56" stroke-width="2.4" stroke-dasharray="7 3 2 3" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"/>
   <g id="dlabels" font-size="11"></g>
+  <g id="dfind" pointer-events="none"></g>
   <path id="lcoast" d="${LAND_LO}" fill="none" style="stroke:var(--coast)" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
  </g>
  <g pointer-events="none">
@@ -2994,7 +3000,7 @@ function applyLive(){
  svg.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;
 }
 function setVBsoon(delay=170){ applyLive(); clearTimeout(commitT); if(delay>=0) commitT=setTimeout(setVB, delay); }
-function setVB(){ clearTimeout(commitT); setLOD(); vbC={...vb}; $("map").classList.toggle("far", vb.w>FAR_W); $("map").style.transform=""; $("map").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k=PS(); for(const g of document.querySelectorAll("#places .place, #devs .dv, #armies .army")) g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${k})`); $("dlabels")?.setAttribute("font-size", (8*k).toFixed(2)); }
+function setVB(){ clearTimeout(commitT); setLOD(); vbC={...vb}; $("map").classList.toggle("far", vb.w>FAR_W); $("map").style.transform=""; $("map").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k=PS(); for(const g of document.querySelectorAll("#places .place, #devs .dv, #armies .army")) g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${k})`); $("dlabels")?.setAttribute("font-size", (8*k).toFixed(2)); $("dfind")?.setAttribute("font-size", (11*k).toFixed(2)); }
 function aspect(){ const r=$("map").getBoundingClientRect(); return (r.width>10&&r.height>10)? r.width/r.height : 1.25; }
 const maxW = () => Math.max(MAP_W, MAP_H*aspect());
 function clampBox(b){ if(b.w>=MAP_W+300) b.x=(MAP_W-b.w)/2; else b.x=clamp(b.x,-150,MAP_W+150-b.w); if(b.h>=MAP_H+200) b.y=(MAP_H-b.h)/2; else b.y=clamp(b.y,-100,MAP_H+100-b.h); return b; }
