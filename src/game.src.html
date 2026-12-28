@@ -469,7 +469,7 @@ header .ver{font:italic 13px "IM Fell English",serif;color:var(--muted)}
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.8.5";
+const VERSION = "pre-alpha v0.8.6";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -1362,15 +1362,15 @@ function aiFoundCity(r, i){ if(charterBlock(i, r.id)) return false;
  log(`${r.name} charters the new city of ${name}.`); if(known(r.id)) ABROAD.push(`${r.name} charters the new city of ${name}.`); return true;
 }
 function aiCityWorks(r){   // building in their cities takes a deed each time, as it does for us
- for(const p of owned(r.id)){ cityInit(p); if(r.ap<1) return;
-  { const miss=housesNeeded(p)-p.houses, free=plotsOf(p)-p.houses, need=Math.min(free,40,miss+Math.ceil(p.houses*0.06)); if(miss>0 && need>0 && r.gold>=need*HOUSE_COST+60){ r.gold-=need*HOUSE_COST; p.houses+=need; r.ap--; continue; }
-   if(miss>0 && free<miss){ const k=p.dev>=5?"ten":p.dev>=3?"row":null, H=HOMES[k], n=k?Math.min(10,rebuildCount(p,k)):0; if(n&&r.gold>=H.g*n*1.5&&aiPay(r,H.g*n,H.r*n,true,"build")){ rebuildHomes(p,k,n); continue; } } }
+ for(const p of owned(r.id)){ cityInit(p); const free1=noDeeds(p); if(r.ap<1&&!free1) continue;
+  { const miss=housesNeeded(p)-p.houses, free=plotsOf(p)-p.houses, need=Math.min(free,40,miss+Math.ceil(p.houses*0.06)); if(miss>0 && need>0 && r.gold>=need*HOUSE_COST+60){ r.gold-=need*HOUSE_COST; p.houses+=need; if(!free1) r.ap--; continue; }
+   if(miss>0 && free<miss){ const k=p.dev>=5?"ten":p.dev>=3?"row":null, H=HOMES[k], n=k?Math.min(10,rebuildCount(p,k)):0; if(n&&r.gold>=H.g*n*1.5&&aiPay(r,H.g*n,H.r*n,!free1,"build")){ rebuildHomes(p,k,n); continue; } } }
   if(p.dev>=2&&r.gold>250&&Math.random()<0.05) aiLand(r,p);
-  if(p.dev>=2&&r.ap>=1&&r.gold>400&&Math.random()<0.04) aiPw(r,p);
-  if(p.dev>=GWDEV&&r.ap>=1&&Math.random()<0.02) aiGw(r,p);
+  if(p.dev>=2&&r.gold>400&&Math.random()<0.04) aiPw(r,p);
+  if(p.dev>=GWDEV&&Math.random()<0.02) aiGw(r,p);
   if(r.gold<500) continue;
-  const c=TOWNCOST.develop(p); if(Math.random()<0.25 && r.gold>=c.g*2 && aiPay(r,c.g,c.r,false,"develop")){ p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; r.ap--; continue; }
-  const fc=TOWNCOST.fortify(p); if(p.fort<4 && Math.random()<0.15 && r.gold>=fc.g*2 && aiPay(r,fc.g,fc.r,true,"fortify")){ p.fort++; continue; }
+  const c=TOWNCOST.develop(p); if(Math.random()<0.25 && r.gold>=c.g*2 && aiPay(r,c.g,c.r,!free1,"develop")){ p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; continue; }
+  const fc=TOWNCOST.fortify(p); if(p.fort<4 && Math.random()<0.15 && r.gold>=fc.g*2 && aiPay(r,fc.g,fc.r,!free1,"fortify")){ p.fort++; continue; }
   if(Math.random()<0.06) aiCityBuild(r,p); }
 }
 const pickSite = c => { const b=c.filter(cityBeside); return pick(b.length && Math.random()<0.7 ? b : c); };
@@ -2247,6 +2247,7 @@ const BLD = {
  observatory:{name:"Observatory", g:220, r:40, kind:"stone", blurb:"+2 learning a season, and our explorers see farther", inv:"telescope"},
  factory:   {name:"Factory",    g:500, r:80, kind:"iron", blurb:"+30 gold, +3 timber and +3 iron a season", inv:"factory"},
  station:   {name:"Railway station", g:420, r:80, kind:"iron", blurb:"+15 gold and +5 food a season: the railway brings grain and buyers", inv:"railway"},
+ architect: {name:"Architects' tower", g:400, r:60, kind:"stone", blurb:"Nothing built or improved in this city costs a deed any more, and +2 learning a season", dev:3},
  power:     {name:"Power station", g:600, r:100, kind:"iron", blurb:"+40 gold a season, and the town grows faster under electric light", inv:"lightbulb"}
 };
 /* Great inventions. Each becomes possible some decades before its historical date, but needs learning gathered over the
@@ -2346,7 +2347,7 @@ function actMoveCapital(p){ if(!canBeCapital(p) || S.over || S.gold<CAPITAL_MOVE
  modal({title:"A New Capital", body:`<p>The royal household, the treasury and the great officers of state remove to ${p.name}. From now on it is the capital of ${pr().name}: the heart of our trade and supply${old?`, in place of ${old.name}`:""}.</p>`}); after(); }
 function capitalBtn(p){ if(p.owner!==S.player || p.capital) return ""; const lv=p.bld?.castle||0, top=CASTLE.length-1;
  return btn(`Move the capital to ${p.name}`, lv<top ? `Needs a finished ${CASTLE[top].name.toLowerCase()} here (castle ${lv}/${top})` : `${CAPITAL_MOVE_COST} gold · 1 deed · the court, treasury and supply network move here`, ()=>actMoveCapital(p), S.over||!canAct()||lv<top||S.gold<CAPITAL_MOVE_COST); }
-function actCastle(p){ cityInit(p); const nx=(p.bld.castle||0)+1, c=CASTLE[nx]; if(!c || S.over || !canPay(c.g,c.r,"stone") || !useAP()) return; payCost(c.g,c.r,"stone"); p.bld.castle=nx; log(`${nx===1?"A":"The"} ${c.name.toLowerCase()} ${nx===1?"is raised":"now crowns"} ${p.name}.`, true); after(); }
+function actCastle(p){ cityInit(p); const nx=(p.bld.castle||0)+1, c=CASTLE[nx]; if(!c || S.over || !canPay(c.g,c.r,"stone") || !useAP(p)) return; payCost(c.g,c.r,"stone"); p.bld.castle=nx; log(`${nx===1?"A":"The"} ${c.name.toLowerCase()} ${nx===1?"is raised":"now crowns"} ${p.name}.`, true); after(); }
 function renderFleet(p){
  const cap=fleetCap(p), tot=fleetTotal(p), sea=shipsAtSea(p), C=COLONY;
  let h = `<h4>The fleet</h4><div class="row"><span>Ships at the quays</span><span>${p.fleet||0}${sea?` · ${sea} at sea`:""}${p.keel!=null?` · one on the slipway, ready ${when(p.keel)}`:""}</span></div><div class="row"><span>Moorings</span><span>${cap} ship${cap>1?"s":""}${p.bld.harbour?"":" · a harbour moors "+FLEET_CAP_HARBOUR}</span></div>`;
@@ -2360,7 +2361,7 @@ function renderFleet(p){
  h += btn("Choose a shore for the colony", colonyReady(p)?"Pick unclaimed coast on the map · sailing takes 1 deed":"Gather everything above first", ()=>actChooseShore(p), S.over||!colonyReady(p));
  return h;
 }
-function actBuilding(p, k){ cityInit(p); const b=BLD[k]; if(!b || p.bld[k] || (b.port && !p.port) || (b.inv && !hasInv(b.inv)) || (b.dev && p.dev<b.dev) || S.over || !canPay(b.g,b.r,b.kind) || !useAP()) return; payCost(b.g,b.r,b.kind); p.bld[k]=1; toast(`A ${b.name.toLowerCase()} opens in ${p.name}.`); after(); }
+function actBuilding(p, k){ cityInit(p); const b=BLD[k]; if(!b || p.bld[k] || (b.port && !p.port) || (b.inv && !hasInv(b.inv)) || (b.dev && p.dev<b.dev) || S.over || !canPay(b.g,b.r,b.kind) || !useAP(p)) return; payCost(b.g,b.r,b.kind); p.bld[k]=1; toast(`A ${b.name.toLowerCase()} opens in ${p.name}.`); after(); }
 
 /* ---------- layout ---------- */
 function rngFrom(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -2401,18 +2402,19 @@ function renderCity(){
  if(!GRASSN) GRASSN = noiseURL(256, 6, 4, [60,70,30], 0, .35, 31);
  if(CV.id!==p.id){ cityStart(p); CSEL=OSEL=null; } $("citymap").innerHTML = drawCity(p); $("cityname").innerHTML = CNAME; applyCityView(); cityPointers();
  let h = `<button class="x" id="cityx" aria-label="Close the city">×</button><h2>${p.name}</h2><p class="note">${pr().name}${p.metro?" · metropolis":""}${p.capital?" · royal capital":""}${p.colony?" · colony":""}${p.port?" · port":""}${p.founded!=null?` · ${p.colony?"founded":"chartered"} ${when(p.founded)}`:""}</p>`; if(RULED) h += `<div class="notice info">${ic("crown",16)}<span>${RULED}, and does the building. Take the district back on the Districts page to build here yourself.</span></div>`;
+ if(noDeeds(p)&&!RULED) h += `<div class="notice good">${ic("ok",16)}<span>The ${bldName(p,"architect").toLowerCase()} plans everything here: building and improving this city costs no deeds.</span></div>`;
  if(p.capital) h += btn("Enter the palace", "walk its rooms: hold court, give feasts, visit the dungeon", ()=>{ closeCity(); page="palace"; ROOM=null; PWHO=null; selected=null; render(); });
  h += `<div class="skyl">${skyline(p)}</div>`+growthPanel(p)+specPanel(p)+metroPanel(p);
  h += `<div class="row"><span>Development</span><span>level ${p.dev}</span></div><div class="row"><span>Walls</span><span>${FORT_NAME[p.fort]}</span></div>`;
  h += homesPanel(p,L);
  const lv=b.castle||0, nx=CASTLE[lv+1];
  h += `<h4>${p.capital?"The royal castle":"The castle"}</h4><div class="row"><span>${lv?CASTLE[lv].name:"None yet"}</span><span>${lv?`+${CASTLE[lv].def} defence`:""}</span></div>`;
- h += nx ? btn(lv?`Upgrade to a ${nx.name.toLowerCase()}`:`Build a ${nx.name.toLowerCase()}`, `${costText(nx.g,nx.r,"stone")} · 1 deed · +${nx.def} defence${p.capital?` · opens the ${Object.values(ROOMS).filter(r=>r.lvl===lv+1).map(r=>r.n.toLowerCase()).join(" and the ")} in the palace · the consort's affection fades more slowly`:lv===CASTLE.length-2?" · a city with a royal palace can become the capital":""}`, ()=>actCastle(p), S.over||!canAct()||!canPay(nx.g,nx.r,"stone")) : `<p class="note">The finest seat in the kingdom.</p>`;
+ h += nx ? btn(lv?`Upgrade to a ${nx.name.toLowerCase()}`:`Build a ${nx.name.toLowerCase()}`, `${costText(nx.g,nx.r,"stone")} · ${deedOf(p)} · +${nx.def} defence${p.capital?` · opens the ${Object.values(ROOMS).filter(r=>r.lvl===lv+1).map(r=>r.n.toLowerCase()).join(" and the ")} in the palace · the consort's affection fades more slowly`:lv===CASTLE.length-2?" · a city with a royal palace can become the capital":""}`, ()=>actCastle(p), S.over||!canAct(p)||!canPay(nx.g,nx.r,"stone")) : `<p class="note">The finest seat in the kingdom.</p>`;
  h += capitalBtn(p);
  h += buildingsPanel(p)+pwPanel(p)+landPanel(p)+gwPanel(p);
  h += `<h4>The city</h4>`;
- { const c=TOWNCOST.develop(p); h += btn("Develop the city", `${costText(c.g,c.r,"develop")} · 1 deed · +${PEOPLE_PER_DEV} people, work for ${PEOPLE_PER_DEV} more, and more streets`, ()=>actImprove(p), S.over||!canAct()||!canPay(c.g,c.r,"develop")); }
- { const c=TOWNCOST.fortify(p); h += btn("Fortify walls", p.fort>=4?"Walls at their height":`${costText(c.g,c.r,"fortify")} · 1 deed · ${FORT_NAME[p.fort+1].toLowerCase()}`, ()=>actFortify(p), S.over||!canAct()||p.fort>=4||!canPay(c.g,c.r,"fortify")); }
+ { const c=TOWNCOST.develop(p); h += btn("Develop the city", `${costText(c.g,c.r,"develop")} · ${deedOf(p)} · +${PEOPLE_PER_DEV} people, work for ${PEOPLE_PER_DEV} more, and more streets`, ()=>actImprove(p), S.over||!canAct(p)||!canPay(c.g,c.r,"develop")); }
+ { const c=TOWNCOST.fortify(p); h += btn("Fortify walls", p.fort>=4?"Walls at their height":`${costText(c.g,c.r,"fortify")} · ${deedOf(p)} · ${FORT_NAME[p.fort+1].toLowerCase()}`, ()=>actFortify(p), S.over||!canAct(p)||p.fort>=4||!canPay(c.g,c.r,"fortify")); }
  if(p.port) h += renderFleet(p);
  $("cityside").innerHTML = h;
  $("cityx").onclick = closeCity; for(const x of $("cityside").querySelectorAll("[data-clear]")) x.onclick=()=>actLandClear(p,+x.dataset.clear); for(const x of $("cityside").querySelectorAll("[data-gwstop]")) x.onclick=()=>actGwStop(p); for(const x of $("cityside").querySelectorAll("[data-qren]")) x.onclick=()=>renameQuarter(p,x.dataset.qren); const pickB=e=>{ const g=e.target.closest?.("[data-bld],[data-out]"); if(CDRAG?.far>=5||!g||(e.key&&e.key!=="Enter")) return; if(g.dataset.out){ const i=+g.dataset.out; OSEL=OSEL===i?null:i; CSEL=null; if(OSEL!=null) OPENLED.add(`q_${p.id}_land`); renderCity(); if(OSEL!=null) document.querySelector(`[data-ocard="${i}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}); return; } OSEL=null; const k=g.dataset.bld; CSEL=CSEL===k?null:k; if(CSEL) OPENLED.add(`q_${p.id}_${quarterOf(k)}`); renderCity(); if(CSEL) document.querySelector(`[data-bcard="${k}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}); }; $("citymap").onclick=pickB; $("citymap").onkeydown=pickB;
@@ -2482,11 +2484,11 @@ function renderAllyBorders(){
 }
 /* ---------- player actions ---------- */
 const apMax = () => ((S.rulerId && age(ruler())<16) ? DEEDS_PER_SEASON-1 : DEEDS_PER_SEASON) + (hasInv("lightbulb")?1:0) + (S.season===0&&palaceLvl("council")>=3?1:0) + (S.empire?EMPIRE.deeds:0);   // a child sovereign rules through a regency
-function useAP(){ if(S.ap<1) return false; S.ap--; return true; }
-function canAct(){ return S.ap>0 && !S.over; }
+function useAP(p){ if(p&&noDeeds(p)) return true; if(S.ap<1) return false; S.ap--; return true; }
+function canAct(p){ return (S.ap>0 || !!p&&noDeeds(p)) && !S.over; }
 function after(){ syncTowns(); save(); render(); }
-function actImprove(p){ const c=TOWNCOST.develop(p); if(S.over||!canPay(c.g,c.r,"develop")||!useAP()) return; payCost(c.g,c.r,"develop"); p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; log(`${p.name} prospers: new markets and guildhalls (development ${p.dev}).`); after(); }
-function actFortify(p){ const c=TOWNCOST.fortify(p); if(S.over||p.fort>=4||!canPay(c.g,c.r,"fortify")||!useAP()) return; payCost(c.g,c.r,"fortify"); p.fort++; log(`The walls of ${p.name} are raised higher (fortification ${p.fort}).`); after(); }
+function actImprove(p){ const c=TOWNCOST.develop(p); if(S.over||!canPay(c.g,c.r,"develop")||!useAP(p)) return; payCost(c.g,c.r,"develop"); p.dev++; p.pop=(p.pop??townPeople(p))+PEOPLE_PER_DEV; log(`${p.name} prospers: new markets and guildhalls (development ${p.dev}).`); after(); }
+function actFortify(p){ const c=TOWNCOST.fortify(p); if(S.over||p.fort>=4||!canPay(c.g,c.r,"fortify")||!useAP(p)) return; payCost(c.g,c.r,"fortify"); p.fort++; log(`The walls of ${p.name} are raised higher (fortification ${p.fort}).`); after(); }
 const canPay = (g,r,kind="build") => S.gold>=g && hasGoods(goodsCost(r,kind));
 function payCost(g,r,kind="build"){ S.gold-=g; spendGoods(goodsCost(r,kind)); }
 function actBuild(i,t){

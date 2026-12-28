@@ -14,7 +14,7 @@ const viceShare = d => govOf(d) ? Math.round(districtGold(d)*GOVLV[govOf(d).lv].
 /* while a page draws the buttons of a land or city under a viceroy, RULED names them and the crown's own works are greyed out */
 let RULED = null, RENAMING = null, VICEPICK = false;
 const ruledBy = i => { const d=districtOf(i); if(S.tiles[i]===S.player&&selfRuled(d)){ const t=govOf(d); return `Governor ${governor(t).name} of ${t.name} governs here`; } const v=S.tiles[i]===S.player&&viceOf(d); return v ? `${viceTitle(v)} ${v.name} governs here` : null; };
-const ruledStop = (label,sub) => RULED && /\b1 deed\b/.test(String(sub||"")) && !/ship|sail|colony|shore|capital|fleet/i.test(label) ? RULED : null;
+const ruledStop = (label,sub) => RULED && /\b(1|no) deed\b/.test(String(sub||"")) && !/ship|sail|colony|shore|capital|fleet/i.test(label) ? RULED : null;
 
 function actViceroy(id){ const d=S.districts.find(x=>x.id===id), p=person(d?.duke); if(!d||!living(p)||d.vice||terrOf(d)||hasCapital(d)||S.over) return; d.vice={since:turn()}; d.purse=0; d.did=[]; addOp(p,S.rulerId,15,"you trusted me to govern alone",60); log(`${p.name} is made ${viceTitle(p)} of ${d.name}, to govern it apart from the crown.`,true); toast(`${viceTitle(p)} ${p.name} takes the keys of ${d.name}.`); after(); }
 /* back under the crown, at any time and at no price but a little pride */
