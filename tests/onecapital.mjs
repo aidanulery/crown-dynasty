@@ -1,0 +1,7 @@
+// A kingdom never has two capitals: not after conquest, a peace, a union of crowns, long wars, or in an old save that had two
+import {launch,ok,finish} from './lib.mjs';
+const g=await launch(); await g.start('albion','Edmund','m',{age:30}); await g.close('Continue|Not');
+await g.ev(()=>{ window.wrong=()=>Object.keys(S.realms).filter(r=>owned(r).length&&owned(r).filter(p=>p.capital).length!==1).join(); window.pair=()=>{ const R=Object.keys(S.realms).filter(r=>r!==S.player&&owned(r).length>1); return [R[0],R[1]]; }; });
+const A=await g.ev(()=>{ const [a,b]=pair(), c=owned(b).find(p=>p.capital), mine=owned(a).find(p=>p.capital); setWar(a,b); seize(c.tile,a); const o={own:c.owner===a,cap:!!c.capital,still:!!mine.capital,w:wrong()}; settleWar(a,b,'none'); return {...o,back:c.owner===b,w2:wrong()}; }); ok(A.own&&!A.cap&&A.still&&!A.w,'a taken capital becomes an ordinary city, and the court moves',JSON.stringify(A)); ok(A.back&&!A.w2,'and when peace gives it back there is still one');
+const B=await g.ev(()=>{ const [a,b]=pair(), c=owned(b).find(p=>p.capital), m=owned(a).find(p=>p.capital); c.owner=a; S.tiles[c.tile]=a; m.bld={...m.bld,castle:4}; const n=owned(a).filter(p=>p.capital).length; syncTowns(); return {n,kept:m.capital&&!c.capital,w:wrong()}; }); ok(B.n===2&&B.kept&&!B.w,'an old save with two is put right, and keeps the seat with the better castle',JSON.stringify(B));
+let bad=''; for(let i=0;i<30&&!bad;i++){ await g.season(1); bad=await g.ev(()=>wrong()); } ok(!bad,'thirty seasons of wars, and one capital each',bad); await finish(g);

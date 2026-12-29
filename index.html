@@ -481,7 +481,7 @@ const TERRAIN="cmmmmmfccffffffffcfccfccmmmfcfffffccccfffcssmmmfcffffffffcccfffcf
    Removed for rebuilding: realm management, court & family, armies,
    prestige, stability, colonies.
    ===================================================================== */
-const VERSION = "pre-alpha v0.8.10";
+const VERSION = "pre-alpha v0.8.11";
 const SAVE_KEY = "crown-dynasty-save-v12";
 const OLD_SAVE_KEYS = [];   // v0.1.3 reworked people, armies and the court; older saves do not carry over
 const $ = id => document.getElementById(id);
@@ -685,7 +685,7 @@ const placeIdx = p => S.places.indexOf(p);
 const tileOfTown = p => p.tile;
 let TOWNAT = new Map();   // tile index -> town index; rebuilt when towns are founded
 function syncTowns(){ if(S?.places) syncMetros(); if(!S) return; if(!S.goods && S.places){ const o=S.res??60; S.goods={timber:Math.round(o*.4)+20,stone:Math.round(o*.25)+10,iron:Math.round(o*.1)+5,salt:Math.round(o*.15)+10,peat:Math.round(o*.1)+15}; } if(S.places && !S.h25){ for(const p of S.places) if(p.houses!=null) p.houses*=4; S.h25=true; } if(S.people && S.founderId && !S.eldersDone && person(S.founderId) && person(S.founderId).father==null) createElders(person(S.founderId), S.player); S.eldersDone=true; if(!S.homes) S.homes = CELLS.map(c=>c[1]); S.trade ||= {}; S.tax ||= "fair"; if(S.tiles && S.realms && Object.values(S.realms).some(r=>r.id!==S.player && r.might==null)) assignPowers(false);
- if(S.tiles && (S.routes==null || Object.values(S.realms||{}).some(r=>r.alive && r.id!==S.player && r.routes==null))){ TOWNAT = new Map(S.places.map((p,k)=>[p.tile ?? TOWNCELL[k],k])); if(S.routes==null){ S.routes=[]; autoRoutes(); } for(const r of Object.values(S.realms)) if(r.id!==S.player && r.routes==null){ r.routes=[]; r.food??=80; r.res??=60; autoRoutes(r.id); } } S.relief ??= 0; S.places.forEach((p,k)=>{ if(p.tile==null) p.tile = TOWNCELL[k]; if(p.pop==null) p.pop = townPeople(p); cityInit(p); fleetInit(p); }); TOWNAT = new Map(S.places.map((p,k)=>[p.tile,k])); if(S.tiles && S.homes) autoDistricts(); }
+ if(S.tiles && (S.routes==null || Object.values(S.realms||{}).some(r=>r.alive && r.id!==S.player && r.routes==null))){ TOWNAT = new Map(S.places.map((p,k)=>[p.tile ?? TOWNCELL[k],k])); if(S.routes==null){ S.routes=[]; autoRoutes(); } for(const r of Object.values(S.realms)) if(r.id!==S.player && r.routes==null){ r.routes=[]; r.food??=80; r.res??=60; autoRoutes(r.id); } } S.relief ??= 0; S.places.forEach((p,k)=>{ if(p.tile==null) p.tile = TOWNCELL[k]; if(p.pop==null) p.pop = townPeople(p); cityInit(p); fleetInit(p); }); TOWNAT = new Map(S.places.map((p,k)=>[p.tile,k])); if(S.tiles && S.realms) for(const r in S.realms) oneCapital(r); if(S.tiles && S.homes) autoDistricts(); }
 const tileCount = rid => S.tiles.reduce((n,t)=>n+(t===rid),0);
 const tileAdj = (rid,i) => NEI[i].some(j=>S.tiles[j]===rid);
 function reachable(rid, place){
@@ -1028,9 +1028,11 @@ const defenseOf = place => townPower(place);   // what an army storming the town
 const wkey = (a,b) => a<b ? a+"|"+b : b+"|"+a;
 const warScore = (a,b) => { const v=(S.wscore||{})[wkey(a,b)]||0; return a<b ? v : -v; };
 function addScore(a,b,n){ S.wscore ||= {}; const k=wkey(a,b); S.wscore[k]=clamp((S.wscore[k]||0)+(a<b?n:-n),-100,100); }
+/* every kingdom with a city has one capital, never two: the court sits in the best-kept castle, or else the most developed city */
+function oneCapital(rid){ const T=owned(rid), C=T.filter(p=>p.capital); if(!T.length||C.length===1) return; const best=(C.length?C:T).slice().sort((a,b)=>(b.bld?.castle||0)-(a.bld?.castle||0)||(b.dev||0)-(a.dev||0)||(b.pop||0)-(a.pop||0))[0]; for(const p of T) p.capital=p===best; }
 function seize(i, by){ S.occ ||= {}; const from=S.tiles[i]; if(!from || from===by) return;
  if(S.occ[i]===by) delete S.occ[i]; else if(S.occ[i]==null) S.occ[i]=from;
- S.tiles[i]=by; const t=TOWNAT.get(i); if(t!=null) S.places[t].owner=by; delDev(i);
+ S.tiles[i]=by; const t=TOWNAT.get(i); if(t!=null){ const q=S.places[t]; q.owner=by; if(q.capital){ q.capital=false; oneCapital(from); } oneCapital(by); } delDev(i);
  if(by===S.player && S.occ[i]!=null) markConquered([i]); }
 /* Conquering a whole kingdom is hard: its last city must fall while the attacker has a war score of 60 or more
    and already holds at least as much of the kingdom's land as the kingdom still holds itself. */
@@ -1043,8 +1045,8 @@ function settleWar(a, b, keeper, tribute=0, payer=null){
  for(const k of Object.keys(S.occ)){ const i=+k, orig=S.occ[i], holder=S.tiles[i];
   if(!((orig===a && holder===b) || (orig===b && holder===a))) continue;
   if(keeper==="both" || holder===keeper){ delete S.occ[i]; kept++; continue; }
-  S.tiles[i]=orig; const t=TOWNAT.get(i); if(t!=null){ S.places[t].owner=orig; } delete S.occ[i]; back++; }
- for(const r of [a,b]) if(!owned(r).some(p=>p.capital) && owned(r).length) owned(r).sort((x,y)=>y.dev-x.dev)[0].capital=true;
+  S.tiles[i]=orig; const t=TOWNAT.get(i); if(t!=null){ S.places[t].owner=orig; S.places[t].capital=false; } delete S.occ[i]; back++; }
+ for(const r of [a,b]) oneCapital(r);
  if(tribute && payer){ const other=payer===a?b:a; const pay=Math.min(tribute, Math.max(0, payer===S.player?S.gold:S.realms[payer].gold));
   if(payer===S.player) S.gold-=pay; else S.realms[payer].gold-=pay; if(other===S.player) S.gold+=pay; else S.realms[other].gold+=pay; tribute=pay; }
  if(S.wscore) delete S.wscore[wkey(a,b)];
@@ -1711,7 +1713,7 @@ function aiRulerDies(r, summary, how="has died"){   // returns the claimant who 
 }
 function unite(rid, claimant, dead, summary){
  const r=S.realms[rid];
- for(const p of S.places) if(p.owner===rid) p.owner=S.player;
+ for(const p of S.places) if(p.owner===rid){ p.owner=S.player; p.capital=false; }
  for(let i=0;i<S.tiles.length;i++) if(S.tiles[i]===rid){ S.tiles[i]=S.player; S.seen[i]=1; }
  for(const o of r.atWar) S.realms[o].atWar=S.realms[o].atWar.filter(x=>x!==rid);
  r.atWar=[]; r.alive=false; delete S.allies[rid]; S.explored[rid]=true;
@@ -2576,7 +2578,7 @@ function endSeason(){
  } else S.starving = 0;
  starveCutNets(S.player, E.nets, summary); updateSupply(S.player);
  villagesSeason(summary);
- viceSeason(summary, E); govSeason(summary, E); dominionSeason(summary, E);
+ for(const r in S.realms) oneCapital(r); viceSeason(summary, E); govSeason(summary, E); dominionSeason(summary, E);
  districtSeason(summary);
  housingSeason(summary); rankSeason(); pwSeason(); quarterSeason(summary); gwSeason(summary); metroSeason(S.player,summary);
  diseaseSeason(summary); researchSeason(summary);
